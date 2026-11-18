@@ -1,0 +1,146 @@
+syntax = "proto3";
+
+package demo.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "ygg/ui/v1/options.proto";
+import "ygg/ui/v1/schema.proto";
+
+enum TicketPriority {
+  TICKET_PRIORITY_UNSPECIFIED = 0;
+  TICKET_PRIORITY_LOW = 1;
+  TICKET_PRIORITY_MEDIUM = 2;
+  TICKET_PRIORITY_HIGH = 3;
+  TICKET_PRIORITY_URGENT = 4;
+}
+
+message Ticket {
+  string id = 1 [(ygg.ui.v1.field) = {
+    label: "Ticket ID"
+    i18n_key: "ticket.fields.id"
+    widget: "text"
+    order: 1
+    group: "basic"
+    readonly: true
+    hidden: true
+  }];
+
+  string title = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 3
+      max_len: 120
+    },
+    (ygg.ui.v1.field) = {
+      label: "Title"
+      i18n_key: "ticket.fields.title"
+      widget: "text"
+      order: 10
+      group: "basic"
+      placeholder: "Short issue summary"
+      required: true
+    }
+  ];
+
+  string description = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      min_len: 10
+      max_len: 2000
+    },
+    (ygg.ui.v1.field) = {
+      label: "Description"
+      i18n_key: "ticket.fields.description"
+      widget: "textarea"
+      order: 20
+      group: "basic"
+      placeholder: "Describe the issue in detail"
+    }
+  ];
+
+  TicketPriority priority = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).enum = {
+      defined_only: true
+      not_in: [0]
+    },
+    (ygg.ui.v1.field) = {
+      label: "Priority"
+      i18n_key: "ticket.fields.priority"
+      widget: "select"
+      order: 30
+      group: "classification"
+      required: true
+    }
+  ];
+
+  bool is_escalated = 5 [(ygg.ui.v1.field) = {
+    label: "Escalate Immediately"
+    i18n_key: "ticket.fields.is_escalated"
+    widget: "switch"
+    order: 40
+    group: "classification"
+  }];
+
+  int32 estimated_hours = 6 [
+    (buf.validate.field).int32 = {
+      gte: 1
+      lte: 1000
+    },
+    (ygg.ui.v1.field) = {
+      label: "Estimated Hours"
+      i18n_key: "ticket.fields.estimated_hours"
+      widget: "number"
+      order: 50
+      group: "schedule"
+      placeholder: "8"
+      required: true
+    }
+  ];
+
+  string estimated_cost = 7 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.pattern = "^\\d+(\\.\\d{1,2})?$",
+    (ygg.ui.v1.field) = {
+      label: "Estimated Cost (USD)"
+      i18n_key: "ticket.fields.estimated_cost"
+      widget: "decimal"
+      order: 60
+      group: "schedule"
+      placeholder: "0.00"
+    }
+  ];
+
+  google.protobuf.Timestamp due_at = 8 [
+    (buf.validate.field).required = true,
+    (ygg.ui.v1.field) = {
+      label: "Due Date"
+      i18n_key: "ticket.fields.due_at"
+      widget: "datetime"
+      order: 70
+      group: "schedule"
+      required: true
+    }
+  ];
+}
+
+message GetTicketSchemaRequest {}
+
+message GetTicketSchemaResponse {
+  ygg.ui.v1.FormSchema schema = 1;
+}
+
+message CreateTicketRequest {
+  Ticket ticket = 1 [(buf.validate.field).required = true];
+}
+
+message CreateTicketResponse {
+  Ticket ticket = 1;
+  string trace_id = 2;
+}
+
+service TicketService {
+  rpc GetTicketSchema(GetTicketSchemaRequest) returns (GetTicketSchemaResponse);
+  rpc CreateTicket(CreateTicketRequest) returns (CreateTicketResponse);
+}

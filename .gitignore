@@ -1,0 +1,43 @@
+# Go binaries & build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+bin/
+dist/
+coverage.*
+
+# Node / Frontend / SvelteKit
+node_modules/
+.svelte-kit/
+.vite/
+build/
+.pnpm-store/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+
+# Backups, logs, & temp files
+*.bak
+*.log
+*.tmp
+tmp/
+
+# Local Docker / Postgres volumes & spike runtime data
+spikes/**/pgdata/
+pgdata/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

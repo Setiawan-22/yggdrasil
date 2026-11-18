@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package ygg.ui.v1;
+
+message EnumOption {
+  string value = 1;
+  string label = 2;
+  string i18n_key = 3;
+  int32 number = 4;
+}
+
+message FieldSchema {
+  string name = 1;
+  string json_name = 2;
+  int32 number = 3;
+  string proto_type = 4;
+  string label = 5;
+  string i18n_key = 6;
+  string widget = 7;
+  int32 order = 8;
+  string group = 9;
+  bool readonly = 10;
+  bool hidden = 11;
+  string placeholder = 12;
+  bool required = 13;
+  bool optional = 14;
+  bool repeated = 15;
+  string oneof = 16;
+  repeated EnumOption enum_options = 17;
+}
+
+message FormSchema {
+  string name = 1;
+  repeated FieldSchema fields = 2;
+}

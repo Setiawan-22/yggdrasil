@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  go-test-linux:
+    name: Go Vet & Race Tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: true
+
+      - name: Run go vet and go test -race on active Go modules
+        run: |
+          set -euo pipefail
+          found=0
+          for mod in $(find . -name "go.mod" -not -path "*/node_modules/*" | sort); do
+            dir=$(dirname "$mod")
+            # spikes/02-rls-audit requires a live Postgres 17 instance with custom roles;
+            # production kernel/cmd/examples modules will run with service containers in v0.1.
+            if [ "$dir" = "./spikes/02-rls-audit" ]; then
+              echo "Skipping $dir (requires spike Postgres docker-compose)"
+              continue
+            fi
+            found=1
+            echo "=== Testing $dir ==="
+            (cd "$dir" && go vet ./... && go test -race -count=1 ./...)
+          done
+          if [ "$found" -eq 0 ]; then
+            echo "No testable Go modules found."
+          fi
+
+  proto-check:
+    name: Protobuf Lint, Format & Breaking Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Buf
+        uses: bufbuild/buf-setup-action@v1
+
+      - name: Lint & Format Protobuf
+        run: |
+          set -euo pipefail
+          for cfg in $(find . -name "buf.yaml" -not -path "*/node_modules/*" | sort); do
+            dir=$(dirname "$cfg")
+            echo "=== Checking Protobuf in $dir ==="
+            (cd "$dir" && buf lint && buf format -d --exit-code)
+          done
+
+      - name: Check Breaking Changes against main
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          if [ -f "proto/buf.yaml" ] && git show main:proto/buf.yaml >/dev/null 2>&1; then
+            (cd proto && buf breaking --against '../.git#branch=main,subdir=proto')
+          else
+            echo "Root proto/ not yet on main; skipping buf breaking."
+          fi
+
+  frontend-check:
+    name: Frontend Check & Build (SvelteKit UI Kit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check if ui/ exists
+        id: check_ui
+        run: |
+          if [ -f "ui/package.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "ui/package.json not found yet (planned for v0.1); skipping."
+          fi
+
+      - name: Setup pnpm
+        if: steps.check_ui.outputs.exists == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        if: steps.check_ui.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: ui/pnpm-lock.yaml
+
+      - name: Install, Typecheck & Build UI Kit
+        if: steps.check_ui.outputs.exists == 'true'
+        working-directory: ui
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm check
+          pnpm build
+
+  security-checks:
+    name: Secret & Env Hygiene Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify no .env or key files are committed
+        run: |
+          set -euo pipefail
+          bad_files=$(git ls-files | grep -E '(^|/)\.env($|\.)|\.(pem|key|p12|pfx)$' | grep -vE '\.env\.example$' || true)
+          if [ -n "$bad_files" ]; then
+            echo "ERROR: Forbidden secret/env files tracked in git:"
+            echo "$bad_files"
+            exit 1
+          fi
+          echo "No tracked .env or key files found."
+
+      - name: Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

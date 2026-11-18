@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ygg-spike02-postgres
+    environment:
+      POSTGRES_USER: ygg_owner
+      POSTGRES_PASSWORD: ygg_owner_dev_password
+      POSTGRES_DB: ygg_spike02
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+      - ygg_spike02_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ygg_owner -d ygg_spike02"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  ygg_spike02_pgdata:

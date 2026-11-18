@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package ygg.ui.v1;
+
+import "google/protobuf/descriptor.proto";
+
+message FieldUIOptions {
+  string label = 1;
+  string i18n_key = 2;
+  string widget = 3;
+  int32 order = 4;
+  string group = 5;
+  bool readonly = 6;
+  bool hidden = 7;
+  string placeholder = 8;
+  bool required = 9;
+}
+
+extend google.protobuf.FieldOptions {
+  optional FieldUIOptions field = 50001;
+}
