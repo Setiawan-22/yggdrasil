@@ -1,0 +1,23 @@
+version: "2"
+sql:
+  - engine: "postgresql"
+    queries: "sql/queries/core"
+    schema: "migrations/core"
+    gen:
+      go:
+        package: "db"
+        out: "kernel/db"
+        sql_package: "pgx/v5"
+        emit_interface: false
+        overrides:
+          - db_type: "uuid"
+            go_type:
+              import: "github.com/google/uuid"
+              type: "UUID"
+          - db_type: "uuid"
+            nullable: true
+            go_type:
+              import: "github.com/google/uuid"
+              type: "NullUUID"
+          - db_type: "ltree"
+            go_type: "string"

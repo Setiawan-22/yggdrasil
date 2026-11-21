@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package ygg.shell.v1;
+
+import "buf/validate/validate.proto";
+
+enum RenderMode {
+  RENDER_MODE_UNSPECIFIED = 0;
+  RENDER_MODE_SCHEMA = 1;
+  RENDER_MODE_BUILTIN = 2;
+  RENDER_MODE_REMOTE = 3;
+}
+
+message NavItem {
+  string id = 1;
+  string label = 2;
+  string i18n_key = 3;
+  string icon = 4;
+  string route = 5;
+  string module = 6;
+  RenderMode render_mode = 7;
+  string component_key = 8;
+  string schema_name = 9;
+  int32 order = 10;
+  repeated string required_actions = 11;
+  repeated NavItem children = 12;
+}
+
+message TenantContext {
+  string tenant_id = 1;
+  string tenant_slug = 2;
+  string tenant_name = 3;
+  string org_unit_id = 4;
+  string org_unit_code = 5;
+  string org_unit_name = 6;
+  map<string, string> theme_tokens = 7;
+}
+
+message GetManifestRequest {
+  string client_version = 1 [(buf.validate.field).string.max_len = 32];
+  repeated string capabilities = 2 [(buf.validate.field).repeated.max_items = 64];
+}
+
+message GetManifestResponse {
+  string app_name = 1;
+  string server_version = 2;
+  string min_client_version = 3;
+  bool force_update = 4;
+  string etag = 5;
+  TenantContext active_tenant = 6;
+  repeated NavItem navigation = 7;
+  repeated string granted_permissions = 8;
+}
+
+service ShellService {
+  rpc GetManifest(GetManifestRequest) returns (GetManifestResponse);
+}
