@@ -54,9 +54,9 @@ flowchart TD
 - **Kriteria selesai:** Helpdesk memiliki approval tiket berjenjang, notifikasi real-time, dan berjalan aman di 2+ instance.
 
 ### 4. v0.3 — Ekstensibilitas & Tenant SaaS
-- **Kernel:** `#14` Webhooks & API Key (`ServiceAccount`) · `#15` Custom Fields (JSONB + auto-render di `DynamicForm`) · `#16` Bulk Import/Export · `K5` Tenant Lifecycle (provision, suspend, export, purge) · `K8` Usage Metering & Kuota · `K11` Collaboration (komentar, lampiran, activity feed) · `K12` Translatable Fields · `K13` Pemrosesan file (thumbnail, AV scan, signed URL).
-- **Tooling:** Admin Console v2 (custom field builder, workflow viewer, webhook manager, tenant manager).
-- **Kriteria selesai:** Admin tenant bisa menambah custom field, mengatur webhook, dan melakukan bulk import tanpa menyentuh kode Go/Svelte.
+- **Kernel:** `#9` Document, Report & Barcode Generator (`ReportDefinition` WYSIWYG JSON + `ReportDriver` **Typst** PDF, Excel/CSV + SDK `kernel/barcode` `RenderSVG`/`RenderPNG` untuk 1D `Code 128`/`EAN-13`/`EAN-8`/`Code 39` & 2D `QR Code`/`DataMatrix` di atas `QueryDSL`, `Jobs`, & `StorageDriver`) · `#14` Webhooks & API Key (`ServiceAccount`) · `#15` Custom Fields (JSONB + auto-render di `DynamicForm`) · `#16` Bulk Import/Export · `K5` Tenant Lifecycle (provision, suspend, export, purge) · `K8` Usage Metering & Kuota · `K11` Collaboration (komentar, lampiran, activity feed) · `K12` Translatable Fields · `K13` Pemrosesan file (thumbnail, AV scan, signed URL).
+- **Tooling:** Admin Console v2 (**2-Pane WYSIWYG Report Designer** ala Word + `$` variable autocomplete + blok `QR / Barcode` + Live Paper Preview, custom field builder, workflow viewer, webhook manager, tenant manager) + komponen `<YggBarcode />` (proto widget `qrcode`/`barcode_code128`) + aksi Export/Print Report terintegrasi di `DynamicGrid`.
+- **Kriteria selesai:** Admin tenant bisa mendesain template PDF WYSIWYG (dengan `$` data merge & blok Barcode/QR), menambah custom field, mengatur webhook, mengekspor/mencetak report (PDF/Excel/QR), dan melakukan bulk import tanpa menyentuh kode Go/Svelte.
 
 ### 5. v0.4 — Hardening & Release Candidate
 - **Kernel:** `K6` Privasi & UU PDP (enkripsi PII, retensi, crypto-shredding) · `K10` Jalur modul gRPC out-of-process.
