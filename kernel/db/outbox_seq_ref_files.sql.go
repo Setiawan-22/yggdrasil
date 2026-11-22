@@ -55,6 +55,55 @@ func (q *Queries) ClaimPendingOutboxEvents(ctx context.Context, limit int32) ([]
 	return items, nil
 }
 
+const claimPendingOutboxEventsByTopicPrefix = `-- name: ClaimPendingOutboxEventsByTopicPrefix :many
+SELECT id, tenant_id, topic, idempotency_key, payload, trace_id, status, attempts, next_attempt_at, last_error, published_at, created_at FROM core.outbox_events
+WHERE published_at IS NULL
+  AND status = 'pending'
+  AND next_attempt_at <= now()
+  AND starts_with(topic, $1::text)
+ORDER BY next_attempt_at ASC, created_at ASC
+LIMIT $2
+FOR UPDATE SKIP LOCKED
+`
+
+type ClaimPendingOutboxEventsByTopicPrefixParams struct {
+	TopicPrefix string
+	BatchLimit  int32
+}
+
+func (q *Queries) ClaimPendingOutboxEventsByTopicPrefix(ctx context.Context, arg ClaimPendingOutboxEventsByTopicPrefixParams) ([]CoreOutboxEvent, error) {
+	rows, err := q.db.Query(ctx, claimPendingOutboxEventsByTopicPrefix, arg.TopicPrefix, arg.BatchLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CoreOutboxEvent
+	for rows.Next() {
+		var i CoreOutboxEvent
+		if err := rows.Scan(
+			&i.ID,
+			&i.TenantID,
+			&i.Topic,
+			&i.IdempotencyKey,
+			&i.Payload,
+			&i.TraceID,
+			&i.Status,
+			&i.Attempts,
+			&i.NextAttemptAt,
+			&i.LastError,
+			&i.PublishedAt,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const countReferencesToTarget = `-- name: CountReferencesToTarget :one
 SELECT count(*) FROM core.reference_registry
 WHERE target_entity = $1 AND target_id = $2
@@ -199,6 +248,58 @@ func (q *Queries) GetFileByID(ctx context.Context, id uuid.UUID) (CoreFile, erro
 	return i, err
 }
 
+const getFileByObjectKey = `-- name: GetFileByObjectKey :one
+SELECT id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at FROM core.files
+WHERE object_key = $1 AND deleted_at IS NULL
+`
+
+func (q *Queries) GetFileByObjectKey(ctx context.Context, objectKey string) (CoreFile, error) {
+	row := q.db.QueryRow(ctx, getFileByObjectKey, objectKey)
+	var i CoreFile
+	err := row.Scan(
+		&i.ID,
+		&i.TenantID,
+		&i.StorageDriver,
+		&i.ObjectKey,
+		&i.Filename,
+		&i.MimeType,
+		&i.SizeBytes,
+		&i.Sha256,
+		&i.Version,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.CreatedBy,
+		&i.UpdatedBy,
+		&i.DeletedAt,
+	)
+	return i, err
+}
+
+const getOutboxEventByID = `-- name: GetOutboxEventByID :one
+SELECT id, tenant_id, topic, idempotency_key, payload, trace_id, status, attempts, next_attempt_at, last_error, published_at, created_at FROM core.outbox_events
+WHERE id = $1
+`
+
+func (q *Queries) GetOutboxEventByID(ctx context.Context, id uuid.UUID) (CoreOutboxEvent, error) {
+	row := q.db.QueryRow(ctx, getOutboxEventByID, id)
+	var i CoreOutboxEvent
+	err := row.Scan(
+		&i.ID,
+		&i.TenantID,
+		&i.Topic,
+		&i.IdempotencyKey,
+		&i.Payload,
+		&i.TraceID,
+		&i.Status,
+		&i.Attempts,
+		&i.NextAttemptAt,
+		&i.LastError,
+		&i.PublishedAt,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const getSeederHistory = `-- name: GetSeederHistory :one
 SELECT id, seeder_key, tenant_id, checksum, applied_at FROM core.seeder_history
 WHERE seeder_key = $1 AND tenant_id IS NOT DISTINCT FROM $2
@@ -220,6 +321,135 @@ func (q *Queries) GetSeederHistory(ctx context.Context, arg GetSeederHistoryPara
 		&i.AppliedAt,
 	)
 	return i, err
+}
+
+const incrementOrCreateSequence = `-- name: IncrementOrCreateSequence :one
+INSERT INTO core.sequences (
+  id, tenant_id, org_unit_id, scope_key, prefix, current_value, pad_length
+) VALUES (
+  $1, $2, $3, $4, $5, 1, $6
+)
+ON CONFLICT (tenant_id, org_unit_id, scope_key) DO UPDATE
+SET current_value = core.sequences.current_value + 1,
+    prefix = EXCLUDED.prefix,
+    pad_length = EXCLUDED.pad_length,
+    updated_at = now()
+RETURNING id, tenant_id, org_unit_id, scope_key, prefix, current_value, pad_length, created_at, updated_at
+`
+
+type IncrementOrCreateSequenceParams struct {
+	ID        uuid.UUID
+	TenantID  uuid.UUID
+	OrgUnitID uuid.NullUUID
+	ScopeKey  string
+	Prefix    string
+	PadLength int32
+}
+
+func (q *Queries) IncrementOrCreateSequence(ctx context.Context, arg IncrementOrCreateSequenceParams) (CoreSequence, error) {
+	row := q.db.QueryRow(ctx, incrementOrCreateSequence,
+		arg.ID,
+		arg.TenantID,
+		arg.OrgUnitID,
+		arg.ScopeKey,
+		arg.Prefix,
+		arg.PadLength,
+	)
+	var i CoreSequence
+	err := row.Scan(
+		&i.ID,
+		&i.TenantID,
+		&i.OrgUnitID,
+		&i.ScopeKey,
+		&i.Prefix,
+		&i.CurrentValue,
+		&i.PadLength,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const listFiles = `-- name: ListFiles :many
+SELECT id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at FROM core.files
+WHERE deleted_at IS NULL
+ORDER BY created_at DESC, id DESC
+LIMIT $1
+`
+
+func (q *Queries) ListFiles(ctx context.Context, limit int32) ([]CoreFile, error) {
+	rows, err := q.db.Query(ctx, listFiles, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CoreFile
+	for rows.Next() {
+		var i CoreFile
+		if err := rows.Scan(
+			&i.ID,
+			&i.TenantID,
+			&i.StorageDriver,
+			&i.ObjectKey,
+			&i.Filename,
+			&i.MimeType,
+			&i.SizeBytes,
+			&i.Sha256,
+			&i.Version,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.CreatedBy,
+			&i.UpdatedBy,
+			&i.DeletedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listReferencesToTarget = `-- name: ListReferencesToTarget :many
+SELECT id, tenant_id, source_module, source_entity, source_id, target_entity, target_id, created_at FROM core.reference_registry
+WHERE target_entity = $1 AND target_id = $2
+ORDER BY created_at ASC
+`
+
+type ListReferencesToTargetParams struct {
+	TargetEntity string
+	TargetID     uuid.UUID
+}
+
+func (q *Queries) ListReferencesToTarget(ctx context.Context, arg ListReferencesToTargetParams) ([]CoreReferenceRegistry, error) {
+	rows, err := q.db.Query(ctx, listReferencesToTarget, arg.TargetEntity, arg.TargetID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CoreReferenceRegistry
+	for rows.Next() {
+		var i CoreReferenceRegistry
+		if err := rows.Scan(
+			&i.ID,
+			&i.TenantID,
+			&i.SourceModule,
+			&i.SourceEntity,
+			&i.SourceID,
+			&i.TargetEntity,
+			&i.TargetID,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const markOutboxEventFailed = `-- name: MarkOutboxEventFailed :exec
@@ -293,6 +523,20 @@ func (q *Queries) NextSequenceValue(ctx context.Context, arg NextSequenceValuePa
 	return i, err
 }
 
+const purgePublishedOutboxEvents = `-- name: PurgePublishedOutboxEvents :execrows
+DELETE FROM core.outbox_events
+WHERE status = 'published'
+  AND published_at < $1
+`
+
+func (q *Queries) PurgePublishedOutboxEvents(ctx context.Context, publishedAt pgtype.Timestamptz) (int64, error) {
+	result, err := q.db.Exec(ctx, purgePublishedOutboxEvents, publishedAt)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const registerReference = `-- name: RegisterReference :one
 INSERT INTO core.reference_registry (
   id, tenant_id, source_module, source_entity, source_id, target_entity, target_id
@@ -336,6 +580,89 @@ func (q *Queries) RegisterReference(ctx context.Context, arg RegisterReferencePa
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const softDeleteFile = `-- name: SoftDeleteFile :one
+UPDATE core.files
+SET deleted_at = now(),
+    updated_by = $3
+WHERE id = $1 AND version = $2 AND deleted_at IS NULL
+RETURNING id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at
+`
+
+type SoftDeleteFileParams struct {
+	ID        uuid.UUID
+	Version   int64
+	UpdatedBy uuid.NullUUID
+}
+
+func (q *Queries) SoftDeleteFile(ctx context.Context, arg SoftDeleteFileParams) (CoreFile, error) {
+	row := q.db.QueryRow(ctx, softDeleteFile, arg.ID, arg.Version, arg.UpdatedBy)
+	var i CoreFile
+	err := row.Scan(
+		&i.ID,
+		&i.TenantID,
+		&i.StorageDriver,
+		&i.ObjectKey,
+		&i.Filename,
+		&i.MimeType,
+		&i.SizeBytes,
+		&i.Sha256,
+		&i.Version,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.CreatedBy,
+		&i.UpdatedBy,
+		&i.DeletedAt,
+	)
+	return i, err
+}
+
+const unregisterAllReferencesBySource = `-- name: UnregisterAllReferencesBySource :execrows
+DELETE FROM core.reference_registry
+WHERE source_entity = $1
+  AND source_id = $2
+`
+
+type UnregisterAllReferencesBySourceParams struct {
+	SourceEntity string
+	SourceID     uuid.UUID
+}
+
+func (q *Queries) UnregisterAllReferencesBySource(ctx context.Context, arg UnregisterAllReferencesBySourceParams) (int64, error) {
+	result, err := q.db.Exec(ctx, unregisterAllReferencesBySource, arg.SourceEntity, arg.SourceID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const unregisterReference = `-- name: UnregisterReference :execrows
+DELETE FROM core.reference_registry
+WHERE source_entity = $1
+  AND source_id = $2
+  AND target_entity = $3
+  AND target_id = $4
+`
+
+type UnregisterReferenceParams struct {
+	SourceEntity string
+	SourceID     uuid.UUID
+	TargetEntity string
+	TargetID     uuid.UUID
+}
+
+func (q *Queries) UnregisterReference(ctx context.Context, arg UnregisterReferenceParams) (int64, error) {
+	result, err := q.db.Exec(ctx, unregisterReference,
+		arg.SourceEntity,
+		arg.SourceID,
+		arg.TargetEntity,
+		arg.TargetID,
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const upsertSeederHistory = `-- name: UpsertSeederHistory :one

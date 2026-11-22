@@ -5,11 +5,61 @@
 package db
 
 import (
+	"database/sql/driver"
+	"fmt"
 	"net/netip"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type CoreRiverJobState string
+
+const (
+	CoreRiverJobStateAvailable CoreRiverJobState = "available"
+	CoreRiverJobStateCancelled CoreRiverJobState = "cancelled"
+	CoreRiverJobStateCompleted CoreRiverJobState = "completed"
+	CoreRiverJobStateDiscarded CoreRiverJobState = "discarded"
+	CoreRiverJobStatePending   CoreRiverJobState = "pending"
+	CoreRiverJobStateRetryable CoreRiverJobState = "retryable"
+	CoreRiverJobStateRunning   CoreRiverJobState = "running"
+	CoreRiverJobStateScheduled CoreRiverJobState = "scheduled"
+)
+
+func (e *CoreRiverJobState) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = CoreRiverJobState(s)
+	case string:
+		*e = CoreRiverJobState(s)
+	default:
+		return fmt.Errorf("unsupported scan type for CoreRiverJobState: %T", src)
+	}
+	return nil
+}
+
+type NullCoreRiverJobState struct {
+	CoreRiverJobState CoreRiverJobState
+	Valid             bool // Valid is true if CoreRiverJobState is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullCoreRiverJobState) Scan(value interface{}) error {
+	if value == nil {
+		ns.CoreRiverJobState, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.CoreRiverJobState.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullCoreRiverJobState) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.CoreRiverJobState), nil
+}
 
 type CoreApiKey struct {
 	ID               uuid.UUID
@@ -231,6 +281,55 @@ type CoreReferenceRegistry struct {
 	TargetEntity string
 	TargetID     uuid.UUID
 	CreatedAt    pgtype.Timestamptz
+}
+
+type CoreRiverJob struct {
+	ID           int64
+	State        CoreRiverJobState
+	Attempt      int16
+	MaxAttempts  int16
+	AttemptedAt  pgtype.Timestamptz
+	CreatedAt    pgtype.Timestamptz
+	FinalizedAt  pgtype.Timestamptz
+	ScheduledAt  pgtype.Timestamptz
+	Priority     int16
+	Args         []byte
+	AttemptedBy  []string
+	Errors       [][]byte
+	Kind         string
+	Metadata     []byte
+	Queue        string
+	Tags         []string
+	UniqueKey    []byte
+	UniqueStates pgtype.Bits
+}
+
+type CoreRiverLeader struct {
+	ElectedAt pgtype.Timestamptz
+	ExpiresAt pgtype.Timestamptz
+	LeaderID  string
+	Name      string
+}
+
+type CoreRiverMigration struct {
+	Line      string
+	Version   int64
+	CreatedAt pgtype.Timestamptz
+}
+
+type CoreRiverNotification struct {
+	ID        int64
+	CreatedAt pgtype.Timestamptz
+	Payload   string
+	Topic     string
+}
+
+type CoreRiverQueue struct {
+	Name      string
+	CreatedAt pgtype.Timestamptz
+	Metadata  []byte
+	PausedAt  pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
 }
 
 type CoreRole struct {
