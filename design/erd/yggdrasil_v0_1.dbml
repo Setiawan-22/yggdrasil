@@ -1,28 +1,17 @@
-Table "core.tenants" [headercolor: #175e7a] {
+Table "core.users" [headercolor: #1d4ed8] {
 	id uuid [ pk, not null, default: `core.uuidv7()` ]
-	slug text [ not null, note: 'SQL: partial unique index WHERE deleted_at IS NULL' ]
-	name text [ not null ]
-	status text [ not null, default: 'active' ]
-	theme_tokens jsonb [ note: 'Per-tenant --ygg-* theme tokens' ]
-	version bigint [ not null, default: 1 ]
-	created_at timestamptz [ not null, default: `now()` ]
-	updated_at timestamptz [ not null, default: `now()` ]
-	deleted_at timestamptz
-
-	indexes {
-		(slug) [ name: 'uq_tenants_slug_active', unique ]
-	}
-
-	Note: 'RLS: ENABLE + FORCE (read by membership/admin). Partial unique index needed in SQL: (slug) WHERE deleted_at IS NULL.'
-}
-
-Table "core.users" [headercolor: #175e7a] {
-	id uuid [ pk, not null, default: `core.uuidv7()` ]
-	email text [ not null, note: 'SQL: partial unique index WHERE deleted_at IS NULL' ]
+	email text [ not null, note: 'SQL: unique lower(email) WHERE deleted_at IS NULL' ]
 	password_hash text [ not null, note: 'Redacted in audit_logs' ]
 	display_name text [ not null ]
+	phone text
+	description text [ note: 'bio / catatan profil global' ]
+	avatar_url text
 	locale text [ not null, default: 'id-ID' ]
 	timezone text [ not null, default: 'Asia/Jakarta' ]
+	is_active boolean [ not null, default: true ]
+	email_verified_at timestamptz
+	last_login_at timestamptz
+	version bigint [ not null, default: 1 ]
 	created_at timestamptz [ not null, default: `now()` ]
 	updated_at timestamptz [ not null, default: `now()` ]
 	deleted_at timestamptz
@@ -31,26 +20,66 @@ Table "core.users" [headercolor: #175e7a] {
 		(email) [ name: 'uq_users_email_active', unique ]
 	}
 
-	Note: 'NO RLS (global identity). Audit trigger must redact password_hash. Partial unique index needed in SQL: (email) WHERE deleted_at IS NULL.'
+	Note: 'NO RLS (global identity). SQL: UNIQUE (lower(email)) WHERE deleted_at IS NULL. Audit redacts password_hash.'
 }
 
-Table "core.tenant_memberships" [headercolor: #175e7a] {
+Table "core.sessions" [headercolor: #1d4ed8] {
 	id uuid [ pk, not null, default: `core.uuidv7()` ]
-	tenant_id uuid [ not null ]
 	user_id uuid [ not null ]
-	default_org_unit_id uuid
-	roles text [ not null, note: 'SQL: TEXT[] (1-hop Cedar roles; array type not exposed in DrawDB MCP)' ]
+	active_tenant_id uuid
+	token_hash text [ not null, unique ]
+	refresh_token_hash text [ unique ]
+	user_agent text
+	ip_address inet
+	last_seen_at timestamptz
+	expires_at timestamptz [ not null ]
+	revoked_at timestamptz
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(user_id) [ name: 'idx_sessions_user_id' ]
+		(active_tenant_id) [ name: 'idx_sessions_active_tenant_id' ]
+	}
+
+	Note: 'NO RLS (Kernel Authn). active_tenant_id validated against active membership.'
+}
+
+Table "core.auth_tokens" [headercolor: #1d4ed8] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	user_id uuid [ not null ]
+	tenant_id uuid [ note: 'nullable, used for invite' ]
+	purpose text [ not null ]
+	token_hash text [ not null, unique ]
+	expires_at timestamptz [ not null ]
+	consumed_at timestamptz
+	created_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+
+	indexes {
+		(user_id) [ name: 'idx_auth_tokens_user_id' ]
+	}
+
+	Note: 'NO RLS. One-time tokens (email_verify|password_reset|invite); only token_hash stored.'
+}
+
+Table "core.tenants" [headercolor: #175e7a] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	slug text [ not null, note: 'SQL: unique lower(slug) WHERE deleted_at IS NULL' ]
+	name text [ not null ]
 	status text [ not null, default: 'active' ]
+	theme_tokens jsonb [ note: 'Per-tenant --ygg-* theme tokens' ]
 	version bigint [ not null, default: 1 ]
 	created_at timestamptz [ not null, default: `now()` ]
 	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
 	deleted_at timestamptz
 
 	indexes {
-		(tenant_id, user_id) [ name: 'uq_tenant_memberships_active', unique ]
+		(slug) [ name: 'uq_tenants_slug_active', unique ]
 	}
 
-	Note: 'RLS: ENABLE + FORCE (tenant_id = current_setting(''app.tenant_id'')). Partial unique index needed in SQL: (tenant_id, user_id) WHERE deleted_at IS NULL.'
+	Note: 'RLS: ENABLE + FORCE via core.is_tenant_member(id) SECURITY DEFINER. SQL: UNIQUE (lower(slug)) WHERE deleted_at IS NULL.'
 }
 
 Table "core.org_units" [headercolor: #175e7a] {
@@ -60,54 +89,283 @@ Table "core.org_units" [headercolor: #175e7a] {
 	kind text [ not null ]
 	code text [ not null ]
 	name text [ not null ]
-	path text [ not null, note: 'SQL: LTREE NOT NULL + GiST index (ltree not natively in DrawDB)' ]
+	description text
+	path text [ not null, note: 'SQL: LTREE NOT NULL + GiST index; maintained by trigger' ]
 	version bigint [ not null, default: 1 ]
 	created_at timestamptz [ not null, default: `now()` ]
 	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
 	deleted_at timestamptz
 
 	indexes {
+		(tenant_id, id) [ name: 'uq_org_units_tenant_id', unique ]
 		(tenant_id, code) [ name: 'uq_org_units_tenant_code_active', unique ]
+		(tenant_id, parent_id) [ name: 'idx_org_units_tenant_parent' ]
 	}
 
-	Note: 'RLS: ENABLE + FORCE (tenant_id). Uses ltree + parent_id for tenant->company->branch hierarchy. Partial unique index needed in SQL: (tenant_id, code) WHERE deleted_at IS NULL.'
+	Note: 'RLS: ENABLE + FORCE. ltree path maintained by trigger core.org_units_maintain_path(). Composite FK: (tenant_id, parent_id).'
 }
 
-Table "core.sessions" [headercolor: #175e7a] {
+Table "core.service_accounts" [headercolor: #175e7a] {
 	id uuid [ pk, not null, default: `core.uuidv7()` ]
-	user_id uuid [ not null ]
-	active_tenant_id uuid
-	token_hash text [ not null, unique ]
-	expires_at timestamptz [ not null ]
+	tenant_id uuid [ not null ]
+	name text [ not null ]
+	description text
+	roles text [ not null, note: 'SQL: TEXT[] NOT NULL DEFAULT ''{}'' + GIN index (Cedar roles)' ]
+	is_active boolean [ not null, default: true ]
+	version bigint [ not null, default: 1 ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
+	deleted_at timestamptz
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_service_accounts_tenant_id', unique ]
+		(tenant_id, name) [ name: 'uq_service_accounts_tenant_name_active', unique ]
+	}
+
+	Note: 'RLS: ENABLE + FORCE. Non-human principal (ServiceAccount). Partial unique: (tenant_id, name) WHERE deleted_at IS NULL.'
+}
+
+Table "core.api_keys" [headercolor: #175e7a] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	tenant_id uuid [ not null ]
+	service_account_id uuid [ not null ]
+	name text [ not null ]
+	key_prefix text [ not null, note: 'shown in UI, e.g. ygg_live_ab12' ]
+	key_hash text [ not null, unique ]
+	scopes text [ not null, note: 'SQL: TEXT[] NOT NULL DEFAULT ''{}'' + GIN index (API scopes)' ]
+	expires_at timestamptz
+	last_used_at timestamptz
 	revoked_at timestamptz
+	created_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+
+	indexes {
+		(tenant_id, service_account_id) [ name: 'idx_api_keys_tenant_service_account' ]
+	}
+
+	Note: 'RLS: ENABLE + FORCE. Only key_hash stored. Composite FK: (tenant_id, service_account_id) -> service_accounts(tenant_id, id).'
+}
+
+Table "core.tenant_memberships" [headercolor: #175e7a] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	tenant_id uuid [ not null ]
+	user_id uuid [ not null ]
+	default_org_unit_id uuid
+	job_title text
+	description text [ note: 'catatan peran/jabatan di tenant' ]
+	roles text [ not null, note: 'SQL: TEXT[] NOT NULL DEFAULT ''{}'' + GIN index (1-hop Cedar roles)' ]
+	status text [ not null, default: 'active' ]
+	version bigint [ not null, default: 1 ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
+	deleted_at timestamptz
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_tenant_memberships_tenant_id', unique ]
+		(tenant_id, user_id) [ name: 'uq_tenant_memberships_active', unique ]
+		(user_id) [ name: 'idx_tenant_memberships_user_id' ]
+		(tenant_id, default_org_unit_id) [ name: 'idx_tenant_memberships_tenant_org_unit' ]
+	}
+
+	Note: 'RLS: ENABLE + FORCE. Business actor for app modules. Partial unique: (tenant_id, user_id) WHERE deleted_at IS NULL.'
+}
+
+Table "core.groups" [headercolor: #175e7a] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	tenant_id uuid [ not null ]
+	org_unit_id uuid
+	code text [ not null ]
+	name text [ not null ]
+	description text
+	roles text [ not null, note: 'SQL: TEXT[] NOT NULL DEFAULT ''{}'' + GIN index (group-level Cedar roles)' ]
+	version bigint [ not null, default: 1 ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
+	deleted_at timestamptz
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_groups_tenant_id', unique ]
+		(tenant_id, code) [ name: 'uq_groups_tenant_code_active', unique ]
+		(tenant_id, org_unit_id) [ name: 'idx_groups_tenant_org_unit' ]
+	}
+
+	Note: 'RLS: ENABLE + FORCE. Functional groups across branches. Composite FK: (tenant_id, org_unit_id) -> org_units(tenant_id, id).'
+}
+
+Table "core.group_members" [headercolor: #175e7a] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	tenant_id uuid [ not null ]
+	group_id uuid [ not null ]
+	membership_id uuid [ not null ]
+	role_in_group text [ not null, default: 'member' ]
+	version bigint [ not null, default: 1 ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
+	deleted_at timestamptz
+
+	indexes {
+		(tenant_id, group_id, membership_id) [ name: 'uq_group_members_active', unique ]
+		(tenant_id, membership_id) [ name: 'idx_group_members_tenant_membership' ]
+	}
+
+	Note: 'RLS: ENABLE + FORCE. N:M memberships <-> groups. role_in_group is team lead/member. Composite FKs to groups & memberships.'
+}
+
+Table "core.roles" [headercolor: #4338ca] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	tenant_id uuid [ note: 'NULL = system role' ]
+	code text [ not null, note: 'SQL: UNIQUE NULLS NOT DISTINCT (tenant_id, code) WHERE deleted_at IS NULL' ]
+	name text [ not null ]
+	description text
+	is_system boolean [ not null, default: false ]
+	permission_codes text [ not null, note: 'SQL: TEXT[] NOT NULL DEFAULT ''{}'' + GIN index (references core.permissions.code)' ]
+	version bigint [ not null, default: 1 ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
+	deleted_at timestamptz
+
+	indexes {
+		(tenant_id, code) [ name: 'uq_roles_tenant_code_active', unique ]
+	}
+
+	Note: 'RLS: ENABLE + FORCE (tenant_id IS NULL OR tenant_id = current_tenant). Catalog of system & custom roles; syncs to cedar_policies.'
+}
+
+Table "core.permissions" [headercolor: #4338ca] {
+	code text [ pk, not null, note: 'e.g. helpdesk.ticket.create' ]
+	module text [ not null, note: 'core|app_helpdesk' ]
+	resource text [ not null, note: 'ticket|user|org_unit' ]
+	action text [ not null, note: 'read|create|update|delete|approve' ]
+	description text [ not null ]
 	created_at timestamptz [ not null, default: `now()` ]
 
 	indexes {
-		(user_id) [ name: 'idx_sessions_user_id' ]
+		(module, resource) [ name: 'idx_permissions_module_resource' ]
 	}
 
-	Note: 'NO RLS (managed by Kernel Authn / WithinSystemTx).'
+	Note: 'NO RLS. Global master catalog of module actions (e.g. helpdesk.ticket.create), populated by module seeders.'
 }
 
-Table "core.cedar_policies" [headercolor: #175e7a] {
+Table "core.cedar_policies" [headercolor: #4338ca] {
 	id uuid [ pk, not null, default: `core.uuidv7()` ]
 	tenant_id uuid [ note: 'NULL = global policy' ]
-	policy_id text [ not null, unique ]
+	policy_id text [ not null ]
+	name text [ not null ]
+	description text
 	cedar_text text [ not null ]
 	is_active boolean [ not null, default: true ]
 	version bigint [ not null, default: 1 ]
 	created_at timestamptz [ not null, default: `now()` ]
 	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
+	deleted_at timestamptz
 
 	indexes {
+		(tenant_id, policy_id) [ name: 'uq_cedar_policies_tenant_policy_active', unique ]
 		(tenant_id, is_active) [ name: 'idx_cedar_policies_tenant_active' ]
 	}
 
-	Note: 'RLS: ENABLE + FORCE (tenant_id IS NULL OR tenant_id = current_tenant). Global policies read-only for tenants.'
+	Note: 'RLS: ENABLE + FORCE (tenant_id IS NULL OR tenant_id = current_tenant). SQL: UNIQUE NULLS NOT DISTINCT (tenant_id, policy_id).'
 }
 
-Table "core.audit_logs" [headercolor: #175e7a] {
-	seq bigint [ pk, increment, not null, note: 'SQL: BIGINT GENERATED ALWAYS AS IDENTITY (DrawDB exports BY DEFAULT)' ]
+Table "core.files" [headercolor: #334155] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	tenant_id uuid [ not null ]
+	storage_driver text [ not null ]
+	object_key text [ not null ]
+	filename text [ not null ]
+	mime_type text [ not null ]
+	size_bytes bigint [ not null ]
+	sha256 text [ not null ]
+	version bigint [ not null, default: 1 ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
+	deleted_at timestamptz
+
+	indexes {
+		(tenant_id, id) [ name: 'uq_files_tenant_id', unique ]
+		(tenant_id, object_key) [ name: 'uq_files_tenant_object_key', unique ]
+	}
+
+	Note: 'RLS: ENABLE + FORCE (tenant_id). File metadata; binary stored via StorageDriver.'
+}
+
+Table "core.sequences" [headercolor: #334155] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	tenant_id uuid [ not null ]
+	org_unit_id uuid
+	scope_key text [ not null, note: 'e.g. helpdesk.ticket:2026' ]
+	prefix text [ not null, note: 'e.g. TKT-2026-' ]
+	current_value bigint [ not null, default: 0 ]
+	pad_length int [ not null, default: 6 ]
+	created_at timestamptz [ not null, default: `now()` ]
+	updated_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, org_unit_id, scope_key) [ name: 'uq_sequences_tenant_org_scope', unique ]
+		(tenant_id, org_unit_id) [ name: 'idx_sequences_tenant_org_unit' ]
+	}
+
+	Note: 'RLS: ENABLE + FORCE (tenant_id). Atomic counter. SQL: UNIQUE NULLS NOT DISTINCT (tenant_id, org_unit_id, scope_key).'
+}
+
+Table "core.reference_registry" [headercolor: #334155] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	tenant_id uuid [ not null ]
+	source_module text [ not null ]
+	source_entity text [ not null ]
+	source_id uuid [ not null ]
+	target_entity text [ not null ]
+	target_id uuid [ not null ]
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, source_entity, source_id, target_entity, target_id) [ name: 'uq_ref_registry_link', unique ]
+		(tenant_id, target_entity, target_id) [ name: 'idx_ref_registry_target' ]
+	}
+
+	Note: 'RLS: ENABLE + FORCE (tenant_id). Cross-module dependency registry blocking hard delete.'
+}
+
+Table "core.outbox_events" [headercolor: #334155] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	tenant_id uuid [ not null ]
+	topic text [ not null ]
+	idempotency_key text [ not null ]
+	payload bytea [ not null ]
+	trace_id text
+	status text [ not null, default: 'pending' ]
+	attempts int [ not null, default: 0 ]
+	next_attempt_at timestamptz [ not null, default: `now()` ]
+	last_error text
+	published_at timestamptz
+	created_at timestamptz [ not null, default: `now()` ]
+
+	indexes {
+		(tenant_id, idempotency_key) [ name: 'uq_outbox_tenant_idempotency', unique ]
+		(status, next_attempt_at, created_at) [ name: 'idx_outbox_unpublished' ]
+	}
+
+	Note: 'RLS: ENABLE + FORCE (tenant_id). Transactional outbox with retry/backoff & dead_letter.'
+}
+
+Table "core.audit_logs" [headercolor: #334155] {
+	seq bigint [ pk, increment, not null, note: 'SQL: BIGINT GENERATED ALWAYS AS IDENTITY; PK (seq, created_at)' ]
 	id uuid [ not null, default: `core.uuidv7()` ]
 	tenant_id uuid
 	user_id uuid
@@ -119,162 +377,97 @@ Table "core.audit_logs" [headercolor: #175e7a] {
 	action text [ not null ]
 	old_data jsonb
 	new_data jsonb
-	created_at timestamptz [ not null, default: `now()` ]
+	created_at timestamptz [ not null, default: `now()`, note: 'partition key' ]
 
 	indexes {
 		(tenant_id, created_at) [ name: 'idx_audit_logs_tenant_created' ]
 	}
 
-	Note: 'RLS: ENABLE + FORCE (tenant_id). ygg_app has SELECT-only; inserts via SECURITY DEFINER audit_trigger_func().'
+	Note: 'RLS: ENABLE + FORCE. Written by ygg_audit_writer (BYPASSRLS). SQL: PARTITION BY RANGE (created_at), PK (seq, created_at).'
 }
 
-Table "core.outbox_events" [headercolor: #175e7a] {
+Table "core.seeder_history" [headercolor: #334155] {
 	id uuid [ pk, not null, default: `core.uuidv7()` ]
-	tenant_id uuid [ not null ]
-	topic text [ not null ]
-	idempotency_key text [ not null ]
-	payload bytea [ not null ]
-	trace_id text
-	published_at timestamptz
-	created_at timestamptz [ not null, default: `now()` ]
-
-	indexes {
-		(tenant_id, idempotency_key) [ name: 'uq_outbox_tenant_idempotency', unique ]
-		(published_at, created_at) [ name: 'idx_outbox_unpublished' ]
-	}
-
-	Note: 'RLS: ENABLE + FORCE (tenant_id). Written inside same TxManager tx; published via LISTEN/NOTIFY + polling.'
-}
-
-Table "core.sequences" [headercolor: #175e7a] {
-	id uuid [ pk, not null, default: `core.uuidv7()` ]
-	tenant_id uuid [ not null ]
-	org_unit_id uuid
-	scope_key text [ not null ]
-	prefix text [ not null ]
-	current_value bigint [ not null, default: 0 ]
-	pad_length int [ not null, default: 6 ]
-
-	indexes {
-		(tenant_id, org_unit_id, scope_key) [ name: 'uq_sequences_tenant_org_scope', unique ]
-	}
-
-	Note: 'RLS: ENABLE + FORCE (tenant_id). Atomic counter via UPDATE ... SET current_value = current_value + 1 RETURNING.'
-}
-
-Table "core.reference_registry" [headercolor: #175e7a] {
-	id uuid [ pk, not null, default: `core.uuidv7()` ]
-	tenant_id uuid [ not null ]
-	source_module text [ not null ]
-	source_entity text [ not null ]
-	source_id uuid [ not null ]
-	target_entity text [ not null ]
-	target_id uuid [ not null ]
-	created_at timestamptz [ not null, default: `now()` ]
-
-	indexes {
-		(tenant_id, target_entity, target_id) [ name: 'idx_ref_registry_target' ]
-	}
-
-	Note: 'RLS: ENABLE + FORCE (tenant_id). Cross-module dependency registry to block hard delete when referenced.'
-}
-
-Table "core.files" [headercolor: #175e7a] {
-	id uuid [ pk, not null, default: `core.uuidv7()` ]
-	tenant_id uuid [ not null ]
-	storage_driver text [ not null ]
-	object_key text [ not null ]
-	filename text [ not null ]
-	mime_type text [ not null ]
-	size_bytes bigint [ not null ]
-	sha256 text [ not null ]
-	version bigint [ not null, default: 1 ]
-	created_at timestamptz [ not null, default: `now()` ]
-	deleted_at timestamptz
-
-	indexes {
-		(tenant_id, object_key) [ name: 'uq_files_tenant_object_key', unique ]
-	}
-
-	Note: 'RLS: ENABLE + FORCE (tenant_id). File metadata; binary stored via StorageDriver.'
-}
-
-Table "core.seeder_history" [headercolor: #175e7a] {
-	id uuid [ pk, not null, default: `core.uuidv7()` ]
-	seeder_name text [ not null ]
-	scope text [ not null, note: 'global or tenant:<uuid>' ]
+	seeder_key text [ not null ]
+	tenant_id uuid [ note: 'nullable = global seeder' ]
 	checksum text [ not null ]
 	applied_at timestamptz [ not null, default: `now()` ]
 
 	indexes {
-		(seeder_name, scope) [ name: 'uq_seeder_history_name_scope', unique ]
+		(seeder_key, tenant_id) [ name: 'uq_seeder_history_key_tenant', unique ]
 	}
 
-	Note: 'NO RLS. Tracks version & checksum for idempotent seeders (app boot & per-tenant).'
+	Note: 'NO RLS. Idempotent seeder registry; tenant_id NULL = global. SQL: UNIQUE NULLS NOT DISTINCT (seeder_key, tenant_id).'
 }
 
 Table "app_helpdesk.tickets" [headercolor: #0f766e] {
 	id uuid [ pk, not null, default: `core.uuidv7()` ]
 	tenant_id uuid [ not null ]
 	org_unit_id uuid [ not null ]
-	ticket_no text [ not null, note: 'Generated via SequenceService; SQL partial unique WHERE deleted_at IS NULL' ]
+	ticket_no text [ not null, note: 'Generated via SequenceService' ]
 	title text [ not null ]
 	description text
 	status text [ not null, default: 'open' ]
 	priority int [ not null, default: 3 ]
 	estimated_cost_minor bigint [ not null, default: 0, note: 'int64 minor currency units' ]
-	requester_id uuid [ not null ]
-	assignee_id uuid
-	attachment_file_id uuid
+	currency_code char(3) [ not null, default: 'IDR', note: 'ISO 4217' ]
+	requester_membership_id uuid [ not null ]
+	assignee_membership_id uuid
 	version bigint [ not null, default: 1 ]
 	created_at timestamptz [ not null, default: `now()` ]
 	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
 	deleted_at timestamptz
 
 	indexes {
+		(tenant_id, id) [ name: 'uq_tickets_tenant_id', unique ]
 		(tenant_id, ticket_no) [ name: 'uq_tickets_tenant_no_active', unique ]
 		(tenant_id, status) [ name: 'idx_tickets_tenant_status' ]
+		(tenant_id, org_unit_id) [ name: 'idx_tickets_tenant_org_unit' ]
+		(tenant_id, requester_membership_id) [ name: 'idx_tickets_tenant_requester' ]
+		(tenant_id, assignee_membership_id) [ name: 'idx_tickets_tenant_assignee' ]
 	}
 
-	Note: 'RLS: ENABLE + FORCE (tenant_id). No cross-module JOINs except core entities. Partial unique index needed in SQL: (tenant_id, ticket_no) WHERE deleted_at IS NULL.'
+	Note: 'RLS: ENABLE + FORCE. Actors reference core.tenant_memberships via composite FK (tenant_id, *_membership_id).'
 }
 
 Table "app_helpdesk.ticket_comments" [headercolor: #0f766e] {
 	id uuid [ pk, not null, default: `core.uuidv7()` ]
 	tenant_id uuid [ not null ]
 	ticket_id uuid [ not null ]
-	author_id uuid [ not null ]
+	author_membership_id uuid [ not null ]
 	body text [ not null ]
 	version bigint [ not null, default: 1 ]
 	created_at timestamptz [ not null, default: `now()` ]
 	updated_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	updated_by uuid
 	deleted_at timestamptz
 
 	indexes {
-		(tenant_id, ticket_id) [ name: 'idx_ticket_comments_ticket' ]
+		(tenant_id, ticket_id) [ name: 'idx_ticket_comments_tenant_ticket' ]
+		(tenant_id, author_membership_id) [ name: 'idx_ticket_comments_tenant_author' ]
 	}
 
-	Note: 'RLS: ENABLE + FORCE (tenant_id).'
+	Note: 'RLS: ENABLE + FORCE. Composite FKs: (tenant_id, ticket_id) -> tickets & (tenant_id, author_membership_id) -> memberships.'
 }
 
-Ref fk_memberships_tenant {
-	"core.tenant_memberships".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
-}
+Table "app_helpdesk.ticket_attachments" [headercolor: #0f766e] {
+	id uuid [ pk, not null, default: `core.uuidv7()` ]
+	tenant_id uuid [ not null ]
+	ticket_id uuid [ not null ]
+	file_id uuid [ not null ]
+	created_at timestamptz [ not null, default: `now()` ]
+	created_by uuid
+	deleted_at timestamptz
 
-Ref fk_memberships_user {
-	"core.tenant_memberships".user_id > "core.users".id [ delete: restrict, update: no action ]
-}
+	indexes {
+		(tenant_id, ticket_id, file_id) [ name: 'uq_ticket_attachments_active', unique ]
+		(tenant_id, file_id) [ name: 'idx_ticket_attachments_tenant_file' ]
+	}
 
-Ref fk_memberships_org_unit {
-	"core.tenant_memberships".default_org_unit_id > "core.org_units".id [ delete: restrict, update: no action ]
-}
-
-Ref fk_org_units_tenant {
-	"core.org_units".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
-}
-
-Ref fk_org_units_parent {
-	"core.org_units".parent_id > "core.org_units".id [ delete: restrict, update: no action ]
+	Note: 'RLS: ENABLE + FORCE. Multi-file attachments per ticket. Composite FKs to tickets & core.files.'
 }
 
 Ref fk_sessions_user {
@@ -285,32 +478,68 @@ Ref fk_sessions_active_tenant {
 	"core.sessions".active_tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
 }
 
+Ref fk_auth_tokens_user {
+	"core.auth_tokens".user_id > "core.users".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_auth_tokens_tenant {
+	"core.auth_tokens".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_memberships_user {
+	"core.tenant_memberships".user_id > "core.users".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_org_units_tenant {
+	"core.org_units".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_org_units_parent {
+	"core.org_units".parent_id > "core.org_units".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_service_accounts_tenant {
+	"core.service_accounts".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_api_keys_service_account {
+	"core.api_keys".service_account_id > "core.service_accounts".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_memberships_tenant {
+	"core.tenant_memberships".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_memberships_org_unit {
+	"core.tenant_memberships".default_org_unit_id > "core.org_units".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_groups_tenant {
+	"core.groups".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_groups_org_unit {
+	"core.groups".org_unit_id > "core.org_units".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_group_members_group {
+	"core.group_members".group_id > "core.groups".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_group_members_membership {
+	"core.group_members".membership_id > "core.tenant_memberships".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_roles_tenant {
+	"core.roles".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
+}
+
 Ref fk_cedar_policies_tenant {
 	"core.cedar_policies".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
 }
 
-Ref fk_outbox_tenant {
-	"core.outbox_events".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
-}
-
-Ref fk_sequences_tenant {
-	"core.sequences".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
-}
-
 Ref fk_sequences_org_unit {
 	"core.sequences".org_unit_id > "core.org_units".id [ delete: restrict, update: no action ]
-}
-
-Ref fk_ref_registry_tenant {
-	"core.reference_registry".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
-}
-
-Ref fk_files_tenant {
-	"core.files".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
-}
-
-Ref fk_tickets_tenant {
-	"app_helpdesk.tickets".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
 }
 
 Ref fk_tickets_org_unit {
@@ -318,19 +547,11 @@ Ref fk_tickets_org_unit {
 }
 
 Ref fk_tickets_requester {
-	"app_helpdesk.tickets".requester_id > "core.users".id [ delete: restrict, update: no action ]
+	"app_helpdesk.tickets".requester_membership_id > "core.tenant_memberships".id [ delete: restrict, update: no action ]
 }
 
 Ref fk_tickets_assignee {
-	"app_helpdesk.tickets".assignee_id > "core.users".id [ delete: restrict, update: no action ]
-}
-
-Ref fk_tickets_attachment {
-	"app_helpdesk.tickets".attachment_file_id > "core.files".id [ delete: restrict, update: no action ]
-}
-
-Ref fk_ticket_comments_tenant {
-	"app_helpdesk.ticket_comments".tenant_id > "core.tenants".id [ delete: restrict, update: no action ]
+	"app_helpdesk.tickets".assignee_membership_id > "core.tenant_memberships".id [ delete: restrict, update: no action ]
 }
 
 Ref fk_ticket_comments_ticket {
@@ -338,5 +559,13 @@ Ref fk_ticket_comments_ticket {
 }
 
 Ref fk_ticket_comments_author {
-	"app_helpdesk.ticket_comments".author_id > "core.users".id [ delete: restrict, update: no action ]
+	"app_helpdesk.ticket_comments".author_membership_id > "core.tenant_memberships".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_ticket_attachments_ticket {
+	"app_helpdesk.ticket_attachments".ticket_id > "app_helpdesk.tickets".id [ delete: restrict, update: no action ]
+}
+
+Ref fk_ticket_attachments_file {
+	"app_helpdesk.ticket_attachments".file_id > "core.files".id [ delete: restrict, update: no action ]
 }

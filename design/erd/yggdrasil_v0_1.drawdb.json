@@ -1,12 +1,3992 @@
 {
-  "success": true,
-  "message": "Diagram exported successfully",
-  "json": "{\"database\":\"postgresql\",\"tables\":[{\"id\":\"6B1QE7K6i7-_ZngMm4LjK\",\"name\":\"core.tenants\",\"x\":80,\"y\":100,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"o8OC-X6EEOt-rPKIEEluk\"},{\"name\":\"slug\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"SQL: partial unique index WHERE deleted_at IS NULL\",\"id\":\"PIS3mx9skEbHcVudv2SGB\"},{\"name\":\"name\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"g_Kinw2mVC5mrr0T5Bl53\"},{\"name\":\"status\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"active\",\"check\":\"status IN ('active','suspended')\",\"comment\":\"\",\"id\":\"0_gMEEMYrGHDsV24eT3FV\"},{\"name\":\"theme_tokens\",\"type\":\"JSONB\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"Per-tenant --ygg-* theme tokens\",\"id\":\"2aHrjURkh5HTHH3cPOyqD\"},{\"name\":\"version\",\"type\":\"BIGINT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"1\",\"check\":\"\",\"comment\":\"\",\"id\":\"Mu7qHRQ0b8SPkYJnQ0ef2\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"zVtbhYWAH-H-RbFz2Qib9\"},{\"name\":\"updated_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"sKxbqKPZX22_rKIH53_z5\"},{\"name\":\"deleted_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"RCe4y0Pe_w6hvffwox9Tt\"}],\"comment\":\"RLS: ENABLE + FORCE (read by membership/admin). Partial unique index needed in SQL: (slug) WHERE deleted_at IS NULL.\",\"indices\":[{\"name\":\"uq_tenants_slug_active\",\"fields\":[\"slug\"],\"unique\":true}],\"color\":\"#175e7a\"},{\"id\":\"NgqwCNuvicJL2e7p6N1Bc\",\"name\":\"core.users\",\"x\":500,\"y\":100,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"RAUCEEx-kGJEDKDLCnKQR\"},{\"name\":\"email\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"SQL: partial unique index WHERE deleted_at IS NULL\",\"id\":\"IVXjdxkqR-eJzCdNo94Cp\"},{\"name\":\"password_hash\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"Redacted in audit_logs\",\"id\":\"v3OAWJpVEemLs-wPEtEYx\"},{\"name\":\"display_name\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"QixB5CiPRIydZWiaqp0AN\"},{\"name\":\"locale\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"id-ID\",\"check\":\"\",\"comment\":\"\",\"id\":\"PLya7xQtmRgnWyEC0qSfi\"},{\"name\":\"timezone\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"Asia/Jakarta\",\"check\":\"\",\"comment\":\"\",\"id\":\"_YQVFENVENYOp5OIqRWm2\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"SQ13zYfqj14eZSqa-2igJ\"},{\"name\":\"updated_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"vOFGe4knGbLhvUT1c-3JV\"},{\"name\":\"deleted_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"Py9qcu4ay86cRs8ci_fCi\"}],\"comment\":\"NO RLS (global identity). Audit trigger must redact password_hash. Partial unique index needed in SQL: (email) WHERE deleted_at IS NULL.\",\"indices\":[{\"name\":\"uq_users_email_active\",\"fields\":[\"email\"],\"unique\":true}],\"color\":\"#175e7a\"},{\"id\":\"-Y68W0J9QtqXHQ9Spzg-G\",\"name\":\"core.tenant_memberships\",\"x\":920,\"y\":100,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"ZaroFjJXIy3rDmg3sM56Q\"},{\"name\":\"tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"61tVWjPIEbu5nOTZDHKPJ\"},{\"name\":\"user_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"sXNBxeqYzpM-Sv72QVbcG\"},{\"name\":\"default_org_unit_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"J2uyQZRoTPQBeaO91D7Mo\"},{\"name\":\"roles\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"SQL: TEXT[] (1-hop Cedar roles; array type not exposed in DrawDB MCP)\",\"id\":\"xBZh6fYR0maLOJ1bbxhWP\"},{\"name\":\"status\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"active\",\"check\":\"status IN ('active','invited','disabled')\",\"comment\":\"\",\"id\":\"TaR-9K2dU1gr8MQ3a7r2r\"},{\"name\":\"version\",\"type\":\"BIGINT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"1\",\"check\":\"\",\"comment\":\"\",\"id\":\"ExxBHUvmwsm80dGixjjrI\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"-8ejdnfGarY1YGyPpFReN\"},{\"name\":\"updated_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"nu40dVbM3rFbdDafKPPEx\"},{\"name\":\"deleted_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"tmf2yvbOP1LtHkIBV_AIJ\"}],\"comment\":\"RLS: ENABLE + FORCE (tenant_id = current_setting('app.tenant_id')). Partial unique index needed in SQL: (tenant_id, user_id) WHERE deleted_at IS NULL.\",\"indices\":[{\"name\":\"uq_tenant_memberships_active\",\"fields\":[\"tenant_id\",\"user_id\"],\"unique\":true}],\"color\":\"#175e7a\"},{\"id\":\"VgkJjCsio-CNQF4IAsmXS\",\"name\":\"core.org_units\",\"x\":1340,\"y\":100,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"POzA5mrZb6ollM2xo1zg1\"},{\"name\":\"tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"Y5_bf2nL9DACUfhA1q5n1\"},{\"name\":\"parent_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"4cQTVCEumkCqg8isV1-yp\"},{\"name\":\"kind\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"kind IN ('company','branch','division')\",\"comment\":\"\",\"id\":\"GMh2qLDIAPlnJvKyW0zJC\"},{\"name\":\"code\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"Jlmdg_sJh6PSqba3aPMZQ\"},{\"name\":\"name\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"Q1sp6wsHtDJNYsfqnWKTl\"},{\"name\":\"path\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"SQL: LTREE NOT NULL + GiST index (ltree not natively in DrawDB)\",\"id\":\"VV2ucl8JXgR48sJaxAUH7\"},{\"name\":\"version\",\"type\":\"BIGINT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"1\",\"check\":\"\",\"comment\":\"\",\"id\":\"tdDXL8LczHwW85BDwNGss\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"AofR5iST2mbOsAk6GWOEn\"},{\"name\":\"updated_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"pK29twbxBSAAyeWtIDEkW\"},{\"name\":\"deleted_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"yjmuzBlDsw_s4B81olJAu\"}],\"comment\":\"RLS: ENABLE + FORCE (tenant_id). Uses ltree + parent_id for tenant->company->branch hierarchy. Partial unique index needed in SQL: (tenant_id, code) WHERE deleted_at IS NULL.\",\"indices\":[{\"name\":\"uq_org_units_tenant_code_active\",\"fields\":[\"tenant_id\",\"code\"],\"unique\":true}],\"color\":\"#175e7a\"},{\"id\":\"PLJoxwOki_MqKi0vNmHxg\",\"name\":\"core.sessions\",\"x\":80,\"y\":590,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"_38nzdkICgcljy0j-2H0S\"},{\"name\":\"user_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"e3tdLxhF1zbFHr3Y66O_u\"},{\"name\":\"active_tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"ReIRGaWIalIuyeCIQUxPp\"},{\"name\":\"token_hash\",\"type\":\"TEXT\",\"primary\":false,\"unique\":true,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"dOCyCgTAXHjvJJTdulmmC\"},{\"name\":\"expires_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"mcx975xvXDhq5bH2eByUQ\"},{\"name\":\"revoked_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"aoKFckU6G8W29Gv3riJFg\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"2GmiZ9KE2gZi6vJfKXCm0\"}],\"comment\":\"NO RLS (managed by Kernel Authn / WithinSystemTx).\",\"indices\":[{\"name\":\"idx_sessions_user_id\",\"fields\":[\"user_id\"],\"unique\":false}],\"color\":\"#175e7a\"},{\"id\":\"YkFJUagxq-l8kfRBGsu5-\",\"name\":\"core.cedar_policies\",\"x\":500,\"y\":590,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"ImGBn6Jwdw9EVB0w-Grnp\"},{\"name\":\"tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"NULL = global policy\",\"id\":\"76__0cDxBVJAdzvXOW92s\"},{\"name\":\"policy_id\",\"type\":\"TEXT\",\"primary\":false,\"unique\":true,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"g9wZaJg3jeGMmN2j19hpa\"},{\"name\":\"cedar_text\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"Y0pU7k1zoEnJ-eU7pzi05\"},{\"name\":\"is_active\",\"type\":\"BOOLEAN\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"true\",\"check\":\"\",\"comment\":\"\",\"id\":\"kCQcFGcYLUcGuU6L7yECO\"},{\"name\":\"version\",\"type\":\"BIGINT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"1\",\"check\":\"\",\"comment\":\"\",\"id\":\"ZmmZG0u4XCkEkVe9MhMhV\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"9fn03gzpEd6T5IslF8r7i\"},{\"name\":\"updated_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"0SRMZkpo_HXGM4tOEPFh4\"}],\"comment\":\"RLS: ENABLE + FORCE (tenant_id IS NULL OR tenant_id = current_tenant). Global policies read-only for tenants.\",\"indices\":[{\"name\":\"idx_cedar_policies_tenant_active\",\"fields\":[\"tenant_id\",\"is_active\"],\"unique\":false}],\"color\":\"#175e7a\"},{\"id\":\"2XaB8bpGOauuIq46ADrlB\",\"name\":\"core.audit_logs\",\"x\":920,\"y\":590,\"locked\":false,\"fields\":[{\"name\":\"seq\",\"type\":\"BIGINT\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":true,\"default\":\"\",\"check\":\"\",\"comment\":\"SQL: BIGINT GENERATED ALWAYS AS IDENTITY (DrawDB exports BY DEFAULT)\",\"id\":\"hpbj3Do_1OJ95uDuERmOw\"},{\"name\":\"id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"tg8yy46S7sKjpWOEauqWV\"},{\"name\":\"tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"2QCA149SwZfDbQB445xIl\"},{\"name\":\"user_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"6syMtS7uxgCFH9aoHN63G\"},{\"name\":\"principal_type\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"principal_type IN ('User','ServiceAccount','System')\",\"comment\":\"\",\"id\":\"eM1MGKXAQ4kXCs6hFaH83\"},{\"name\":\"trace_id\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"SrKVCYTtJ8xR20KfcDmmo\"},{\"name\":\"schema_name\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"tWCtAINUz0JUKrdfUsgZx\"},{\"name\":\"table_name\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"8j4G9NFSrEs4A_OF78Zxd\"},{\"name\":\"record_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"x5Kqc9DKYvZpkj2YZroHH\"},{\"name\":\"action\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"action IN ('INSERT','UPDATE','DELETE')\",\"comment\":\"\",\"id\":\"iu9MHWDw3MX6lwbSXHluH\"},{\"name\":\"old_data\",\"type\":\"JSONB\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"v_W6S-OtlMdFEEjAZoTj9\"},{\"name\":\"new_data\",\"type\":\"JSONB\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"a9oqkei8vIpUakZZzcbNP\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"DLEK-tfd5seXsTpZIDh3s\"}],\"comment\":\"RLS: ENABLE + FORCE (tenant_id). ygg_app has SELECT-only; inserts via SECURITY DEFINER audit_trigger_func().\",\"indices\":[{\"name\":\"idx_audit_logs_tenant_created\",\"fields\":[\"tenant_id\",\"created_at\"],\"unique\":false}],\"color\":\"#175e7a\"},{\"id\":\"hfuMlQzglGwPq5nacOLD6\",\"name\":\"core.outbox_events\",\"x\":1340,\"y\":590,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"kZ2Ghg0lGjIyKPMxEusfY\"},{\"name\":\"tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"O0PsxRYLsUIwl_PkG3BhQ\"},{\"name\":\"topic\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"5S-d0ZIIpUB79Fnffd2pm\"},{\"name\":\"idempotency_key\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"yZZ457SxxIw1gRfh6lLJi\"},{\"name\":\"payload\",\"type\":\"BYTEA\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"YHKKZRSRSzxCtlsKZpeNZ\"},{\"name\":\"trace_id\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"4gVbAv3QzSEF9UOejBGqD\"},{\"name\":\"published_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"qJHhTOqPzRE_7JTZrmh9p\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"6JnZCf1niU3rPgJpssdCH\"}],\"comment\":\"RLS: ENABLE + FORCE (tenant_id). Written inside same TxManager tx; published via LISTEN/NOTIFY + polling.\",\"indices\":[{\"name\":\"uq_outbox_tenant_idempotency\",\"fields\":[\"tenant_id\",\"idempotency_key\"],\"unique\":true},{\"name\":\"idx_outbox_unpublished\",\"fields\":[\"published_at\",\"created_at\"],\"unique\":false}],\"color\":\"#175e7a\"},{\"id\":\"IZiJNz3iD0MiX92VOUzfD\",\"name\":\"core.sequences\",\"x\":80,\"y\":1120,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"IboOtQIgLs4ZUYi2qeIyr\"},{\"name\":\"tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"Rv0dGa0kTRRMxq-Bx6gw2\"},{\"name\":\"org_unit_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"SpKIC3C2ZN8frQhgosLuV\"},{\"name\":\"scope_key\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"ck_rhLfN7F9ykIth82OOE\"},{\"name\":\"prefix\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"EBXC3E7RNrkkSoxcr_pBG\"},{\"name\":\"current_value\",\"type\":\"BIGINT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"0\",\"check\":\"\",\"comment\":\"\",\"id\":\"--2fWXQwk84Ru4JFon5y_\"},{\"name\":\"pad_length\",\"type\":\"INT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"6\",\"check\":\"\",\"comment\":\"\",\"id\":\"0S4bo_l4UBja7Ai3fhYzB\"}],\"comment\":\"RLS: ENABLE + FORCE (tenant_id). Atomic counter via UPDATE ... SET current_value = current_value + 1 RETURNING.\",\"indices\":[{\"name\":\"uq_sequences_tenant_org_scope\",\"fields\":[\"tenant_id\",\"org_unit_id\",\"scope_key\"],\"unique\":true}],\"color\":\"#175e7a\"},{\"id\":\"23AxqWSMsLGvPP8iHRZBq\",\"name\":\"core.reference_registry\",\"x\":500,\"y\":1120,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"uwZjx0bdFMCIKzZ0-F3u0\"},{\"name\":\"tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"4Lb6__ppBlFrPg2s_4RLN\"},{\"name\":\"source_module\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"MwUbxMyya5k2tanJeLKT2\"},{\"name\":\"source_entity\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"k7AXQy3eqFKWSnbmKWUwz\"},{\"name\":\"source_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"G2LR8ypPRdSzhI0jcRGYb\"},{\"name\":\"target_entity\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"w2znIZLQ6ayqrSePgSDuR\"},{\"name\":\"target_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"iplhEFq6Lh3TuNEqEb64D\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"H7PNuEBzXE0aCVz_XF6um\"}],\"comment\":\"RLS: ENABLE + FORCE (tenant_id). Cross-module dependency registry to block hard delete when referenced.\",\"indices\":[{\"name\":\"idx_ref_registry_target\",\"fields\":[\"tenant_id\",\"target_entity\",\"target_id\"],\"unique\":false}],\"color\":\"#175e7a\"},{\"id\":\"DQHJlv_ODAxHmGcaIxtyt\",\"name\":\"core.files\",\"x\":920,\"y\":1120,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"hdBUz_FkEAsY6VP0-eRv5\"},{\"name\":\"tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"5SAn7E8Ct3SOxGrMM0oRq\"},{\"name\":\"storage_driver\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"ZGqE4GjTkXphzKwAV6jM6\"},{\"name\":\"object_key\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"VMm1hFaePV6U4kkhkVxBD\"},{\"name\":\"filename\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"AukGQwuhTEW7xDJat70jc\"},{\"name\":\"mime_type\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"R1LgkLwrHK-WvSrUoPdZZ\"},{\"name\":\"size_bytes\",\"type\":\"BIGINT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"joMjQAY2qExx5dH8Mwd_X\"},{\"name\":\"sha256\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"eLdNlx6YeLeLiHYbOm7Fw\"},{\"name\":\"version\",\"type\":\"BIGINT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"1\",\"check\":\"\",\"comment\":\"\",\"id\":\"x7KDpBG9pkwJ1lfrU4c8D\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"M3-7acvEm7hGNdmhLB4D5\"},{\"name\":\"deleted_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"DPCsWaxBz8hOkBzYHygF9\"}],\"comment\":\"RLS: ENABLE + FORCE (tenant_id). File metadata; binary stored via StorageDriver.\",\"indices\":[{\"name\":\"uq_files_tenant_object_key\",\"fields\":[\"tenant_id\",\"object_key\"],\"unique\":true}],\"color\":\"#175e7a\"},{\"id\":\"xcsiMDL1dslEfkRvsdLv_\",\"name\":\"core.seeder_history\",\"x\":1340,\"y\":1120,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"zrA13jipFcZePTQKcEOSL\"},{\"name\":\"seeder_name\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"fGdTz5WSgpfr_xF2RmWdq\"},{\"name\":\"scope\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"global or tenant:<uuid>\",\"id\":\"FFrpDliiqiBUNVqH_RzRe\"},{\"name\":\"checksum\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"5U9z-qlAAQRzhKW3up3S6\"},{\"name\":\"applied_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"bsO58ZbiLtQEzmzrONm8a\"}],\"comment\":\"NO RLS. Tracks version & checksum for idempotent seeders (app boot & per-tenant).\",\"indices\":[{\"name\":\"uq_seeder_history_name_scope\",\"fields\":[\"seeder_name\",\"scope\"],\"unique\":true}],\"color\":\"#175e7a\"},{\"id\":\"rD0D7SJDj8it6D0ZEejD7\",\"name\":\"app_helpdesk.tickets\",\"x\":1840,\"y\":100,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"UN-ZNWbKpxjD7Ct6iNpUp\"},{\"name\":\"tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"8dT0z_4b56sAz7XeLCqjv\"},{\"name\":\"org_unit_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"7RBX5y9ThAVc_d2f5-qK8\"},{\"name\":\"ticket_no\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"Generated via SequenceService; SQL partial unique WHERE deleted_at IS NULL\",\"id\":\"IrfsWDiI0vhiLM_pFGmU-\"},{\"name\":\"title\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"sf8uxdeZyTH_ZA5zN19nt\"},{\"name\":\"description\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"kdxYytowr75E_ERNFaQjt\"},{\"name\":\"status\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"open\",\"check\":\"status IN ('open','in_progress','resolved','closed')\",\"comment\":\"\",\"id\":\"FBH465k2vmYVUDAiPxlU7\"},{\"name\":\"priority\",\"type\":\"INT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"3\",\"check\":\"\",\"comment\":\"\",\"id\":\"EGt9Kmo8THi1v2qoRZFXu\"},{\"name\":\"estimated_cost_minor\",\"type\":\"BIGINT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"0\",\"check\":\"\",\"comment\":\"int64 minor currency units\",\"id\":\"aaZF4eLjXGwhuGIUpR2EA\"},{\"name\":\"requester_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"AJ8SZd5SmMKjJ0jvQefA3\"},{\"name\":\"assignee_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"5PS3vQovahSLSW7YMFLLT\"},{\"name\":\"attachment_file_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"NtLW6gXEAyai3bN-Up9Ua\"},{\"name\":\"version\",\"type\":\"BIGINT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"1\",\"check\":\"\",\"comment\":\"\",\"id\":\"76sBbbt7ieknQw2MqLYlT\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"XujbpLOZZAkU7fNiVhJvR\"},{\"name\":\"updated_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"LUhgcjIzXUfABkgDVHl2I\"},{\"name\":\"deleted_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"MwPbnEcinFcw04qlf5pVz\"}],\"comment\":\"RLS: ENABLE + FORCE (tenant_id). No cross-module JOINs except core entities. Partial unique index needed in SQL: (tenant_id, ticket_no) WHERE deleted_at IS NULL.\",\"indices\":[{\"name\":\"uq_tickets_tenant_no_active\",\"fields\":[\"tenant_id\",\"ticket_no\"],\"unique\":true},{\"name\":\"idx_tickets_tenant_status\",\"fields\":[\"tenant_id\",\"status\"],\"unique\":false}],\"color\":\"#0f766e\"},{\"id\":\"GtX6KQ2JiJgLnZwFzg7Uh\",\"name\":\"app_helpdesk.ticket_comments\",\"x\":1840,\"y\":660,\"locked\":false,\"fields\":[{\"name\":\"id\",\"type\":\"UUID\",\"primary\":true,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"core.uuidv7()\",\"check\":\"\",\"comment\":\"\",\"id\":\"Pv2VocqfvfO05xs7bUmkR\"},{\"name\":\"tenant_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"IMJt0Ug_jmw5nOicx6ch_\"},{\"name\":\"ticket_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"ZAIWHAWh16jdTmnlb6_Ra\"},{\"name\":\"author_id\",\"type\":\"UUID\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"xBJ24K3_OewJ2GcDcLmvJ\"},{\"name\":\"body\",\"type\":\"TEXT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"QGq9zd5KyucWtzmFa61YL\"},{\"name\":\"version\",\"type\":\"BIGINT\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"1\",\"check\":\"\",\"comment\":\"\",\"id\":\"9AdJFzXsDPmI4Q7pb98MG\"},{\"name\":\"created_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"S93o4a1tXU4ZdNE0rghl0\"},{\"name\":\"updated_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":true,\"increment\":false,\"default\":\"now()\",\"check\":\"\",\"comment\":\"\",\"id\":\"feIY8Y2xWW7fy8E0CYdFq\"},{\"name\":\"deleted_at\",\"type\":\"TIMESTAMPTZ\",\"primary\":false,\"unique\":false,\"notNull\":false,\"increment\":false,\"default\":\"\",\"check\":\"\",\"comment\":\"\",\"id\":\"OHj2qC3Fi2HO84Foz8CiI\"}],\"comment\":\"RLS: ENABLE + FORCE (tenant_id).\",\"indices\":[{\"name\":\"idx_ticket_comments_ticket\",\"fields\":[\"tenant_id\",\"ticket_id\"],\"unique\":false}],\"color\":\"#0f766e\"}],\"relationships\":[{\"id\":\"-NpfdXil-47mJI88esX4r\",\"name\":\"fk_memberships_tenant\",\"startTableId\":\"-Y68W0J9QtqXHQ9Spzg-G\",\"startFieldId\":\"61tVWjPIEbu5nOTZDHKPJ\",\"endTableId\":\"6B1QE7K6i7-_ZngMm4LjK\",\"endFieldId\":\"o8OC-X6EEOt-rPKIEEluk\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"NkjtPW_iiVX0gF_D3zxl2\",\"name\":\"fk_memberships_user\",\"startTableId\":\"-Y68W0J9QtqXHQ9Spzg-G\",\"startFieldId\":\"sXNBxeqYzpM-Sv72QVbcG\",\"endTableId\":\"NgqwCNuvicJL2e7p6N1Bc\",\"endFieldId\":\"RAUCEEx-kGJEDKDLCnKQR\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"UfZAJvPFH1qRHw5OsXvcO\",\"name\":\"fk_memberships_org_unit\",\"startTableId\":\"-Y68W0J9QtqXHQ9Spzg-G\",\"startFieldId\":\"J2uyQZRoTPQBeaO91D7Mo\",\"endTableId\":\"VgkJjCsio-CNQF4IAsmXS\",\"endFieldId\":\"POzA5mrZb6ollM2xo1zg1\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"Dt2_Qw1XtfmiEHjnfZs7Q\",\"name\":\"fk_org_units_tenant\",\"startTableId\":\"VgkJjCsio-CNQF4IAsmXS\",\"startFieldId\":\"Y5_bf2nL9DACUfhA1q5n1\",\"endTableId\":\"6B1QE7K6i7-_ZngMm4LjK\",\"endFieldId\":\"o8OC-X6EEOt-rPKIEEluk\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"Xxxw0mifcyAXBWsMuHBw1\",\"name\":\"fk_org_units_parent\",\"startTableId\":\"VgkJjCsio-CNQF4IAsmXS\",\"startFieldId\":\"4cQTVCEumkCqg8isV1-yp\",\"endTableId\":\"VgkJjCsio-CNQF4IAsmXS\",\"endFieldId\":\"POzA5mrZb6ollM2xo1zg1\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"45sGdvq3g-m7J_9H2FZDb\",\"name\":\"fk_sessions_user\",\"startTableId\":\"PLJoxwOki_MqKi0vNmHxg\",\"startFieldId\":\"e3tdLxhF1zbFHr3Y66O_u\",\"endTableId\":\"NgqwCNuvicJL2e7p6N1Bc\",\"endFieldId\":\"RAUCEEx-kGJEDKDLCnKQR\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"5XmGiU7pQVzrB6YpHAgrd\",\"name\":\"fk_sessions_active_tenant\",\"startTableId\":\"PLJoxwOki_MqKi0vNmHxg\",\"startFieldId\":\"ReIRGaWIalIuyeCIQUxPp\",\"endTableId\":\"6B1QE7K6i7-_ZngMm4LjK\",\"endFieldId\":\"o8OC-X6EEOt-rPKIEEluk\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"R3rYgIYlhcn6GvtORy61s\",\"name\":\"fk_cedar_policies_tenant\",\"startTableId\":\"YkFJUagxq-l8kfRBGsu5-\",\"startFieldId\":\"76__0cDxBVJAdzvXOW92s\",\"endTableId\":\"6B1QE7K6i7-_ZngMm4LjK\",\"endFieldId\":\"o8OC-X6EEOt-rPKIEEluk\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"l5gD5BGQKpPVo6rE-VRh4\",\"name\":\"fk_outbox_tenant\",\"startTableId\":\"hfuMlQzglGwPq5nacOLD6\",\"startFieldId\":\"O0PsxRYLsUIwl_PkG3BhQ\",\"endTableId\":\"6B1QE7K6i7-_ZngMm4LjK\",\"endFieldId\":\"o8OC-X6EEOt-rPKIEEluk\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"9aYHqDDjl-UpEDQnFRX5G\",\"name\":\"fk_sequences_tenant\",\"startTableId\":\"IZiJNz3iD0MiX92VOUzfD\",\"startFieldId\":\"Rv0dGa0kTRRMxq-Bx6gw2\",\"endTableId\":\"6B1QE7K6i7-_ZngMm4LjK\",\"endFieldId\":\"o8OC-X6EEOt-rPKIEEluk\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"vZDrKyVTboCKNUurdNxnP\",\"name\":\"fk_sequences_org_unit\",\"startTableId\":\"IZiJNz3iD0MiX92VOUzfD\",\"startFieldId\":\"SpKIC3C2ZN8frQhgosLuV\",\"endTableId\":\"VgkJjCsio-CNQF4IAsmXS\",\"endFieldId\":\"POzA5mrZb6ollM2xo1zg1\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"pX9evvk1SKsPAvmVL7kRJ\",\"name\":\"fk_ref_registry_tenant\",\"startTableId\":\"23AxqWSMsLGvPP8iHRZBq\",\"startFieldId\":\"4Lb6__ppBlFrPg2s_4RLN\",\"endTableId\":\"6B1QE7K6i7-_ZngMm4LjK\",\"endFieldId\":\"o8OC-X6EEOt-rPKIEEluk\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"VCfaOD4RwHMyubHCaSirD\",\"name\":\"fk_files_tenant\",\"startTableId\":\"DQHJlv_ODAxHmGcaIxtyt\",\"startFieldId\":\"5SAn7E8Ct3SOxGrMM0oRq\",\"endTableId\":\"6B1QE7K6i7-_ZngMm4LjK\",\"endFieldId\":\"o8OC-X6EEOt-rPKIEEluk\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"ilII1QTGXjgXsIuaF_ZBQ\",\"name\":\"fk_tickets_tenant\",\"startTableId\":\"rD0D7SJDj8it6D0ZEejD7\",\"startFieldId\":\"8dT0z_4b56sAz7XeLCqjv\",\"endTableId\":\"6B1QE7K6i7-_ZngMm4LjK\",\"endFieldId\":\"o8OC-X6EEOt-rPKIEEluk\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"jgVB-oXNE5eVj2Tctpo5E\",\"name\":\"fk_tickets_org_unit\",\"startTableId\":\"rD0D7SJDj8it6D0ZEejD7\",\"startFieldId\":\"7RBX5y9ThAVc_d2f5-qK8\",\"endTableId\":\"VgkJjCsio-CNQF4IAsmXS\",\"endFieldId\":\"POzA5mrZb6ollM2xo1zg1\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"bVMe-oo4ovC2c6psqCMQU\",\"name\":\"fk_tickets_requester\",\"startTableId\":\"rD0D7SJDj8it6D0ZEejD7\",\"startFieldId\":\"AJ8SZd5SmMKjJ0jvQefA3\",\"endTableId\":\"NgqwCNuvicJL2e7p6N1Bc\",\"endFieldId\":\"RAUCEEx-kGJEDKDLCnKQR\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"KgXRTu14xGjDbOXik_Axh\",\"name\":\"fk_tickets_assignee\",\"startTableId\":\"rD0D7SJDj8it6D0ZEejD7\",\"startFieldId\":\"5PS3vQovahSLSW7YMFLLT\",\"endTableId\":\"NgqwCNuvicJL2e7p6N1Bc\",\"endFieldId\":\"RAUCEEx-kGJEDKDLCnKQR\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"CrToHVbsTWtJwZ3CQTPyM\",\"name\":\"fk_tickets_attachment\",\"startTableId\":\"rD0D7SJDj8it6D0ZEejD7\",\"startFieldId\":\"NtLW6gXEAyai3bN-Up9Ua\",\"endTableId\":\"DQHJlv_ODAxHmGcaIxtyt\",\"endFieldId\":\"hdBUz_FkEAsY6VP0-eRv5\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"R3jOO3rIZ57J6OBQeRQiP\",\"name\":\"fk_ticket_comments_tenant\",\"startTableId\":\"GtX6KQ2JiJgLnZwFzg7Uh\",\"startFieldId\":\"IMJt0Ug_jmw5nOicx6ch_\",\"endTableId\":\"6B1QE7K6i7-_ZngMm4LjK\",\"endFieldId\":\"o8OC-X6EEOt-rPKIEEluk\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"Bp1t2n6hj_VzXcZNHVuzt\",\"name\":\"fk_ticket_comments_ticket\",\"startTableId\":\"GtX6KQ2JiJgLnZwFzg7Uh\",\"startFieldId\":\"ZAIWHAWh16jdTmnlb6_Ra\",\"endTableId\":\"rD0D7SJDj8it6D0ZEejD7\",\"endFieldId\":\"UN-ZNWbKpxjD7Ct6iNpUp\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"},{\"id\":\"eNGfBIp-OFqUyv0yeuA_T\",\"name\":\"fk_ticket_comments_author\",\"startTableId\":\"GtX6KQ2JiJgLnZwFzg7Uh\",\"startFieldId\":\"xBJ24K3_OewJ2GcDcLmvJ\",\"endTableId\":\"NgqwCNuvicJL2e7p6N1Bc\",\"endFieldId\":\"RAUCEEx-kGJEDKDLCnKQR\",\"cardinality\":\"many_to_one\",\"updateConstraint\":\"No action\",\"deleteConstraint\":\"Restrict\"}],\"areas\":[{\"id\":0,\"name\":\"core (Kernel & Platform)\",\"x\":40,\"y\":40,\"width\":1700,\"height\":1580,\"color\":\"#1e40af\",\"locked\":false},{\"id\":1,\"name\":\"app_helpdesk (Reference Business Module)\",\"x\":1800,\"y\":40,\"width\":480,\"height\":1080,\"color\":\"#0f766e\",\"locked\":false}],\"notes\":[],\"enums\":[],\"types\":[]}",
-  "summary": {
-    "database": "postgresql",
-    "tableCount": 14,
-    "relationshipCount": 21,
-    "noteCount": 0,
-    "areaCount": 2
-  }
+  "database": "postgresql",
+  "tables": [
+    {
+      "id": "3Z96xRW7rZn0CmOH5YGkk",
+      "name": "core.users",
+      "x": 100,
+      "y": 120,
+      "locked": false,
+      "color": "#1d4ed8",
+      "comment": "NO RLS (global identity). SQL: UNIQUE (lower(email)) WHERE deleted_at IS NULL. Audit redacts password_hash.",
+      "fields": [
+        {
+          "id": "SU0nsIObuTTXsj39b3q7a",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Qqb8oNdla7phGSjhMfXdC",
+          "name": "email",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "SQL: unique lower(email) WHERE deleted_at IS NULL"
+        },
+        {
+          "id": "RzTbTaydgmdwK_XSf-Nzp",
+          "name": "password_hash",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Redacted in audit_logs"
+        },
+        {
+          "id": "M-AOOWIheM9pVHZ9IqnLZ",
+          "name": "display_name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "xLGwXjuHRbCmvEY03Vf25",
+          "name": "phone",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "l-zBhE-uJpn0ujnHlVGZd",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "bio / catatan profil global"
+        },
+        {
+          "id": "2a5XAcUhUmInsEUiwMNMp",
+          "name": "avatar_url",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "QrJlAGvOCemZTVG9RuAPd",
+          "name": "locale",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "id-ID",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "4ypWEqGdoqcTIFVpkYne1",
+          "name": "timezone",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "Asia/Jakarta",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "4YL85sm2mDr3Fej2KkD_L",
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Zj9tQQDYhDFeLGuyA6FAH",
+          "name": "email_verified_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "aXYXC9HGaXOH227d7po6k",
+          "name": "last_login_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "w11hkx1pYR6o1D3EG_Ap_",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "q5Fz2UhWHNIoFTaM5YrC4",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "QE3ISGFZUYUkUH3cQKEzq",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Hk13tJxnwtIZeCuo5hmMI",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_users_email_active",
+          "fields": [
+            "email"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "id": "O9LbJHv1soBjVbwzobr-b",
+      "name": "core.sessions",
+      "x": 100,
+      "y": 989,
+      "locked": false,
+      "color": "#1d4ed8",
+      "comment": "NO RLS (Kernel Authn). active_tenant_id validated against active membership.",
+      "fields": [
+        {
+          "id": "3C7-7eaqT4M7hhakXv6Ir",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "KBGGV4QiYzjFlPxkZq-jx",
+          "name": "user_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "DdjzMTJpWliFmIUvz9hqi",
+          "name": "active_tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "S36nV32mQQJ_QP7d-mfpc",
+          "name": "token_hash",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "7qAva06SDqqw8beKYfzww",
+          "name": "refresh_token_hash",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "xHdh-PsYgh3bph-t2H-hq",
+          "name": "user_agent",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Dix6cLOtme4ctaCUcoI2T",
+          "name": "ip_address",
+          "type": "INET",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "eJdm4Bnzfv0XVGt-XEgge",
+          "name": "last_seen_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "H5QNN_sgBX16gemBLFmpS",
+          "name": "expires_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "DzcBtD94ofr-kKteU1_zI",
+          "name": "revoked_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "RlMp53lpK8NjNVeRnMlix",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_sessions_user_id",
+          "fields": [
+            "user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_sessions_active_tenant_id",
+          "fields": [
+            "active_tenant_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "0UJB1QH-ylsPW3PCAIYpa",
+      "name": "core.auth_tokens",
+      "x": 100,
+      "y": 1678,
+      "locked": false,
+      "color": "#1d4ed8",
+      "comment": "NO RLS. One-time tokens (email_verify|password_reset|invite); only token_hash stored.",
+      "fields": [
+        {
+          "id": "vSybIO5k13SCXsChsP5c8",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "3dild2iy1Bj3ogKn7kzm8",
+          "name": "user_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "tZn-gY5qTyWmPlP6NlwRq",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "nullable, used for invite"
+        },
+        {
+          "id": "xUsANm_zlhc1QKz3q2MKt",
+          "name": "purpose",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "purpose IN ('email_verify','password_reset','invite')",
+          "comment": ""
+        },
+        {
+          "id": "zh0uTd0PS9l5aWRCfewI9",
+          "name": "token_hash",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "1QV_A4R00mfdSLsWOsgBj",
+          "name": "expires_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "9OBw90av0UvW1U7bMj8u0",
+          "name": "consumed_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "RgBdT7QAJuy95b1zSs0YS",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "JS8sDPYIbdW6zbJKFWEpY",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_auth_tokens_user_id",
+          "fields": [
+            "user_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "sez-tE5PvYq750pAH5xeQ",
+      "name": "core.tenants",
+      "x": 640,
+      "y": 120,
+      "locked": false,
+      "color": "#175e7a",
+      "comment": "RLS: ENABLE + FORCE via core.is_tenant_member(id) SECURITY DEFINER. SQL: UNIQUE (lower(slug)) WHERE deleted_at IS NULL.",
+      "fields": [
+        {
+          "id": "Ko2pzNrziy8Jsk8c-0UFd",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "8jqVqyRb8VpE8_iHw8xs-",
+          "name": "slug",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "slug ~ '^[a-z0-9][a-z0-9-]{1,62}$'",
+          "comment": "SQL: unique lower(slug) WHERE deleted_at IS NULL"
+        },
+        {
+          "id": "G_1WcCbQb8zg8QIrEGB_x",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "bsihnu6H2imohXh60MXmv",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "active",
+          "check": "status IN ('active','suspended')",
+          "comment": ""
+        },
+        {
+          "id": "ZiHO572t2kbDUROPTg_2_",
+          "name": "theme_tokens",
+          "type": "JSONB",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Per-tenant --ygg-* theme tokens"
+        },
+        {
+          "id": "Kfu9g4vohOeOCYsAzQhoH",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "1PZ92kyQyz2Lqqreit2qw",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "a2VBka-bgIiO7dr8-IJUo",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Xz82r-U1_ioCnlb2kwtsV",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "oHKCCtk7n-eN4ow0mfim_",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "KMfJtJj7OdI-hpby-2qhk",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_tenants_slug_active",
+          "fields": [
+            "slug"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "id": "TrTCKg3-Ldjbxpvx_LsqD",
+      "name": "core.org_units",
+      "x": 640,
+      "y": 809,
+      "locked": false,
+      "color": "#175e7a",
+      "comment": "RLS: ENABLE + FORCE. ltree path maintained by trigger core.org_units_maintain_path(). Composite FK: (tenant_id, parent_id).",
+      "fields": [
+        {
+          "id": "L4tqobMe0-6Il0m7nqgMA",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ZO8iwPaLqIa6sRiNewhBJ",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "XrEB8vHDwh5e17dzHiy4t",
+          "name": "parent_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "S8AxPvvv2omXMGlg8v0Jj",
+          "name": "kind",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "kind IN ('company','branch','division','department')",
+          "comment": ""
+        },
+        {
+          "id": "86fNLl6NUt_TE3JsPWV6N",
+          "name": "code",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "W7Wy6Nex0apsrMsFQDxMA",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "sRHAXddl4PJxMoYU3sPRD",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "9hOSbV7__-3jbK49L2vse",
+          "name": "path",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "SQL: LTREE NOT NULL + GiST index; maintained by trigger"
+        },
+        {
+          "id": "B2dG3bimvTzLEppoGJzIK",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "fPLaJxs5Yx2yMbAOOq3zJ",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "nzxh8xZjrxw2zI6KauGII",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "yIylvUTl0YTDPHnB-0mqz",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "L4TRq-nAagg_FrtuE3V6Y",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "hoDab_9tGpdE3y0T2HH9Z",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_org_units_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_org_units_tenant_code_active",
+          "fields": [
+            "tenant_id",
+            "code"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_org_units_tenant_parent",
+          "fields": [
+            "tenant_id",
+            "parent_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "QxwVVVGHdnqdZUEPssMRP",
+      "name": "core.service_accounts",
+      "x": 640,
+      "y": 1606,
+      "locked": false,
+      "color": "#175e7a",
+      "comment": "RLS: ENABLE + FORCE. Non-human principal (ServiceAccount). Partial unique: (tenant_id, name) WHERE deleted_at IS NULL.",
+      "fields": [
+        {
+          "id": "cNcthgHxfqv_83-6r353f",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "lWJoAT9rmxxw_edRCPTxS",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Yyga41NKaYwuXMhwY75pG",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "EhiQqoVr1wS9m3gs-lHzA",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "_YjHmvyOGTfNa_XdzMcW8",
+          "name": "roles",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "SQL: TEXT[] NOT NULL DEFAULT '{}' + GIN index (Cedar roles)"
+        },
+        {
+          "id": "Qq6hf8HL0WdJR_KUtSh-Q",
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "8rG7JmYfzvBPM2OzlXF3I",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "wGPv-JiZKKGY4DkhCfOeR",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "hLiXEPwqUm4uAe4dm0uHJ",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "cJHsC_0tSED4GaSlSjfkG",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "h8PLtiwWZxBc0ubuBDnNz",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "SM49ou37Lg3aL2Um0W36p",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_service_accounts_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_service_accounts_tenant_name_active",
+          "fields": [
+            "tenant_id",
+            "name"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "id": "wk7AUX_Q8VqcrrFU7UHvZ",
+      "name": "core.api_keys",
+      "x": 640,
+      "y": 2331,
+      "locked": false,
+      "color": "#175e7a",
+      "comment": "RLS: ENABLE + FORCE. Only key_hash stored. Composite FK: (tenant_id, service_account_id) -> service_accounts(tenant_id, id).",
+      "fields": [
+        {
+          "id": "y3O4ksllG_X8B_eHh6lHg",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "fItGpofO_8zu2Zm2H2ZLb",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "VINiHl_5be5ctVrCxzYMV",
+          "name": "service_account_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "sXzBr0fY1ao91egU7sPmU",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "QMVIJo5LzEEOfI4sBhgLx",
+          "name": "key_prefix",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "shown in UI, e.g. ygg_live_ab12"
+        },
+        {
+          "id": "EwmwoPb3ffFHKAFTCBDSp",
+          "name": "key_hash",
+          "type": "TEXT",
+          "primary": false,
+          "unique": true,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "qXNW-0WX1nVqGpe1aXn_d",
+          "name": "scopes",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "SQL: TEXT[] NOT NULL DEFAULT '{}' + GIN index (API scopes)"
+        },
+        {
+          "id": "WkxL84Oz5NrvixpoVnO96",
+          "name": "expires_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "T7KtIB6Ps3F1lrvlBpMgX",
+          "name": "last_used_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "k9cSCDITNBAxhnpgLiddT",
+          "name": "revoked_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "8abu9oUVe7nUVaYZZ3Yuk",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "MIKc_CZd_fBekSwyMSPcU",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_api_keys_tenant_service_account",
+          "fields": [
+            "tenant_id",
+            "service_account_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "PYRKmFFN-jqP8n3oeF5TD",
+      "name": "core.tenant_memberships",
+      "x": 1160,
+      "y": 120,
+      "locked": false,
+      "color": "#175e7a",
+      "comment": "RLS: ENABLE + FORCE. Business actor for app modules. Partial unique: (tenant_id, user_id) WHERE deleted_at IS NULL.",
+      "fields": [
+        {
+          "id": "4Z5WJ-r8dTpGynUTfY2i6",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "QXMNIrhz3BDvqI9dePN0Y",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "XdyLEQR9rDbpzghqJWC6Q",
+          "name": "user_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "U6jRrpP4iXne2bqY0Kcjz",
+          "name": "default_org_unit_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "OIPAQ3JAxeSD8MPA2m8U_",
+          "name": "job_title",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "GNamxDrxPzGwehFJA9OAA",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "catatan peran/jabatan di tenant"
+        },
+        {
+          "id": "dmpfpItYMpbo447eRFBiQ",
+          "name": "roles",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "SQL: TEXT[] NOT NULL DEFAULT '{}' + GIN index (1-hop Cedar roles)"
+        },
+        {
+          "id": "OqUg2YCyJ6R8s6tC63spM",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "active",
+          "check": "status IN ('active','invited','disabled')",
+          "comment": ""
+        },
+        {
+          "id": "NQt6HEBZLgkYEkYpigw4J",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "UqCn8ZxeXzvidWb0qekB_",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "qoVZlasJ1LC_YisTkIVxs",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Bjf7eMzAE3KDScPLhD0qZ",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "nqbZzn5pnPvfY9xjX-kOp",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "zgrgJ-k0UwkaXH4ZwbIGI",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_tenant_memberships_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_tenant_memberships_active",
+          "fields": [
+            "tenant_id",
+            "user_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_tenant_memberships_user_id",
+          "fields": [
+            "user_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_tenant_memberships_tenant_org_unit",
+          "fields": [
+            "tenant_id",
+            "default_org_unit_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "H8mx2ru_uakcbbMz9-rv3",
+      "name": "core.groups",
+      "x": 1160,
+      "y": 917,
+      "locked": false,
+      "color": "#175e7a",
+      "comment": "RLS: ENABLE + FORCE. Functional groups across branches. Composite FK: (tenant_id, org_unit_id) -> org_units(tenant_id, id).",
+      "fields": [
+        {
+          "id": "5EIASoDGZrFsYOoJ_h-Wv",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "srWUWavma_oU9W6TBh4Zp",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "eUqyAJlYxN3n3a2uOy3TG",
+          "name": "org_unit_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "14bDRz9lzdkKBYdrQPzXh",
+          "name": "code",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "uJT3y6KPl39RlTjAzWcmf",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "zzFvlimOwpmb_cU6IIcW1",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "EIiaTvd5qDxtPTo4W-vkS",
+          "name": "roles",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "SQL: TEXT[] NOT NULL DEFAULT '{}' + GIN index (group-level Cedar roles)"
+        },
+        {
+          "id": "CEbyo-0qwEgZy43hrKMSE",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ZYPMfBrDoTGPtvDYCmCrs",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "933R0TLsQsh4cMw6tPKjH",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "zQbZgyifWlrygA-6vFjDA",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "pXcAtkQS4obGW2q8UsEbj",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "bGWK6RyA4l-SPWfVOpdCc",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_groups_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_groups_tenant_code_active",
+          "fields": [
+            "tenant_id",
+            "code"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_groups_tenant_org_unit",
+          "fields": [
+            "tenant_id",
+            "org_unit_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "89WqfHFYPpc5vIuWstjXX",
+      "name": "core.group_members",
+      "x": 1160,
+      "y": 1678,
+      "locked": false,
+      "color": "#175e7a",
+      "comment": "RLS: ENABLE + FORCE. N:M memberships <-> groups. role_in_group is team lead/member. Composite FKs to groups & memberships.",
+      "fields": [
+        {
+          "id": "ele5nCdonQNH9k8XPUjKg",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "WsWjnBW3WBOfHsMJZTLpK",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "YoiLHyFTvdJvEe1He_PE7",
+          "name": "group_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "lqp0yfTIXy5o6E0yy2mbV",
+          "name": "membership_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "5JZkcVWEmuEktifa72G4H",
+          "name": "role_in_group",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "member",
+          "check": "role_in_group IN ('lead','member')",
+          "comment": ""
+        },
+        {
+          "id": "ksetWxUcuvb3gQUfS_JbH",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "-uSUIJTrkWIKvjtbMSvzk",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "OGAIlr0Y4A_SYsRBbHaWu",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "00pkCUZJsb7f7nnBHsa0Z",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "bDGe4j0G3pQx9yjfahI0b",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "2K8RmrPCLDXIrz4xd2fmS",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_group_members_active",
+          "fields": [
+            "tenant_id",
+            "group_id",
+            "membership_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_group_members_tenant_membership",
+          "fields": [
+            "tenant_id",
+            "membership_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "f1Etr-g5TEgEnPLJk0S6-",
+      "name": "core.roles",
+      "x": 1680,
+      "y": 120,
+      "locked": false,
+      "color": "#4338ca",
+      "comment": "RLS: ENABLE + FORCE (tenant_id IS NULL OR tenant_id = current_tenant). Catalog of system & custom roles; syncs to cedar_policies.",
+      "fields": [
+        {
+          "id": "vVPOB4iNglKyK9ZYbkfhO",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "NbhbcszUBvnA7J94Hse4T",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "NULL = system role"
+        },
+        {
+          "id": "Ud5zR5rU7X55c928C_zHU",
+          "name": "code",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "SQL: UNIQUE NULLS NOT DISTINCT (tenant_id, code) WHERE deleted_at IS NULL"
+        },
+        {
+          "id": "MmBHQ7mUxw2i5jqZ9D6NJ",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Ia3RmTP9ZA41cyQbm-hdm",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "KPjaxZOSZtaijFZBoX9b0",
+          "name": "is_system",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "false",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "x-ZaHFk-MKRv9x57bQIpo",
+          "name": "permission_codes",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "SQL: TEXT[] NOT NULL DEFAULT '{}' + GIN index (references core.permissions.code)"
+        },
+        {
+          "id": "Rye3Ue7tSrZiypeZMqBwM",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ctJOhEKP6l8fchirRMa8E",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "wcmiEpQo6PFCEbnakeUFW",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "SuYYas2FuN6qvBuBDB6Hs",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "PMYGK7FSomAJtCXz-c49X",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "yeweHjvMn-r7LzghziGHL",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_roles_tenant_code_active",
+          "fields": [
+            "tenant_id",
+            "code"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "id": "Pf1ya0gtvEQFRC-iMpcCi",
+      "name": "core.permissions",
+      "x": 1680,
+      "y": 881,
+      "locked": false,
+      "color": "#4338ca",
+      "comment": "NO RLS. Global master catalog of module actions (e.g. helpdesk.ticket.create), populated by module seeders.",
+      "fields": [
+        {
+          "id": "I6qPvMVg901hWNFloa2Dy",
+          "name": "code",
+          "type": "TEXT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "e.g. helpdesk.ticket.create"
+        },
+        {
+          "id": "6rVg9hayUYxS9wNW7f55z",
+          "name": "module",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "core|app_helpdesk"
+        },
+        {
+          "id": "VO11La_ryneoIWgN2FcMX",
+          "name": "resource",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "ticket|user|org_unit"
+        },
+        {
+          "id": "h1XwnQItZ9439D5DRxQkC",
+          "name": "action",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "read|create|update|delete|approve"
+        },
+        {
+          "id": "faVThfILKXmYfVn3Pjapx",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "FlUuUpC495R0RRiObYYoM",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_permissions_module_resource",
+          "fields": [
+            "module",
+            "resource"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "pLUeIEeejcmaGhztGLI4b",
+      "name": "core.cedar_policies",
+      "x": 1680,
+      "y": 1390,
+      "locked": false,
+      "color": "#4338ca",
+      "comment": "RLS: ENABLE + FORCE (tenant_id IS NULL OR tenant_id = current_tenant). SQL: UNIQUE NULLS NOT DISTINCT (tenant_id, policy_id).",
+      "fields": [
+        {
+          "id": "fMv1yHe9d9tP-wHYGcOvM",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "mAan8CM5V5eNu08u0YxLW",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "NULL = global policy"
+        },
+        {
+          "id": "B5mjMk9x7qAL2hpvgddeJ",
+          "name": "policy_id",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "B3UrVrR8X5iksvE46930G",
+          "name": "name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "btZELSV9KSZd-GICDRj2n",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "XoKJrv8nSqTIaA9eYtPjQ",
+          "name": "cedar_text",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "IcUH1PwBP6Tq_Q4DfRHmM",
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "true",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ifproLl1TJI2X_uR9JqXn",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "nzcwqWQ_abUXv4io89FXd",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "sjEoGjXjqrytJKBiqb8Sb",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "I_C28AbQP4WTNNkvvSgvR",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "8pS6GnbEPu7srIph0K5ru",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "SDE50ENEJhrSXxF5zpWGc",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_cedar_policies_tenant_policy_active",
+          "fields": [
+            "tenant_id",
+            "policy_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_cedar_policies_tenant_active",
+          "fields": [
+            "tenant_id",
+            "is_active"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "tHqxmUVCgw75LMQm_35aY",
+      "name": "core.files",
+      "x": 2240,
+      "y": 120,
+      "locked": false,
+      "color": "#334155",
+      "comment": "RLS: ENABLE + FORCE (tenant_id). File metadata; binary stored via StorageDriver.",
+      "fields": [
+        {
+          "id": "1rmqldkcBq6CYbpYwTDTM",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "KeaLsk3wmDKBcHbLvBWvo",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "XQqt0w_OHr3hicBBPX195",
+          "name": "storage_driver",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "srhBnikAFaqzpS1L-yssy",
+          "name": "object_key",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "a1twMlQK38djdpq2zOZfP",
+          "name": "filename",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "uMzTcHJegpHnNBoCqC3Oi",
+          "name": "mime_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "OzG8tYvkF4Wy8ISkGnnpI",
+          "name": "size_bytes",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "V1styeSQE2_PMoVXQ8amU",
+          "name": "sha256",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "f4HEE3iMVTVPfDQLLqxzC",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "DZ0OaMsHK6_cw0I2DQ1H7",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "gZGUJ0u7FAwSfp3MjfL_Y",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ju_AUfq15t4vldmOtqCN5",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "5N0ipllwfK4lb5jLE_O-3",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "MCxziFPGvREak8paxIPOY",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_files_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_files_tenant_object_key",
+          "fields": [
+            "tenant_id",
+            "object_key"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "id": "lPHWyaDbafmORjDkK7ScW",
+      "name": "core.sequences",
+      "x": 2240,
+      "y": 917,
+      "locked": false,
+      "color": "#334155",
+      "comment": "RLS: ENABLE + FORCE (tenant_id). Atomic counter. SQL: UNIQUE NULLS NOT DISTINCT (tenant_id, org_unit_id, scope_key).",
+      "fields": [
+        {
+          "id": "pfMmmF5qY01aU3iJ6fdpV",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "aXHB65TmDPT6edYf5R-Xd",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "OP1ueASeiYHsPrlKWgmhn",
+          "name": "org_unit_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Z9QTtPLc8X51woxa0vyRa",
+          "name": "scope_key",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "e.g. helpdesk.ticket:2026"
+        },
+        {
+          "id": "xORhD9rpy-WsW7TyoXvPP",
+          "name": "prefix",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "e.g. TKT-2026-"
+        },
+        {
+          "id": "NsoAMcILQAn5Rj9xlf8VM",
+          "name": "current_value",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "KGXj6-PlelB4izlzYNZxP",
+          "name": "pad_length",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "6",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "aTsvyXLWFCtYFTTeQxwdX",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "03EhB6a99AyLKG9Ncwv9K",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_sequences_tenant_org_scope",
+          "fields": [
+            "tenant_id",
+            "org_unit_id",
+            "scope_key"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_sequences_tenant_org_unit",
+          "fields": [
+            "tenant_id",
+            "org_unit_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "-eSHComx92SR1aW-ZOkGb",
+      "name": "core.reference_registry",
+      "x": 2240,
+      "y": 1534,
+      "locked": false,
+      "color": "#334155",
+      "comment": "RLS: ENABLE + FORCE (tenant_id). Cross-module dependency registry blocking hard delete.",
+      "fields": [
+        {
+          "id": "1dVJDf9ZKE1XVF4QeDVs7",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "hKMpn5TxkYXyaYORbBvgf",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "5r-63UGolwe0Xscg0IQHf",
+          "name": "source_module",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "7XD9xQapSUWSSqDkBpY7s",
+          "name": "source_entity",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "vJ4MQbGlATeE9LVydK688",
+          "name": "source_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "iYs5tZz-8VMB39CL5qSlt",
+          "name": "target_entity",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "kgYyt0DdvsPtuQxcQ9y81",
+          "name": "target_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "OphkKonwgk_NOMkr3xGPI",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_ref_registry_link",
+          "fields": [
+            "tenant_id",
+            "source_entity",
+            "source_id",
+            "target_entity",
+            "target_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_ref_registry_target",
+          "fields": [
+            "tenant_id",
+            "target_entity",
+            "target_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "19skpHdILd271qAsvHFwL",
+      "name": "core.outbox_events",
+      "x": 2740,
+      "y": 120,
+      "locked": false,
+      "color": "#334155",
+      "comment": "RLS: ENABLE + FORCE (tenant_id). Transactional outbox with retry/backoff & dead_letter.",
+      "fields": [
+        {
+          "id": "Z23auJ3pn5WLsOc5vTfuu",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "rO0OkTJBAt2C4PvRQdfOi",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "eUpyKhSRR-rduC7yjhcv6",
+          "name": "topic",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "5tvqvMJON-Y9fdXMxXrwL",
+          "name": "idempotency_key",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ehcUDKJJF_3cuBUxZKwOD",
+          "name": "payload",
+          "type": "BYTEA",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "3SNaAJC8Tkc8MXVtqElVV",
+          "name": "trace_id",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "yzRerkKppsKVD7qOT9UgZ",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "pending",
+          "check": "status IN ('pending','published','dead_letter')",
+          "comment": ""
+        },
+        {
+          "id": "wgkjzklcyuz_eNpOrc8-o",
+          "name": "attempts",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "W_HKfWBMj-iZ3-HaSFACR",
+          "name": "next_attempt_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "51cb1sdwzygfpUfKL9FVL",
+          "name": "last_error",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "uoSaXBGavt8BKV2eBz0gt",
+          "name": "published_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "-yxi6onqW0TECJHo3Q57_",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_outbox_tenant_idempotency",
+          "fields": [
+            "tenant_id",
+            "idempotency_key"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_outbox_unpublished",
+          "fields": [
+            "status",
+            "next_attempt_at",
+            "created_at"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "Wn3LLM6sDqIn-SmT222H3",
+      "name": "core.audit_logs",
+      "x": 2740,
+      "y": 845,
+      "locked": false,
+      "color": "#334155",
+      "comment": "RLS: ENABLE + FORCE. Written by ygg_audit_writer (BYPASSRLS). SQL: PARTITION BY RANGE (created_at), PK (seq, created_at).",
+      "fields": [
+        {
+          "id": "IhEJQHOxlfy7TpL4kAeZT",
+          "name": "seq",
+          "type": "BIGINT",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": true,
+          "default": "",
+          "check": "",
+          "comment": "SQL: BIGINT GENERATED ALWAYS AS IDENTITY; PK (seq, created_at)"
+        },
+        {
+          "id": "9Ld_4BMptz3_mAJs0UXeg",
+          "name": "id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Q57nuPdl0gT2BZun0gsk8",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "PoMoNIVFCTgBCu0I-4mLJ",
+          "name": "user_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Ynz0WUxY-uzBbTt3yC-cu",
+          "name": "principal_type",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "principal_type IN ('User','ServiceAccount','System')",
+          "comment": ""
+        },
+        {
+          "id": "0HxIxZ-9cuedOmJ7qeeKb",
+          "name": "trace_id",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "XMvXYRwUirirksg24PpSR",
+          "name": "schema_name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "-2Xu912D0WKgB1AjS7sba",
+          "name": "table_name",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "9hoQJgP6Ez584VqTGzNRr",
+          "name": "record_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "fBhKJW2-JR4-szb9qAv2U",
+          "name": "action",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "action IN ('INSERT','UPDATE','DELETE')",
+          "comment": ""
+        },
+        {
+          "id": "uaqV1JhOJtwMT1oRcJO7l",
+          "name": "old_data",
+          "type": "JSONB",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "kwrMboij-7HDCPcWDEctB",
+          "name": "new_data",
+          "type": "JSONB",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "D8pCgmcVqvI6yW-m-cJJ9",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": "partition key"
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_audit_logs_tenant_created",
+          "fields": [
+            "tenant_id",
+            "created_at"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "oHyqAabzgPX71AP0P-Ysd",
+      "name": "core.seeder_history",
+      "x": 2740,
+      "y": 1606,
+      "locked": false,
+      "color": "#334155",
+      "comment": "NO RLS. Idempotent seeder registry; tenant_id NULL = global. SQL: UNIQUE NULLS NOT DISTINCT (seeder_key, tenant_id).",
+      "fields": [
+        {
+          "id": "UVPW2yQQaI_8mRO6qwtPY",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Wp51bz3ucsCbi4wxElotV",
+          "name": "seeder_key",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "25JVQ4JxmqxuKuhp3vTf7",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "nullable = global seeder"
+        },
+        {
+          "id": "5LbShLrIlhb2AZ7i1vjV7",
+          "name": "checksum",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "XJCGi_tlSXc9p3smaAWBI",
+          "name": "applied_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_seeder_history_key_tenant",
+          "fields": [
+            "seeder_key",
+            "tenant_id"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "id": "Gl1ZHI2FWlvdJwbSG7DN3",
+      "name": "app_helpdesk.tickets",
+      "x": 3320,
+      "y": 120,
+      "locked": false,
+      "color": "#0f766e",
+      "comment": "RLS: ENABLE + FORCE. Actors reference core.tenant_memberships via composite FK (tenant_id, *_membership_id).",
+      "fields": [
+        {
+          "id": "WSMRv0UfegEWIcRwpa2V3",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "4wE5RPKB9m__OSDEBsElF",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Rp9KIrGB-Q3MNU9JORKnR",
+          "name": "org_unit_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "htdoTbEPyOx7J-wWV4_2h",
+          "name": "ticket_no",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": "Generated via SequenceService"
+        },
+        {
+          "id": "pyueVfV-BRhzZt9jaBOkN",
+          "name": "title",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "xC35tYKEf1OhBCqXCC0B_",
+          "name": "description",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "AKLvBfjHqVmpWgzYSkrFs",
+          "name": "status",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "open",
+          "check": "status IN ('open','in_progress','resolved','closed')",
+          "comment": ""
+        },
+        {
+          "id": "4rNo0p6EeUN02ZgWDv_oZ",
+          "name": "priority",
+          "type": "INT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "3",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "OMpmnGQBmYJgFcrkAt_lq",
+          "name": "estimated_cost_minor",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "0",
+          "check": "",
+          "comment": "int64 minor currency units"
+        },
+        {
+          "id": "UX79C2Wp-ugk39AVUO-N-",
+          "name": "currency_code",
+          "type": "CHAR",
+          "size": 3,
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "IDR",
+          "check": "",
+          "comment": "ISO 4217"
+        },
+        {
+          "id": "1rIS8lah-kyKbbKo54hWL",
+          "name": "requester_membership_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "z7F4fVNW7gy4cREaNhkBe",
+          "name": "assignee_membership_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "v7BzqBN3U5cEIKuO0Caou",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "XWtz97QDdxKLJqlmstsFs",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Vt0fydlItfWhkkFI-sqmd",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "9cxbXCgf0M-HW1Am11fT_",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "vcwi_tYlBAHauF2iXzR5M",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "JwUkm_BmZeXARqpBecxxq",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_tickets_tenant_id",
+          "fields": [
+            "tenant_id",
+            "id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "uq_tickets_tenant_no_active",
+          "fields": [
+            "tenant_id",
+            "ticket_no"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_tickets_tenant_status",
+          "fields": [
+            "tenant_id",
+            "status"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_tickets_tenant_org_unit",
+          "fields": [
+            "tenant_id",
+            "org_unit_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_tickets_tenant_requester",
+          "fields": [
+            "tenant_id",
+            "requester_membership_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_tickets_tenant_assignee",
+          "fields": [
+            "tenant_id",
+            "assignee_membership_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "e8lBcjHMJIGEbdnpY9Vse",
+      "name": "app_helpdesk.ticket_comments",
+      "x": 3320,
+      "y": 1061,
+      "locked": false,
+      "color": "#0f766e",
+      "comment": "RLS: ENABLE + FORCE. Composite FKs: (tenant_id, ticket_id) -> tickets & (tenant_id, author_membership_id) -> memberships.",
+      "fields": [
+        {
+          "id": "NsARhvKkZYJgUTu7dVAyM",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "lX_FASMOl9azpjdbc9Njb",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "y0STbpjVhIlL960W0jwZi",
+          "name": "ticket_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "XQYJtfieBVVMK9HsD9xyV",
+          "name": "author_membership_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "K8KLxLxfi92oQERUrWsZY",
+          "name": "body",
+          "type": "TEXT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "DMbcSna2ne__XmcQdbakw",
+          "name": "version",
+          "type": "BIGINT",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "1",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "teOgLdYq6Z1UhK-iSEJ4z",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "V6X3dzoPIdfOvyr00mQO2",
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "5MqgaB2Szc1yNmW2A2fE5",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "a7W7L_KRSjS45pUDda_Te",
+          "name": "updated_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "Esn8UyGCQCtL8OGMzcp_n",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "idx_ticket_comments_tenant_ticket",
+          "fields": [
+            "tenant_id",
+            "ticket_id"
+          ],
+          "unique": false
+        },
+        {
+          "name": "idx_ticket_comments_tenant_author",
+          "fields": [
+            "tenant_id",
+            "author_membership_id"
+          ],
+          "unique": false
+        }
+      ]
+    },
+    {
+      "id": "GByHalHJFFKtXMAuZTVP6",
+      "name": "app_helpdesk.ticket_attachments",
+      "x": 3320,
+      "y": 1750,
+      "locked": false,
+      "color": "#0f766e",
+      "comment": "RLS: ENABLE + FORCE. Multi-file attachments per ticket. Composite FKs to tickets & core.files.",
+      "fields": [
+        {
+          "id": "tv_6Zki5r5OphnK5IS7xP",
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "core.uuidv7()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "UfPqHYXjzJmNCvdkepyrZ",
+          "name": "tenant_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "dfstVjxhA99mDHkO6oPR0",
+          "name": "ticket_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "xZFEcezq-lViBctJqp0yu",
+          "name": "file_id",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "jiTblobW6JVA3ohV35QBJ",
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": true,
+          "increment": false,
+          "default": "now()",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "LFhHI_hAnx8Gth9s7IeIK",
+          "name": "created_by",
+          "type": "UUID",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        },
+        {
+          "id": "ZD8n1uGwa5gHPIsPcIA-T",
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "primary": false,
+          "unique": false,
+          "notNull": false,
+          "increment": false,
+          "default": "",
+          "check": "",
+          "comment": ""
+        }
+      ],
+      "indices": [
+        {
+          "name": "uq_ticket_attachments_active",
+          "fields": [
+            "tenant_id",
+            "ticket_id",
+            "file_id"
+          ],
+          "unique": true
+        },
+        {
+          "name": "idx_ticket_attachments_tenant_file",
+          "fields": [
+            "tenant_id",
+            "file_id"
+          ],
+          "unique": false
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "83k8LzddSfkLNNxj_trvf",
+      "name": "fk_sessions_user",
+      "startTableId": "O9LbJHv1soBjVbwzobr-b",
+      "startFieldId": "KBGGV4QiYzjFlPxkZq-jx",
+      "endTableId": "3Z96xRW7rZn0CmOH5YGkk",
+      "endFieldId": "SU0nsIObuTTXsj39b3q7a",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "RxEWf0CtP0J0ON7ayqof8",
+      "name": "fk_sessions_active_tenant",
+      "startTableId": "O9LbJHv1soBjVbwzobr-b",
+      "startFieldId": "DdjzMTJpWliFmIUvz9hqi",
+      "endTableId": "sez-tE5PvYq750pAH5xeQ",
+      "endFieldId": "Ko2pzNrziy8Jsk8c-0UFd",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "B63KX_vnqJTaoyDWXW6ey",
+      "name": "fk_auth_tokens_user",
+      "startTableId": "0UJB1QH-ylsPW3PCAIYpa",
+      "startFieldId": "3dild2iy1Bj3ogKn7kzm8",
+      "endTableId": "3Z96xRW7rZn0CmOH5YGkk",
+      "endFieldId": "SU0nsIObuTTXsj39b3q7a",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "oVu-tGnfbgfJYH13tDhQq",
+      "name": "fk_auth_tokens_tenant",
+      "startTableId": "0UJB1QH-ylsPW3PCAIYpa",
+      "startFieldId": "tZn-gY5qTyWmPlP6NlwRq",
+      "endTableId": "sez-tE5PvYq750pAH5xeQ",
+      "endFieldId": "Ko2pzNrziy8Jsk8c-0UFd",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "tyMZLU66byRreObDrJlGg",
+      "name": "fk_memberships_user",
+      "startTableId": "PYRKmFFN-jqP8n3oeF5TD",
+      "startFieldId": "XdyLEQR9rDbpzghqJWC6Q",
+      "endTableId": "3Z96xRW7rZn0CmOH5YGkk",
+      "endFieldId": "SU0nsIObuTTXsj39b3q7a",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "lBAiaMSVBSHtKdbro_vXf",
+      "name": "fk_org_units_tenant",
+      "startTableId": "TrTCKg3-Ldjbxpvx_LsqD",
+      "startFieldId": "ZO8iwPaLqIa6sRiNewhBJ",
+      "endTableId": "sez-tE5PvYq750pAH5xeQ",
+      "endFieldId": "Ko2pzNrziy8Jsk8c-0UFd",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "p4IF-VYkCn6W_H9pLn2rl",
+      "name": "fk_org_units_parent",
+      "startTableId": "TrTCKg3-Ldjbxpvx_LsqD",
+      "startFieldId": "XrEB8vHDwh5e17dzHiy4t",
+      "endTableId": "TrTCKg3-Ldjbxpvx_LsqD",
+      "endFieldId": "L4tqobMe0-6Il0m7nqgMA",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "EQK4oH4QcomE_w374xCL-",
+      "name": "fk_service_accounts_tenant",
+      "startTableId": "QxwVVVGHdnqdZUEPssMRP",
+      "startFieldId": "lWJoAT9rmxxw_edRCPTxS",
+      "endTableId": "sez-tE5PvYq750pAH5xeQ",
+      "endFieldId": "Ko2pzNrziy8Jsk8c-0UFd",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "zqUjPFWJxnE9bU5IrZ-3y",
+      "name": "fk_api_keys_service_account",
+      "startTableId": "wk7AUX_Q8VqcrrFU7UHvZ",
+      "startFieldId": "VINiHl_5be5ctVrCxzYMV",
+      "endTableId": "QxwVVVGHdnqdZUEPssMRP",
+      "endFieldId": "cNcthgHxfqv_83-6r353f",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "XZyabnI6n1jyTTzE_5Pzi",
+      "name": "fk_memberships_tenant",
+      "startTableId": "PYRKmFFN-jqP8n3oeF5TD",
+      "startFieldId": "QXMNIrhz3BDvqI9dePN0Y",
+      "endTableId": "sez-tE5PvYq750pAH5xeQ",
+      "endFieldId": "Ko2pzNrziy8Jsk8c-0UFd",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "iCma2xRbisx8BDrvOrdm5",
+      "name": "fk_memberships_org_unit",
+      "startTableId": "PYRKmFFN-jqP8n3oeF5TD",
+      "startFieldId": "U6jRrpP4iXne2bqY0Kcjz",
+      "endTableId": "TrTCKg3-Ldjbxpvx_LsqD",
+      "endFieldId": "L4tqobMe0-6Il0m7nqgMA",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "AuABt9ebA8vGZ4gYcw9rY",
+      "name": "fk_groups_tenant",
+      "startTableId": "H8mx2ru_uakcbbMz9-rv3",
+      "startFieldId": "srWUWavma_oU9W6TBh4Zp",
+      "endTableId": "sez-tE5PvYq750pAH5xeQ",
+      "endFieldId": "Ko2pzNrziy8Jsk8c-0UFd",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "A8N5XpmXipJ0An_mdgrAU",
+      "name": "fk_groups_org_unit",
+      "startTableId": "H8mx2ru_uakcbbMz9-rv3",
+      "startFieldId": "eUqyAJlYxN3n3a2uOy3TG",
+      "endTableId": "TrTCKg3-Ldjbxpvx_LsqD",
+      "endFieldId": "L4tqobMe0-6Il0m7nqgMA",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "l505mT6FkB8d46whFad8K",
+      "name": "fk_group_members_group",
+      "startTableId": "89WqfHFYPpc5vIuWstjXX",
+      "startFieldId": "YoiLHyFTvdJvEe1He_PE7",
+      "endTableId": "H8mx2ru_uakcbbMz9-rv3",
+      "endFieldId": "5EIASoDGZrFsYOoJ_h-Wv",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "7eIcpKJwRseKRJA6LmnkZ",
+      "name": "fk_group_members_membership",
+      "startTableId": "89WqfHFYPpc5vIuWstjXX",
+      "startFieldId": "lqp0yfTIXy5o6E0yy2mbV",
+      "endTableId": "PYRKmFFN-jqP8n3oeF5TD",
+      "endFieldId": "4Z5WJ-r8dTpGynUTfY2i6",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "u8r3AMGNJ1nqgtRsmsEPn",
+      "name": "fk_roles_tenant",
+      "startTableId": "f1Etr-g5TEgEnPLJk0S6-",
+      "startFieldId": "NbhbcszUBvnA7J94Hse4T",
+      "endTableId": "sez-tE5PvYq750pAH5xeQ",
+      "endFieldId": "Ko2pzNrziy8Jsk8c-0UFd",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "M6ikC9ZeHWBaAwa_R0X6G",
+      "name": "fk_cedar_policies_tenant",
+      "startTableId": "pLUeIEeejcmaGhztGLI4b",
+      "startFieldId": "mAan8CM5V5eNu08u0YxLW",
+      "endTableId": "sez-tE5PvYq750pAH5xeQ",
+      "endFieldId": "Ko2pzNrziy8Jsk8c-0UFd",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "UMYjQYiDNlZyTAxRvRAW0",
+      "name": "fk_sequences_org_unit",
+      "startTableId": "lPHWyaDbafmORjDkK7ScW",
+      "startFieldId": "OP1ueASeiYHsPrlKWgmhn",
+      "endTableId": "TrTCKg3-Ldjbxpvx_LsqD",
+      "endFieldId": "L4tqobMe0-6Il0m7nqgMA",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "M6Hx3nzY8FbslcEN7SMKQ",
+      "name": "fk_tickets_org_unit",
+      "startTableId": "Gl1ZHI2FWlvdJwbSG7DN3",
+      "startFieldId": "Rp9KIrGB-Q3MNU9JORKnR",
+      "endTableId": "TrTCKg3-Ldjbxpvx_LsqD",
+      "endFieldId": "L4tqobMe0-6Il0m7nqgMA",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "-yUumB5udftw1P-oAZMIi",
+      "name": "fk_tickets_requester",
+      "startTableId": "Gl1ZHI2FWlvdJwbSG7DN3",
+      "startFieldId": "1rIS8lah-kyKbbKo54hWL",
+      "endTableId": "PYRKmFFN-jqP8n3oeF5TD",
+      "endFieldId": "4Z5WJ-r8dTpGynUTfY2i6",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "9aMNPztmB-ygDknaUDpQc",
+      "name": "fk_tickets_assignee",
+      "startTableId": "Gl1ZHI2FWlvdJwbSG7DN3",
+      "startFieldId": "z7F4fVNW7gy4cREaNhkBe",
+      "endTableId": "PYRKmFFN-jqP8n3oeF5TD",
+      "endFieldId": "4Z5WJ-r8dTpGynUTfY2i6",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "9uGKyKkuiejryz0slPsSg",
+      "name": "fk_ticket_comments_ticket",
+      "startTableId": "e8lBcjHMJIGEbdnpY9Vse",
+      "startFieldId": "y0STbpjVhIlL960W0jwZi",
+      "endTableId": "Gl1ZHI2FWlvdJwbSG7DN3",
+      "endFieldId": "WSMRv0UfegEWIcRwpa2V3",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "CVoTHwxqlLmaQcj5AQA3g",
+      "name": "fk_ticket_comments_author",
+      "startTableId": "e8lBcjHMJIGEbdnpY9Vse",
+      "startFieldId": "XQYJtfieBVVMK9HsD9xyV",
+      "endTableId": "PYRKmFFN-jqP8n3oeF5TD",
+      "endFieldId": "4Z5WJ-r8dTpGynUTfY2i6",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "9ifIeA3hbPhv2oM86OFlZ",
+      "name": "fk_ticket_attachments_ticket",
+      "startTableId": "GByHalHJFFKtXMAuZTVP6",
+      "startFieldId": "dfstVjxhA99mDHkO6oPR0",
+      "endTableId": "Gl1ZHI2FWlvdJwbSG7DN3",
+      "endFieldId": "WSMRv0UfegEWIcRwpa2V3",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    },
+    {
+      "id": "bnHwjTev_mPPC9NNIeY-L",
+      "name": "fk_ticket_attachments_file",
+      "startTableId": "GByHalHJFFKtXMAuZTVP6",
+      "startFieldId": "xZFEcezq-lViBctJqp0yu",
+      "endTableId": "tHqxmUVCgw75LMQm_35aY",
+      "endFieldId": "1rmqldkcBq6CYbpYwTDTM",
+      "cardinality": "many_to_one",
+      "updateConstraint": "No action",
+      "deleteConstraint": "Restrict"
+    }
+  ],
+  "areas": [
+    {
+      "id": 0,
+      "name": "1. Global Identity & Authn (core)",
+      "x": 40,
+      "y": 30,
+      "width": 460,
+      "height": 2996,
+      "color": "#1d4ed8",
+      "locked": false
+    },
+    {
+      "id": 1,
+      "name": "2. Tenancy, Org Hierarchy & RBAC/Cedar (core)",
+      "x": 560,
+      "y": 30,
+      "width": 1460,
+      "height": 2996,
+      "color": "#175e7a",
+      "locked": false
+    },
+    {
+      "id": 2,
+      "name": "3. Platform Services, Outbox & Audit (core)",
+      "x": 2080,
+      "y": 30,
+      "width": 980,
+      "height": 2996,
+      "color": "#334155",
+      "locked": false
+    },
+    {
+      "id": 3,
+      "name": "4. Business Module (app_helpdesk)",
+      "x": 3120,
+      "y": 30,
+      "width": 480,
+      "height": 2996,
+      "color": "#0f766e",
+      "locked": false
+    }
+  ],
+  "notes": [],
+  "enums": [],
+  "types": []
 }

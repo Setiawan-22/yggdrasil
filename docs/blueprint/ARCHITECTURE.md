@@ -18,7 +18,7 @@
 | Backend / Kernel | **Go** (1.23+) |
 | Database | **PostgreSQL** (satu-satunya dependensi runtime wajib) |
 | Frontend | **SvelteKit** mode SPA/static, di-embed via `go:embed` |
-| UI Kit | Tailwind CSS v4 + design tokens (CSS vars, white-label per tenant) + **Bits UI** + komponen gaya shadcn-svelte |
+| UI Kit | Tailwind CSS v4 + design tokens (CSS vars, white-label per tenant) + **Bits UI** + komponen gaya shadcn-svelte + **TanStack Table & Virtual** (`@tanstack/table-core` + `@tanstack/virtual-core`, MIT) untuk `DynamicGrid` |
 | Kontrak & API | **Protobuf** + `buf` + **ConnectRPC** (+ OpenAPI ter-generate) |
 | Akses Data | **pgx + sqlc** |
 | Authz | **Cedar** (`cedar-go`, embedded) |
@@ -33,10 +33,10 @@
 
 | Lapis | Sistem |
 |---|---|
-| **Kernel** (inti) | 1 Orchestration & Registry · 2 IAM & Audit · 3 Pub/Sub · 4 Data & Storage · 5 Jobs & Scheduler · 6 Observability · 7 Workflow & State Machine · 8 Notification Gateway · 10 Locale/Timezone/Decimal · 11 Dynamic Config & Vault · 12 Resiliency · 14 Webhooks & API Key Gateway · 15 Custom Fields · 16 Bulk Import/Export · 22 Hierarki Tenant/Org · 26 Multi-Tenancy/RLS · 28 Soft Delete & Reference Registry |
+| **Kernel** (inti) | 1 Orchestration & Registry · 2 IAM & Audit · 3 Pub/Sub · 4 Data & Storage · 5 Jobs & Scheduler · 6 Observability · 7 Workflow & State Machine · 8 Notification Gateway · 9 Document, Report & Barcode Generator (`ReportDefinition` WYSIWYG JSON + `ReportDriver` Typst PDF, Excel/CSV + SDK `kernel/barcode` 1D/2D SVG/PNG) · 10 Locale/Timezone/Decimal · 11 Dynamic Config & Vault · 12 Resiliency · 14 Webhooks & API Key Gateway · 15 Custom Fields · 16 Bulk Import/Export · 22 Hierarki Tenant/Org · 26 Multi-Tenancy/RLS · 28 Soft Delete & Reference Registry |
 | **Kernel** (tambahan fondasi) | K1 Realtime Channel (WS/SSE) · K2 Query DSL (filter, sort, cursor pagination) · K3 Migrasi zero-downtime (expand/contract) · K4 HA multi-instance · K5 Tenant Lifecycle · K6 Privasi & UU PDP · K7 Security baseline · K8 Metering & Kuota · K9 Impersonation & sesi · K10 Jalur modul gRPC out-of-process · K11 Collaboration · K12 Translatable Fields · K13 Pemrosesan file |
-| **Tooling** | **UI Kit** (App Shell + Design System + `#25` Schema-Driven Form/Grid) · CLI `ygg` · T1 Admin Console · T2 Testing Kit · T3 Paket deployment · T4 Supply chain · T5 Docs site · T6 Data layer offline-ready · `#17` Device Bridge (Rust) · `#18` Offline & Sync · `#23` Package Manager/OTA · `#24` Universal Client (Tauri + Capacitor) |
-| **Di luar scope engine** | ~~9 Document/Report~~ · ~~13 Global Search~~ · ~~19 Ledger~~ · ~~20 Booking~~ · ~~21 Rules/Pricing~~ · ~~27 Tax/Multi-Currency~~ |
+| **Tooling** | **UI Kit** (App Shell + Design System + `#25` Schema-Driven Form/Grid + `<YggBarcode />` widget `qrcode`/`barcode_code128` + aksi Export/Print Report dari `DynamicGrid` + **2-Pane WYSIWYG Report Designer** dengan `$` variable autocomplete di v0.3) · CLI `ygg` · T1 Admin Console · T2 Testing Kit · T3 Paket deployment · T4 Supply chain · T5 Docs site · T6 Data layer offline-ready · `#17` Device Bridge (Rust, termasuk native `ESC/POS` & `ZPL` barcode print) · `#18` Offline & Sync · `#23` Package Manager/OTA · `#24` Universal Client (Tauri + Capacitor) |
+| **Di luar scope engine** | ~~13 Global Search~~ · ~~19 Ledger~~ · ~~20 Booking~~ · ~~21 Rules/Pricing~~ · ~~27 Tax/Multi-Currency~~ |
 
 > Kernel tetap menyediakan *driver interface* (storage, notifikasi, search, dll.) agar aplikasi bisa menambah kemampuan domain tanpa memodifikasi engine.
 

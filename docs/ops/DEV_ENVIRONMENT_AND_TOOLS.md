@@ -32,7 +32,7 @@ Dokumen ini menjadi acuan bagi **Setup Agent** maupun developer untuk memeriksa,
 | **Context7** | Terpasang | Semua Agent | Menarik dokumentasi versi terbaru (`Svelte 5`, `Tailwind v4`, `Bits UI`, `ConnectRPC`, `cedar-go`, `River`, `Tauri v2`). |
 | **Chrome DevTools** | Terpasang | Frontend Agent | Debugging DOM, console error, network ConnectRPC, dan audit UI di browser. |
 | **Modern Web Guidance** | Terpasang | Frontend Agent | Standar HTML/CSS/JS modern untuk komponen UI Kit. |
-| **drawDB MCP** | Terpasang (Docker lokal) | Assistant & DB Agent | Editor ERD & ekspor SQL/DBML via Streamable HTTP (`http://127.0.0.1:3000/`, GUI di `http://127.0.0.1:8081`). Image dipin ke `ghcr.io/anatoly-lab/drawdb-mcp@sha256:766eb39548e74214cd07128c223833ce564acd69ff497cbff7fc594a9156de55` (v1.5.0 — memerlukan tab browser GUI terbuka untuk koneksi WebSocket `/remote-control`), tanpa `--restart unless-stopped`. |
+| **drawDB MCP** | Terpasang (Docker lokal) | Assistant & DB Agent | Editor ERD & ekspor SQL/DBML via Streamable HTTP (`127.0.0.1:3000` lokal-only, GUI di `0.0.0.0:8081:80` agar bisa diakses via IP LAN). Image dipin ke `ghcr.io/anatoly-lab/drawdb-mcp@sha256:766eb39548e74214cd07128c223833ce564acd69ff497cbff7fc594a9156de55` (v1.5.0 — memerlukan tab browser GUI terbuka untuk koneksi WebSocket `/remote-control`), tanpa `--restart unless-stopped`. |
 
 > [!NOTE]
 > Untuk PostgreSQL, Go, dan pengujian API, agent pekerja **tidak wajib** memakai MCP khusus — jalankan langsung `docker exec` / `psql`, `go test`, `buf`, dan `sqlc` via terminal agar deterministik dan mudah masuk CI.
