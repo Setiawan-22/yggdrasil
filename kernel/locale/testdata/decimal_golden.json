@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "parse": [
+    { "name": "positive_integer", "input": "100", "expected": "100", "valid": true },
+    { "name": "negative_fraction", "input": "-1234.5678", "expected": "-1234.5678", "valid": true },
+    { "name": "leading_whitespace_trimmed", "input": "  42.50  ", "expected": "42.5", "valid": true },
+    { "name": "zero", "input": "0.00", "expected": "0", "valid": true },
+    { "name": "negative_zero", "input": "-0.00", "expected": "0", "valid": true },
+    { "name": "high_precision", "input": "9999999999999.987654321", "expected": "9999999999999.987654321", "valid": true },
+    { "name": "invalid_empty", "input": "", "valid": false },
+    { "name": "invalid_alpha", "input": "not-a-decimal", "valid": false },
+    { "name": "invalid_nan", "input": "NaN", "valid": false }
+  ],
+  "arithmetic": [
+    { "name": "classic_0_1_plus_0_2", "op": "add", "a": "0.1", "b": "0.2", "expected": "0.3" },
+    { "name": "add_large_precision", "op": "add", "a": "1000000000.1234", "b": "0.8766", "expected": "1000000001" },
+    { "name": "sub_negative_result", "op": "sub", "a": "10.00", "b": "12.34", "expected": "-2.34" },
+    { "name": "sub_cancel_to_zero", "op": "sub", "a": "19.99", "b": "19.99", "expected": "0" },
+    { "name": "mul_tax_ppn_11pct", "op": "mul", "a": "19.99", "b": "0.11", "expected": "2.1989" },
+    { "name": "mul_negative", "op": "mul", "a": "-125.5", "b": "2", "expected": "-251" },
+    { "name": "div_exact", "op": "div", "a": "10", "b": "4", "expected": "2.5" },
+    { "name": "div_negative_exact", "op": "div", "a": "-15", "b": "8", "expected": "-1.875" },
+    { "name": "div_by_zero", "op": "div", "a": "10", "b": "0", "error": true }
+  ],
+  "rounding": [
+    { "name": "half_up_pos_below_mid_0", "mode": "HALF_UP", "input": "2.4", "places": 0, "expected": "2" },
+    { "name": "half_up_pos_mid_0", "mode": "HALF_UP", "input": "2.5", "places": 0, "expected": "3" },
+    { "name": "half_up_pos_mid_odd_0", "mode": "HALF_UP", "input": "3.5", "places": 0, "expected": "4" },
+    { "name": "half_up_neg_below_mid_0", "mode": "HALF_UP", "input": "-2.4", "places": 0, "expected": "-2" },
+    { "name": "half_up_neg_mid_0", "mode": "HALF_UP", "input": "-2.5", "places": 0, "expected": "-3" },
+    { "name": "half_up_neg_mid_odd_0", "mode": "HALF_UP", "input": "-3.5", "places": 0, "expected": "-4" },
+    { "name": "half_up_pos_mid_2", "mode": "HALF_UP", "input": "1.235", "places": 2, "expected": "1.24" },
+    { "name": "half_up_pos_even_mid_2", "mode": "HALF_UP", "input": "1.245", "places": 2, "expected": "1.25" },
+    { "name": "half_up_neg_mid_2", "mode": "HALF_UP", "input": "-1.235", "places": 2, "expected": "-1.24" },
+    { "name": "half_up_neg_even_mid_2", "mode": "HALF_UP", "input": "-1.245", "places": 2, "expected": "-1.25" },
+    { "name": "half_up_neg_to_zero", "mode": "HALF_UP", "input": "-0.4", "places": 0, "expected": "0" },
+    { "name": "half_even_pos_even_mid_0", "mode": "HALF_EVEN", "input": "2.5", "places": 0, "expected": "2" },
+    { "name": "half_even_pos_odd_mid_0", "mode": "HALF_EVEN", "input": "3.5", "places": 0, "expected": "4" },
+    { "name": "half_even_neg_even_mid_0", "mode": "HALF_EVEN", "input": "-2.5", "places": 0, "expected": "-2" },
+    { "name": "half_even_neg_odd_mid_0", "mode": "HALF_EVEN", "input": "-3.5", "places": 0, "expected": "-4" },
+    { "name": "half_even_pos_even_mid_2", "mode": "HALF_EVEN", "input": "2.345", "places": 2, "expected": "2.34" },
+    { "name": "half_even_pos_odd_mid_2", "mode": "HALF_EVEN", "input": "2.355", "places": 2, "expected": "2.36" },
+    { "name": "half_even_neg_even_mid_2", "mode": "HALF_EVEN", "input": "-2.345", "places": 2, "expected": "-2.34" },
+    { "name": "half_even_neg_odd_mid_2", "mode": "HALF_EVEN", "input": "-2.355", "places": 2, "expected": "-2.36" },
+    { "name": "half_even_pos_above_mid_2", "mode": "HALF_EVEN", "input": "2.3451", "places": 2, "expected": "2.35" },
+    { "name": "half_even_neg_above_mid_2", "mode": "HALF_EVEN", "input": "-2.3451", "places": 2, "expected": "-2.35" },
+    { "name": "half_even_pos_below_mid_2", "mode": "HALF_EVEN", "input": "2.3549", "places": 2, "expected": "2.35" },
+    { "name": "half_even_neg_to_zero", "mode": "HALF_EVEN", "input": "-0.5", "places": 0, "expected": "0" }
+  ],
+  "minor_units": [
+    { "name": "idr_zero", "currency": "IDR", "amount": "0", "minor": 0, "valid": true },
+    { "name": "idr_positive", "currency": "IDR", "amount": "150000", "minor": 150000, "valid": true },
+    { "name": "idr_negative", "currency": "IDR", "amount": "-25000", "minor": -25000, "valid": true },
+    { "name": "idr_excess_fraction_rejected", "currency": "IDR", "amount": "100.5", "valid": false },
+    { "name": "usd_zero", "currency": "USD", "amount": "0", "minor": 0, "valid": true },
+    { "name": "usd_two_decimal", "currency": "USD", "amount": "123.45", "minor": 12345, "valid": true },
+    { "name": "usd_cents_only", "currency": "USD", "amount": "0.05", "minor": 5, "valid": true },
+    { "name": "usd_trailing_zeros", "currency": "USD", "amount": "10.50", "minor": 1050, "valid": true },
+    { "name": "usd_negative", "currency": "USD", "amount": "-19.99", "minor": -1999, "valid": true },
+    { "name": "usd_excess_fraction_rejected", "currency": "USD", "amount": "12.345", "valid": false }
+  ]
+}
