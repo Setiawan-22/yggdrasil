@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ygg-postgres
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ygg_migrator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ygg_migrator_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-yggdrasil}
+    volumes:
+      - ygg_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ygg_migrator} -d ${POSTGRES_DB:-yggdrasil}"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: ygg-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  ygg_pgdata:

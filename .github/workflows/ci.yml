@@ -5,14 +5,30 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   go-test-linux:
     name: Go Vet & Race Tests (Linux)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ygg_migrator
+          POSTGRES_PASSWORD: ygg_migrator_dev_password
+          POSTGRES_DB: yggdrasil
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U ygg_migrator -d yggdrasil"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -20,17 +36,28 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.24"
+          go-version-file: "go.mod"
           cache: true
 
+      - name: Apply core migrations to Postgres 17
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client >/dev/null
+          for f in migrations/core/*.sql; do
+            echo "=== Applying $f ==="
+            PGPASSWORD=ygg_migrator_dev_password psql -h 127.0.0.1 -U ygg_migrator -d yggdrasil -v ON_ERROR_STOP=1 -f "$f"
+          done
+
       - name: Run go vet and go test -race on active Go modules
+        env:
+          YGG_TEST_APP_DSN: postgres://ygg_app:ygg_app_dev_password@127.0.0.1:5432/yggdrasil?sslmode=disable
         run: |
           set -euo pipefail
           found=0
           for mod in $(find . -name "go.mod" -not -path "*/node_modules/*" | sort); do
             dir=$(dirname "$mod")
-            # spikes/02-rls-audit requires a live Postgres 17 instance with custom roles;
-            # production kernel/cmd/examples modules will run with service containers in v0.1.
+            # spikes/02-rls-audit requires its own spike Postgres docker-compose roles.
             if [ "$dir" = "./spikes/02-rls-audit" ]; then
               echo "Skipping $dir (requires spike Postgres docker-compose)"
               continue

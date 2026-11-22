@@ -1,0 +1,53 @@
+namespace Ygg {
+    entity Role;
+
+    entity Tenant {
+        tenant_id: String,
+        status?: String,
+    };
+
+    entity OrgUnit in [Tenant] {
+        tenant_id: String,
+        kind?: String,
+    };
+
+    entity User in [Role] {
+        active: Bool,
+        tenant_id?: String,
+        org_unit_id?: String,
+        roles?: Set<String>,
+        mfa_verified?: Bool,
+    };
+
+    entity ServiceAccount in [Role] {
+        active: Bool,
+        tenant_id: String,
+        org_unit_id?: String,
+        roles?: Set<String>,
+        scopes: Set<String>,
+    };
+
+    entity System in [Role] {
+        trusted: Bool,
+        tenant_scope: String,
+        component?: String,
+    };
+
+    action "iam.me", "iam.logout" appliesTo {
+        principal: [User, ServiceAccount, System],
+        resource: [User, ServiceAccount, System, Tenant],
+        context: {}
+    };
+
+    action "iam.switch_tenant" appliesTo {
+        principal: [User, ServiceAccount, System],
+        resource: [Tenant, OrgUnit],
+        context: {}
+    };
+
+    action "shell.manifest.read", "shell.nav.view" appliesTo {
+        principal: [User, ServiceAccount, System],
+        resource: [Tenant],
+        context: {}
+    };
+}

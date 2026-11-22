@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package ygg.iam.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message PrincipalInfo {
+  string user_id = 1;
+  string email = 2;
+  string display_name = 3;
+  string locale = 4;
+  string timezone = 5;
+  string principal_type = 6;
+  string active_tenant_id = 7;
+  string active_org_unit_id = 8;
+  string membership_id = 9;
+  repeated string roles = 10;
+}
+
+message MembershipSummary {
+  string membership_id = 1;
+  string tenant_id = 2;
+  string tenant_slug = 3;
+  string tenant_name = 4;
+  string default_org_unit_id = 5;
+  repeated string roles = 6;
+  string status = 7;
+}
+
+message LoginRequest {
+  string email = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      email: true
+      max_len: 254
+    }
+  ];
+  string password = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 8
+      max_len: 128
+    }
+  ];
+  string tenant_slug = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 64
+      pattern: "^[a-z0-9][a-z0-9-]{1,62}$"
+    }
+  ];
+}
+
+message LoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  string csrf_token = 4;
+  PrincipalInfo principal = 5;
+  repeated MembershipSummary memberships = 6;
+}
+
+message LogoutRequest {}
+
+message LogoutResponse {}
+
+message RefreshRequest {
+  string refresh_token = 1 [(buf.validate.field).string.max_len = 512];
+}
+
+message RefreshResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  string csrf_token = 4;
+  PrincipalInfo principal = 5;
+}
+
+message SwitchTenantBranchRequest {
+  string tenant_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string org_unit_id = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message SwitchTenantBranchResponse {
+  string access_token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+  PrincipalInfo principal = 3;
+}
+
+message MeRequest {}
+
+message MeResponse {
+  PrincipalInfo principal = 1;
+  repeated MembershipSummary memberships = 2;
+}
+
+service AuthService {
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  rpc Refresh(RefreshRequest) returns (RefreshResponse);
+  rpc SwitchTenantBranch(SwitchTenantBranchRequest) returns (SwitchTenantBranchResponse);
+  rpc Me(MeRequest) returns (MeResponse);
+}
