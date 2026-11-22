@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -26,10 +27,12 @@ import (
 	"github.com/Setiawan-22/yggdrasil/kernel/iam"
 	"github.com/Setiawan-22/yggdrasil/kernel/obs"
 	"github.com/Setiawan-22/yggdrasil/kernel/txmanager"
+	"github.com/Setiawan-22/yggdrasil/kernel/uischema"
 	"github.com/cedar-policy/cedar-go"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
 const defaultModuleRollbackTimeout = 10 * time.Second
@@ -56,27 +59,32 @@ type Config struct {
 	Logger           *slog.Logger
 	ReadyCheck       func(context.Context) error
 	NavItems         []*shellv1.NavItem
+	SchemaRegistry   *uischema.Registry
+	UIFS             fs.FS
 }
 
 // App orchestrates module registration, ConnectRPC + HTTP routing, observability,
 // and deterministic Start/Stop lifecycle management.
 type App struct {
-	mu           sync.Mutex
-	cfg          Config
-	logger       *slog.Logger
-	metrics      *obs.Metrics
-	mux          *http.ServeMux
-	rpc          *connect.Server
-	shell        *ShellService
-	modules      []Module
-	moduleNames  map[string]struct{}
-	startedCount int
-	routesBuilt  bool
-	handler      http.Handler
+	mu             sync.Mutex
+	cfg            Config
+	logger         *slog.Logger
+	metrics        *obs.Metrics
+	cedar          *iam.CedarEngine
+	schemaRegistry *uischema.Registry
+	uiFS           fs.FS
+	mux            *http.ServeMux
+	rpc            *connect.Server
+	shell          *ShellService
+	modules        []Module
+	moduleNames    map[string]struct{}
+	startedCount   int
+	routesBuilt    bool
+	handler        http.Handler
 }
 
 // New constructs an App orchestrator with errcontract, optional IAM AuthInterceptor,
-// ShellService, and /healthz, /readyz, /metrics endpoints.
+// ShellService, UI schema endpoint, and /healthz, /readyz, /metrics endpoints.
 func New(cfg Config) (*App, error) {
 	logger := cfg.Logger
 	if logger == nil {
@@ -94,19 +102,16 @@ func New(cfg Config) (*App, error) {
 			return nil, fmt.Errorf("app: initialize default cedar engine: %w", err)
 		}
 	}
+	schemaReg := cfg.SchemaRegistry
+	if schemaReg == nil {
+		schemaReg = uischema.NewRegistry()
+	}
 
 	interceptors := []connect.ServerInterceptor{
 		errcontract.NewInterceptor(logger),
 	}
 	if cfg.AuthConfig != nil {
-		authCfg := *cfg.AuthConfig
-		if authCfg.Logger == nil {
-			authCfg.Logger = logger
-		}
-		if authCfg.TxManager == nil {
-			authCfg.TxManager = cfg.TxManager
-		}
-		interceptors = append(interceptors, iam.AuthInterceptor(authCfg))
+		interceptors = append(interceptors, iam.AuthInterceptor(normalizeAuthConfig(cfg.AuthConfig, cfg.TxManager, logger)))
 	}
 
 	rpc := connect.NewServer(interceptors...)
@@ -126,15 +131,29 @@ func New(cfg Config) (*App, error) {
 	}
 
 	a := &App{
-		cfg:         cfg,
-		logger:      logger,
-		metrics:     metrics,
-		mux:         mux,
-		rpc:         rpc,
-		shell:       shellSvc,
-		moduleNames: make(map[string]struct{}),
+		cfg:            cfg,
+		logger:         logger,
+		metrics:        metrics,
+		cedar:          cedarEng,
+		schemaRegistry: schemaReg,
+		uiFS:           cfg.UIFS,
+		mux:            mux,
+		rpc:            rpc,
+		shell:          shellSvc,
+		moduleNames:    make(map[string]struct{}),
 	}
 	return a, nil
+}
+
+func normalizeAuthConfig(raw *iam.AuthConfig, txm *txmanager.TxManager, logger *slog.Logger) iam.AuthConfig {
+	authCfg := *raw
+	if authCfg.Logger == nil {
+		authCfg.Logger = logger
+	}
+	if authCfg.TxManager == nil {
+		authCfg.TxManager = txm
+	}
+	return authCfg
 }
 
 // Register appends modules in deterministic startup order, rejecting nil or duplicate names.
@@ -168,6 +187,26 @@ func (a *App) AddNavItems(items ...*shellv1.NavItem) {
 	a.shell.AddNavItems(items...)
 }
 
+// RegisterSchema compiles FormSchema and GridSchema for md and registers them at
+// GET /api/ui/schemas/{name} protected by Cedar action requiredAction (defaults to "shell.manifest.read").
+func (a *App) RegisterSchema(name string, md protoreflect.MessageDescriptor, requiredAction string) error {
+	if a == nil || a.schemaRegistry == nil {
+		return errors.New("app: schema registry is not initialized")
+	}
+	return a.schemaRegistry.RegisterMessage(name, md, requiredAction)
+}
+
+// SetUIFS sets the embedded SvelteKit SPA filesystem mounted at "/" when routes are built.
+func (a *App) SetUIFS(uiFS fs.FS) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.routesBuilt {
+		a.logger.Warn("app: SetUIFS called after routes have been built; ignoring")
+		return
+	}
+	a.uiFS = uiFS
+}
+
 // Handler builds routes (once) and returns the complete HTTP handler wrapped with
 // TraceMiddleware and strict CORS allowlist enforcement.
 func (a *App) Handler() (http.Handler, error) {
@@ -192,6 +231,12 @@ func (a *App) buildRoutesLocked() error {
 	a.mux.Handle("GET /readyz", obs.ReadyzHandler(readyCheck))
 	a.mux.Handle("GET /metrics", a.metrics.Handler())
 
+	schemaHandler := a.schemaRegistry.Handler(a.cedar, a.logger)
+	if a.cfg.AuthConfig != nil {
+		schemaHandler = iam.AuthMiddleware(normalizeAuthConfig(a.cfg.AuthConfig, a.cfg.TxManager, a.logger), schemaHandler)
+	}
+	a.mux.Handle("GET /api/ui/schemas/{name}", schemaHandler)
+
 	shellv1connect.RegisterShellServiceHandler(a.rpc, a.shell)
 	if a.cfg.AuthService != nil {
 		iamv1connect.RegisterAuthServiceHandler(a.rpc, a.cfg.AuthService)
@@ -204,6 +249,9 @@ func (a *App) buildRoutesLocked() error {
 	}
 
 	connecthttp.Mount(a.mux, a.rpc)
+	if a.uiFS != nil {
+		a.mux.Handle("/", SPAHandler(a.uiFS))
+	}
 
 	a.handler = obs.TraceMiddleware(
 		CORSMiddleware(a.cfg.AllowedOrigins, a.mux),

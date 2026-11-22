@@ -84,8 +84,8 @@ func CORSMiddleware(allowedOrigins []string, next http.Handler) http.Handler {
 		h.Add("Vary", "Origin")
 		h.Set("Access-Control-Allow-Credentials", "true")
 		h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-		h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type, Connect-Protocol-Version, Connect-Timeout-Ms, X-Trace-ID, X-CSRF-Token")
-		h.Set("Access-Control-Expose-Headers", "X-Trace-ID, traceparent, Connect-Protocol-Version, Connect-Error-Code, Connect-Timeout-Ms")
+		h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type, Connect-Protocol-Version, Connect-Timeout-Ms, X-Trace-ID, X-CSRF-Token, X-Ygg-Client-Version, If-None-Match")
+		h.Set("Access-Control-Expose-Headers", "X-Trace-ID, traceparent, Connect-Protocol-Version, Connect-Error-Code, Connect-Timeout-Ms, ETag")
 		h.Set("Access-Control-Max-Age", "7200")
 
 		if r.Method == http.MethodOptions {
