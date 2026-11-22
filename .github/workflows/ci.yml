@@ -132,12 +132,13 @@ jobs:
           cache: "pnpm"
           cache-dependency-path: ui/pnpm-lock.yaml
 
-      - name: Install, Typecheck & Build UI Kit
+      - name: Install, Typecheck, Test & Build UI Kit
         if: steps.check_ui.outputs.exists == 'true'
         working-directory: ui
         run: |
           pnpm install --frozen-lockfile
           pnpm check
+          pnpm test
           pnpm build
 
   security-checks:

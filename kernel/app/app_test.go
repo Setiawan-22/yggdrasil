@@ -2,6 +2,7 @@ package app_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
@@ -12,6 +13,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	connect "connectrpc.com/connect/v2"
@@ -393,9 +395,24 @@ func TestCORSMiddleware_StrictAllowlist(t *testing.T) {
 		t.Fatalf("Allow-Credentials = %q", got)
 	}
 	allowHeaders := rec.Header().Get("Access-Control-Allow-Headers")
-	for _, want := range []string{"Authorization", "Content-Type", "Connect-Protocol-Version", "Connect-Timeout-Ms", "X-Trace-ID", "X-CSRF-Token"} {
+	for _, want := range []string{
+		"Authorization",
+		"Content-Type",
+		"Connect-Protocol-Version",
+		"Connect-Timeout-Ms",
+		"X-Trace-ID",
+		"X-CSRF-Token",
+		"X-Ygg-Client-Version",
+		"If-None-Match",
+	} {
 		if !strings.Contains(allowHeaders, want) {
 			t.Fatalf("Allow-Headers %q missing %q", allowHeaders, want)
+		}
+	}
+	exposeHeaders := rec.Header().Get("Access-Control-Expose-Headers")
+	for _, want := range []string{"X-Trace-ID", "traceparent", "Connect-Protocol-Version", "Connect-Error-Code", "Connect-Timeout-Ms", "ETag"} {
+		if !strings.Contains(exposeHeaders, want) {
+			t.Fatalf("Expose-Headers %q missing %q", exposeHeaders, want)
 		}
 	}
 
@@ -501,4 +518,208 @@ func mustAppV7(t *testing.T) uuid.UUID {
 		t.Fatalf("uuid.NewV7: %v", err)
 	}
 	return id
+}
+
+func TestApp_RegisterSchemaAuthCedarAndETag(t *testing.T) {
+	t.Parallel()
+
+	logger := obs.NewLogger(io.Discard, slog.LevelInfo)
+	application, err := app.New(app.Config{
+		AppName:       "ygg-schema-test",
+		ServerVersion: "v0.1.0",
+		AuthConfig: &iam.AuthConfig{
+			JWTSecret: testJWTSecret,
+			Logger:    logger,
+		},
+		Logger: logger,
+	})
+	if err != nil {
+		t.Fatalf("app.New failed: %v", err)
+	}
+
+	navDesc := (&shellv1.NavItem{}).ProtoReflect().Descriptor()
+	if err := application.RegisterSchema("ygg.shell.v1.NavItem", navDesc, ""); err != nil {
+		t.Fatalf("RegisterSchema(NavItem): %v", err)
+	}
+	if err := application.RegisterSchema("ygg.shell.v1.Restricted", navDesc, "admin.schema.read"); err != nil {
+		t.Fatalf("RegisterSchema(Restricted): %v", err)
+	}
+
+	handler, err := application.Handler()
+	if err != nil {
+		t.Fatalf("Handler failed: %v", err)
+	}
+
+	// Unauthenticated request blocked by AuthMiddleware -> 401.
+	rec401 := httptest.NewRecorder()
+	handler.ServeHTTP(rec401, httptest.NewRequest(http.MethodGet, "/api/ui/schemas/ygg.shell.v1.NavItem", nil))
+	if rec401.Code != http.StatusUnauthorized {
+		t.Fatalf("unauthenticated schema status = %d, want 401", rec401.Code)
+	}
+
+	now := time.Now().UTC()
+	jwtTok, err := iam.SignJWT(iam.JWTClaims{
+		Sub:   mustAppV7(t).String(),
+		Tid:   mustAppV7(t).String(),
+		Pt:    string(txmanager.PrincipalUser),
+		Roles: []string{"operator"},
+		Jti:   mustAppV7(t).String(),
+		Iat:   now.Unix(),
+		Exp:   now.Add(10 * time.Minute).Unix(),
+	}, testJWTSecret)
+	if err != nil {
+		t.Fatalf("SignJWT: %v", err)
+	}
+
+	// Cedar deny on custom action -> 403.
+	rec403 := httptest.NewRecorder()
+	req403 := httptest.NewRequest(http.MethodGet, "/api/ui/schemas/ygg.shell.v1.Restricted", nil)
+	req403.Header.Set("Authorization", "Bearer "+jwtTok)
+	handler.ServeHTTP(rec403, req403)
+	if rec403.Code != http.StatusForbidden {
+		t.Fatalf("restricted schema status = %d, want 403", rec403.Code)
+	}
+
+	// Unknown schema -> 404.
+	rec404 := httptest.NewRecorder()
+	req404 := httptest.NewRequest(http.MethodGet, "/api/ui/schemas/ygg.shell.v1.Missing", nil)
+	req404.Header.Set("Authorization", "Bearer "+jwtTok)
+	handler.ServeHTTP(rec404, req404)
+	if rec404.Code != http.StatusNotFound {
+		t.Fatalf("unknown schema status = %d, want 404", rec404.Code)
+	}
+
+	// Authorized schema -> 200 with bundle JSON + ETag.
+	rec200 := httptest.NewRecorder()
+	req200 := httptest.NewRequest(http.MethodGet, "/api/ui/schemas/ygg.shell.v1.NavItem", nil)
+	req200.Header.Set("Authorization", "Bearer "+jwtTok)
+	handler.ServeHTTP(rec200, req200)
+	if rec200.Code != http.StatusOK {
+		t.Fatalf("authorized schema status = %d, want 200 (%s)", rec200.Code, rec200.Body.String())
+	}
+	etag := rec200.Header().Get("ETag")
+	if etag == "" {
+		t.Fatal("expected ETag header on schema response")
+	}
+	var payload map[string]any
+	if err := json.Unmarshal(rec200.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("unmarshal schema bundle: %v", err)
+	}
+	if payload["name"] != "ygg.shell.v1.NavItem" || payload["etag"] != etag {
+		t.Fatalf("unexpected bundle payload: %v", payload)
+	}
+
+	// Conditional ETag -> 304 Not Modified.
+	rec304 := httptest.NewRecorder()
+	req304 := httptest.NewRequest(http.MethodGet, "/api/ui/schemas/ygg.shell.v1.NavItem", nil)
+	req304.Header.Set("Authorization", "Bearer "+jwtTok)
+	req304.Header.Set("If-None-Match", etag)
+	handler.ServeHTTP(rec304, req304)
+	if rec304.Code != http.StatusNotModified {
+		t.Fatalf("If-None-Match status = %d, want 304", rec304.Code)
+	}
+}
+
+func TestSPAHandler_CacheFallbackNonFallback404AndTraversal(t *testing.T) {
+	t.Parallel()
+
+	uiFS := fstest.MapFS{
+		"index.html":                        {Data: []byte("<!doctype html><html><body>SPA</body></html>")},
+		"_app/immutable/entry/app.abc12.js": {Data: []byte("console.log('immutable');")},
+		"favicon.svg":                       {Data: []byte("<svg></svg>")},
+	}
+
+	logger := obs.NewLogger(io.Discard, slog.LevelInfo)
+	application, err := app.New(app.Config{
+		AppName:       "ygg-spa-test",
+		ServerVersion: "v0.1.0",
+		Logger:        logger,
+	})
+	if err != nil {
+		t.Fatalf("app.New: %v", err)
+	}
+	application.SetUIFS(uiFS)
+
+	h, err := application.Handler()
+	if err != nil {
+		t.Fatalf("Handler: %v", err)
+	}
+
+	// 1. Root index.html -> no-cache + nosniff.
+	recRoot := httptest.NewRecorder()
+	h.ServeHTTP(recRoot, httptest.NewRequest(http.MethodGet, "/", nil))
+	if recRoot.Code != http.StatusOK || !strings.Contains(recRoot.Body.String(), "SPA") {
+		t.Fatalf("GET / = %d %q", recRoot.Code, recRoot.Body.String())
+	}
+	if got := recRoot.Header().Get("Cache-Control"); got != "no-cache" {
+		t.Fatalf("index Cache-Control = %q, want no-cache", got)
+	}
+	if got := recRoot.Header().Get("X-Content-Type-Options"); got != "nosniff" {
+		t.Fatalf("X-Content-Type-Options = %q, want nosniff", got)
+	}
+
+	// 2. Immutable SvelteKit asset -> long-lived immutable cache.
+	recImm := httptest.NewRecorder()
+	h.ServeHTTP(recImm, httptest.NewRequest(http.MethodGet, "/_app/immutable/entry/app.abc12.js", nil))
+	if recImm.Code != http.StatusOK || !strings.Contains(recImm.Body.String(), "immutable") {
+		t.Fatalf("GET immutable asset = %d %q", recImm.Code, recImm.Body.String())
+	}
+	if got := recImm.Header().Get("Cache-Control"); got != "public, max-age=31536000, immutable" {
+		t.Fatalf("immutable Cache-Control = %q", got)
+	}
+
+	// 3. SPA route fallback (including dotted schema view slug).
+	for _, route := range []string{"/login", "/tickets/123", "/view/helpdesk.v1.Ticket"} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, route, nil))
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "SPA") {
+			t.Fatalf("SPA fallback %s = %d %q", route, rec.Code, rec.Body.String())
+		}
+		if got := rec.Header().Get("Cache-Control"); got != "no-cache" {
+			t.Fatalf("SPA fallback %s Cache-Control = %q, want no-cache", route, got)
+		}
+	}
+
+	// 4. Reserved API/probe prefixes and missing asset extensions MUST return 404, never index.html.
+	nonFallback404Paths := []string{
+		"/api/",
+		"/api/unknown",
+		"/ygg.unknown.v1.Service/Method",
+		"/healthz/sub",
+		"/readyz/sub",
+		"/metrics/sub",
+		"/missing.js",
+		"/missing.css",
+		"/missing.png",
+		"/missing.svg",
+		"/missing.js.map",
+		"/missing.json",
+		"/missing.wasm",
+		"/favicon.ico",
+		"/_app/immutable/missing",
+	}
+	for _, p := range nonFallback404Paths {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, p, nil))
+		if rec.Code != http.StatusNotFound {
+			t.Fatalf("GET %s status = %d, want 404 (body=%q)", p, rec.Code, rec.Body.String())
+		}
+		if strings.Contains(rec.Body.String(), "SPA") {
+			t.Fatalf("GET %s must not return index.html", p)
+		}
+	}
+
+	// 5. Direct SPAHandler traversal rejection (dot-dot, encoded dot-dot, backslash, null byte).
+	spa := app.SPAHandler(uiFS)
+	for _, bad := range []string{"/../secret", "/_app/../../etc/passwd", "/%2e%2e/secret", "/foo\\bar", "/index.html\x00.js"} {
+		req := httptest.NewRequest(http.MethodGet, "/", nil)
+		req.URL.Path = bad
+		req.URL.RawPath = bad
+
+		rec := httptest.NewRecorder()
+		spa.ServeHTTP(rec, req)
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("traversal path %q status = %d, want 400", bad, rec.Code)
+		}
+	}
 }

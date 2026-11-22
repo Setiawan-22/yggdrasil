@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var stored = localStorage.getItem("ygg-color-scheme");
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (stored === "light" || stored === "dark") {
+          if (meta) meta.setAttribute("content", stored);
+          document.documentElement.dataset.theme = stored;
+        } else {
+          var prefersDark =
+            typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
+        }
+      } catch (_) {}
+    </script>
+    <title>Yggdrasil Engine</title>
+    %sveltekit.head%
+  </head>
+  <body class="bg-ygg-bg text-ygg-text font-sans antialiased selection:bg-ygg-primary-subtle selection:text-ygg-text">
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
