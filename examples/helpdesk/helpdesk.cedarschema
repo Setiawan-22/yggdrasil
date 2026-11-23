@@ -1,0 +1,13 @@
+    entity Ticket in [Tenant, OrgUnit] {
+        tenant_id: String,
+        org_unit_id: String,
+        status?: String,
+        requester_membership_id?: String,
+        assignee_membership_id?: String,
+    };
+
+    action "helpdesk.ticket.list", "helpdesk.ticket.list_all_branches", "helpdesk.ticket.read", "helpdesk.ticket.create", "helpdesk.ticket.update", "helpdesk.ticket.delete", "helpdesk.ticket.comment", "helpdesk.ticket.attach", "helpdesk.summary.read" appliesTo {
+        principal: [User, ServiceAccount, System],
+        resource: [Tenant, OrgUnit, Ticket],
+        context: {}
+    };

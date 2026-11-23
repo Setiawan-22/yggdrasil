@@ -15,6 +15,9 @@ node_modules/
 .svelte-kit/
 .vite/
 build/
+!ui/build/
+ui/build/*
+!ui/build/index.html
 .pnpm-store/
 
 # Environment & local secrets

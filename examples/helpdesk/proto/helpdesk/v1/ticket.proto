@@ -1,0 +1,390 @@
+syntax = "proto3";
+
+package helpdesk.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "ygg/query/v1/query.proto";
+import "ygg/ui/v1/options.proto";
+
+enum TicketStatus {
+  TICKET_STATUS_UNSPECIFIED = 0;
+  TICKET_STATUS_OPEN = 1;
+  TICKET_STATUS_IN_PROGRESS = 2;
+  TICKET_STATUS_RESOLVED = 3;
+  TICKET_STATUS_CLOSED = 4;
+}
+
+message Ticket {
+  string id = 1 [(ygg.ui.v1.field) = {
+    label: "ID"
+    i18n_key: "helpdesk.ticket.id"
+    order: 1
+    group: "system"
+    readonly: true
+    hidden: true
+  }];
+
+  string ticket_no = 2 [(ygg.ui.v1.field) = {
+    label: "Ticket No"
+    i18n_key: "helpdesk.ticket.ticket_no"
+    order: 2
+    group: "general"
+    readonly: true
+    width: 150
+    sortable: true
+    filterable: true
+  }];
+
+  string title = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 3
+      max_len: 160
+    },
+    (ygg.ui.v1.field) = {
+      label: "Title"
+      i18n_key: "helpdesk.ticket.title"
+      order: 3
+      group: "general"
+      placeholder: "Short summary of the issue"
+      required: true
+      width: 260
+      sortable: true
+      filterable: true
+    }
+  ];
+
+  string description = 4 [
+    (buf.validate.field).string.max_len = 4000,
+    (ygg.ui.v1.field) = {
+      label: "Description"
+      i18n_key: "helpdesk.ticket.description"
+      widget: "textarea"
+      order: 4
+      group: "general"
+      placeholder: "Detailed steps, environment, or context"
+    }
+  ];
+
+  TicketStatus status = 5 [
+    (buf.validate.field).enum = {
+      defined_only: true
+      not_in: [0]
+    },
+    (ygg.ui.v1.field) = {
+      label: "Status"
+      i18n_key: "helpdesk.ticket.status"
+      widget: "select"
+      order: 5
+      group: "classification"
+      required: true
+      width: 140
+      sortable: true
+      filterable: true
+    }
+  ];
+
+  int32 priority = 6 [
+    (buf.validate.field).int32 = {
+      gte: 1
+      lte: 4
+    },
+    (ygg.ui.v1.field) = {
+      label: "Priority (1-4)"
+      i18n_key: "helpdesk.ticket.priority"
+      widget: "number"
+      order: 6
+      group: "classification"
+      placeholder: "1 (Urgent) to 4 (Low)"
+      required: true
+      width: 120
+      sortable: true
+      filterable: true
+    }
+  ];
+
+  string estimated_cost = 7 [(ygg.ui.v1.field) = {
+    label: "Estimated Cost"
+    i18n_key: "helpdesk.ticket.estimated_cost"
+    widget: "decimal"
+    order: 7
+    group: "financial"
+    placeholder: "0.00"
+    width: 150
+    sortable: true
+    filterable: true
+  }];
+
+  string currency_code = 8 [
+    (buf.validate.field).string = {
+      len: 3
+      pattern: "^[A-Z]{3}$"
+    },
+    (ygg.ui.v1.field) = {
+      label: "Currency"
+      i18n_key: "helpdesk.ticket.currency_code"
+      order: 8
+      group: "financial"
+      placeholder: "IDR"
+      width: 100
+      filterable: true
+    }
+  ];
+
+  string org_unit_id = 9 [(ygg.ui.v1.field) = {
+    label: "Branch ID"
+    i18n_key: "helpdesk.ticket.org_unit_id"
+    order: 9
+    group: "assignment"
+    readonly: true
+  }];
+
+  string org_unit_name = 10 [(ygg.ui.v1.field) = {
+    label: "Branch"
+    i18n_key: "helpdesk.ticket.org_unit_name"
+    order: 10
+    group: "assignment"
+    readonly: true
+    width: 180
+  }];
+
+  string requester_membership_id = 11 [(ygg.ui.v1.field) = {
+    label: "Requester"
+    i18n_key: "helpdesk.ticket.requester_membership_id"
+    order: 11
+    group: "assignment"
+    readonly: true
+    hidden: true
+  }];
+
+  string assignee_membership_id = 12 [(ygg.ui.v1.field) = {
+    label: "Assignee Membership ID"
+    i18n_key: "helpdesk.ticket.assignee_membership_id"
+    order: 12
+    group: "assignment"
+    placeholder: "Optional membership UUID"
+  }];
+
+  string attachment_file_id = 13 [(ygg.ui.v1.field) = {
+    label: "Primary Attachment"
+    i18n_key: "helpdesk.ticket.attachment_file_id"
+    order: 13
+    group: "system"
+    readonly: true
+    hidden: true
+  }];
+
+  int64 version = 14 [(ygg.ui.v1.field) = {
+    label: "Version"
+    i18n_key: "helpdesk.ticket.version"
+    order: 14
+    group: "system"
+    readonly: true
+    hidden: true
+  }];
+
+  google.protobuf.Timestamp created_at = 15 [(ygg.ui.v1.field) = {
+    label: "Created At"
+    i18n_key: "helpdesk.ticket.created_at"
+    widget: "datetime"
+    order: 15
+    group: "system"
+    readonly: true
+    width: 190
+    sortable: true
+  }];
+
+  google.protobuf.Timestamp updated_at = 16 [(ygg.ui.v1.field) = {
+    label: "Updated At"
+    i18n_key: "helpdesk.ticket.updated_at"
+    widget: "datetime"
+    order: 16
+    group: "system"
+    readonly: true
+    hidden: true
+  }];
+}
+
+message TicketComment {
+  string id = 1;
+  string ticket_id = 2;
+  string author_membership_id = 3;
+  string author_name = 4;
+  string body = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message TicketAttachment {
+  string id = 1;
+  string ticket_id = 2;
+  string file_id = 3;
+  string filename = 4;
+  string mime_type = 5;
+  int64 size_bytes = 6;
+  string sha256 = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+message BranchSummary {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  string kind = 4;
+  string path = 5;
+}
+
+message BranchQueueStats {
+  string org_unit_id = 1;
+  string org_unit_code = 2;
+  string org_unit_name = 3;
+  int64 total_count = 4;
+  int64 open_count = 5;
+  int64 in_progress_count = 6;
+  int64 resolved_count = 7;
+  int64 closed_count = 8;
+}
+
+message ListTicketsRequest {
+  ygg.query.v1.QueryRequest query = 1;
+}
+
+message ListTicketsResponse {
+  repeated Ticket tickets = 1;
+  ygg.query.v1.PageInfo page_info = 2;
+}
+
+message GetTicketRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetTicketResponse {
+  Ticket ticket = 1;
+  repeated TicketComment comments = 2;
+  repeated TicketAttachment attachments = 3;
+}
+
+message CreateTicketRequest {
+  string title = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 3
+      max_len: 160
+    }
+  ];
+  string description = 2 [(buf.validate.field).string.max_len = 4000];
+  TicketStatus status = 3 [(buf.validate.field).enum.defined_only = true];
+  int32 priority = 4 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 4
+  }];
+  string estimated_cost = 5 [(buf.validate.field).string.max_len = 32];
+  string currency_code = 6 [(buf.validate.field).string.max_len = 3];
+  string org_unit_id = 7;
+  string assignee_membership_id = 8;
+}
+
+message CreateTicketResponse {
+  Ticket ticket = 1;
+}
+
+message UpdateTicketRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+  int64 version = 2 [(buf.validate.field).int64.gte = 1];
+  string title = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 3
+      max_len: 160
+    }
+  ];
+  string description = 4 [(buf.validate.field).string.max_len = 4000];
+  TicketStatus status = 5 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  int32 priority = 6 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 4
+  }];
+  string estimated_cost = 7 [(buf.validate.field).string.max_len = 32];
+  string currency_code = 8 [(buf.validate.field).string.max_len = 3];
+  string assignee_membership_id = 9;
+}
+
+message UpdateTicketResponse {
+  Ticket ticket = 1;
+}
+
+message DeleteTicketRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message DeleteTicketResponse {
+  bool deleted = 1;
+}
+
+message AddCommentRequest {
+  string ticket_id = 1 [(buf.validate.field).string.uuid = true];
+  string body = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 2000
+    }
+  ];
+}
+
+message AddCommentResponse {
+  TicketComment comment = 1;
+}
+
+message UploadAttachmentRequest {
+  string ticket_id = 1 [(buf.validate.field).string.uuid = true];
+  string filename = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 255
+    }
+  ];
+  string mime_type = 3 [(buf.validate.field).string.max_len = 128];
+  bytes content = 4 [(buf.validate.field).bytes = {
+    min_len: 1
+    max_len: 5242880
+  }];
+}
+
+message UploadAttachmentResponse {
+  TicketAttachment attachment = 1;
+  Ticket ticket = 2;
+}
+
+message GetQueueSummaryRequest {}
+
+message GetQueueSummaryResponse {
+  int64 total_count = 1;
+  int64 open_count = 2;
+  int64 in_progress_count = 3;
+  int64 resolved_count = 4;
+  int64 closed_count = 5;
+  repeated BranchQueueStats branches = 6;
+}
+
+message ListBranchesRequest {}
+
+message ListBranchesResponse {
+  repeated BranchSummary branches = 1;
+}
+
+service TicketService {
+  rpc ListTickets(ListTicketsRequest) returns (ListTicketsResponse);
+  rpc GetTicket(GetTicketRequest) returns (GetTicketResponse);
+  rpc CreateTicket(CreateTicketRequest) returns (CreateTicketResponse);
+  rpc UpdateTicket(UpdateTicketRequest) returns (UpdateTicketResponse);
+  rpc DeleteTicket(DeleteTicketRequest) returns (DeleteTicketResponse);
+  rpc AddComment(AddCommentRequest) returns (AddCommentResponse);
+  rpc UploadAttachment(UploadAttachmentRequest) returns (UploadAttachmentResponse);
+  rpc GetQueueSummary(GetQueueSummaryRequest) returns (GetQueueSummaryResponse);
+  rpc ListBranches(ListBranchesRequest) returns (ListBranchesResponse);
+}

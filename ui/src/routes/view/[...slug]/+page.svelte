@@ -3,6 +3,8 @@
   import { untrack } from "svelte";
   import { fromJson, toJson, type JsonObject } from "@bufbuild/protobuf";
   import { page } from "$app/state";
+  import type { TicketAttachment, TicketComment } from "$gen/helpdesk/v1/ticket_pb";
+  import type { PageInfo, QueryRequest } from "$gen/ygg/query/v1/query_pb";
   import { RenderMode, type NavItem } from "$gen/ygg/shell/v1/shell_pb";
   import {
     FormSchemaSchema,
@@ -11,14 +13,36 @@
     type GridSchema,
   } from "$gen/ygg/ui/v1/schema_pb";
   import { DynamicDetail, DynamicForm, DynamicGrid } from "$lib/components/dynamic";
-  import { Badge, Button, Card, EmptyState, Icon, Skeleton } from "$lib/components/ui";
+  import { buildQueryRequest, DEFAULT_PAGE_SIZE } from "$lib/components/dynamic/grid-utils";
+  import {
+    Badge,
+    Button,
+    Card,
+    Dialog,
+    EmptyState,
+    FileDropzone,
+    Icon,
+    Skeleton,
+  } from "$lib/components/ui";
   import { getCachedSchema, putCachedSchema } from "$lib/cache/offline-store";
   import { loadBuiltinComponent } from "$lib/component-registry";
-  import type { SchemaBundle } from "$lib/contracts";
+  import type { FieldErrorInfo, SchemaBundle } from "$lib/contracts";
+  import {
+    buildCreateTicketRequest,
+    buildUpdateTicketRequest,
+    fileToUint8Array,
+    ticketClient,
+    ticketRecordToFormInitial,
+    ticketStatusDetailVariant,
+    ticketStatusLabel,
+    ticketToRecord,
+    timestampToIso,
+  } from "$lib/helpdesk/client";
   import { translate } from "$lib/locale/i18n";
-  import { fetchSchemaBundle, handleRpcError } from "$lib/rpc";
+  import { fetchSchemaBundle, handleRpcError, parseConnectError } from "$lib/rpc";
   import { authStore } from "$lib/stores/auth.svelte";
   import { shellStore } from "$lib/stores/shell.svelte";
+  import { toastStore } from "$lib/stores/toast.svelte";
 
   function findMatchingNavItem(items: NavItem[], pathname: string, slug: string): NavItem | null {
     const cleanSlug = slug.replace(/^\/+/, "");
@@ -39,10 +63,57 @@
     return null;
   }
 
+  function resetQueryCursor(req: QueryRequest): QueryRequest {
+    return buildQueryRequest({
+      filters: req.filters.map((f) => ({
+        field: f.field,
+        operator: f.operator,
+        value: f.value,
+        values: [...f.values],
+      })),
+      sorts: req.sorts.map((s) => ({
+        field: s.field,
+        direction: s.direction,
+      })),
+      cursor: "",
+      pageSize: req.pageSize || DEFAULT_PAGE_SIZE,
+      search: req.search,
+    });
+  }
+
+  function formatBytes(size: bigint | number): string {
+    const bytes = typeof size === "bigint" ? Number(size) : size;
+    if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
+  function formatDisplayDate(rawIso: string): string {
+    if (!rawIso) return "—";
+    const parsed = new Date(rawIso);
+    if (Number.isNaN(parsed.getTime())) return rawIso;
+    try {
+      return new Intl.DateTimeFormat(activeLocale || "en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(parsed);
+    } catch {
+      return rawIso;
+    }
+  }
+
   const slug = $derived(page.params.slug ?? "");
   const activeLocale = $derived(authStore.locale);
+  const activeTenantId = $derived(authStore.principal?.activeTenantId ?? "");
+  const activeOrgUnitId = $derived(authStore.principal?.activeOrgUnitId ?? "");
   const navItem = $derived(
     findMatchingNavItem(shellStore.manifest?.navigation ?? [], page.url.pathname, slug),
+  );
+  const navViewKey = $derived(
+    navItem
+      ? `${navItem.id}|${navItem.renderMode}|${navItem.componentKey}|${navItem.schemaName}`
+      : "",
   );
 
   let loadingView = $state(false);
@@ -55,6 +126,49 @@
   let rows = $state<Record<string, unknown>[]>([]);
   let selectedRecord = $state<Record<string, unknown> | null>(null);
   let editingRecord = $state<Record<string, unknown> | null>(null);
+
+  let lastQuery = $state<QueryRequest>(buildQueryRequest({ pageSize: DEFAULT_PAGE_SIZE }));
+  let pageInfo = $state<PageInfo | undefined>(undefined);
+  let gridLoading = $state(false);
+  let formFieldErrors = $state<Record<string, FieldErrorInfo[]>>({});
+  let formSubmitting = $state(false);
+
+  let selectedTicketComments = $state<TicketComment[]>([]);
+  let selectedTicketAttachments = $state<TicketAttachment[]>([]);
+  let detailLoading = $state(false);
+  let commentBody = $state("");
+  let commentSubmitting = $state(false);
+  let attachmentUploading = $state(false);
+  let printRecord = $state<Record<string, unknown> | null>(null);
+
+  let ticketFetchSeq = 0;
+  let detailFetchSeq = 0;
+
+  const isHelpdeskTicket = $derived(schemaBundle?.name === "helpdesk.v1.Ticket");
+  const canCreateTicket = $derived(
+    !isHelpdeskTicket || shellStore.hasPermission("helpdesk.ticket.create"),
+  );
+  const canCommentTicket = $derived(
+    !isHelpdeskTicket || shellStore.hasPermission("helpdesk.ticket.comment"),
+  );
+  const canAttachTicket = $derived(
+    !isHelpdeskTicket || shellStore.hasPermission("helpdesk.ticket.attach"),
+  );
+
+  const formInitialValues = $derived.by((): Record<string, unknown> => {
+    if (!isHelpdeskTicket) {
+      return editingRecord ?? {};
+    }
+    if (editingRecord) {
+      return ticketRecordToFormInitial(editingRecord);
+    }
+    return {
+      status: "TICKET_STATUS_OPEN",
+      priority: 3,
+      estimated_cost: "0.00",
+      currency_code: "IDR",
+    };
+  });
 
   async function loadSchemaForName(schemaName: string, signal: { cancelled: boolean }) {
     const cached = await getCachedSchema(schemaName);
@@ -102,12 +216,62 @@
     }
   }
 
+  async function fetchHelpdeskTickets(req: QueryRequest) {
+    const seq = ++ticketFetchSeq;
+    gridLoading = true;
+    try {
+      const resp = await ticketClient.listTickets({ query: req });
+      if (seq !== ticketFetchSeq) return;
+      rows = resp.tickets.map(ticketToRecord);
+      pageInfo = resp.pageInfo;
+    } catch (err) {
+      if (seq !== ticketFetchSeq) return;
+      handleRpcError(err, {
+        onRetry: () => {
+          void fetchHelpdeskTickets(req);
+        },
+      });
+    } finally {
+      if (seq === ticketFetchSeq) {
+        gridLoading = false;
+      }
+    }
+  }
+
+  async function loadTicketDetail(ticketId: string) {
+    const seq = ++detailFetchSeq;
+    detailLoading = true;
+    try {
+      const resp = await ticketClient.getTicket({ id: ticketId });
+      if (seq !== detailFetchSeq) return;
+      if (resp.ticket) {
+        selectedRecord = ticketToRecord(resp.ticket);
+      }
+      selectedTicketComments = resp.comments;
+      selectedTicketAttachments = resp.attachments;
+    } catch (err) {
+      if (seq !== detailFetchSeq) return;
+      handleRpcError(err, {
+        onRetry: () => {
+          void loadTicketDetail(ticketId);
+        },
+      });
+    } finally {
+      if (seq === detailFetchSeq) {
+        detailLoading = false;
+      }
+    }
+  }
+
   $effect(() => {
-    const item = navItem;
-    if (!item) {
+    const viewKey = navViewKey;
+    const item = untrack(() => navItem);
+    if (!viewKey || !item) {
       loadedBuiltin = null;
       fallbackBanner = "";
       schemaBundle = null;
+      rows = [];
+      pageInfo = undefined;
       return;
     }
 
@@ -117,8 +281,16 @@
     schemaBundle = null;
     staleCacheBanner = false;
     viewMode = "grid";
+    rows = [];
+    pageInfo = undefined;
     selectedRecord = null;
     editingRecord = null;
+    formFieldErrors = {};
+    selectedTicketComments = [];
+    selectedTicketAttachments = [];
+    commentBody = "";
+    printRecord = null;
+    lastQuery = buildQueryRequest({ pageSize: DEFAULT_PAGE_SIZE });
 
     untrack(async () => {
       loadingView = true;
@@ -153,17 +325,219 @@
     };
   });
 
-  function handleFormSubmit(payload: JsonObject) {
-    if (editingRecord) {
-      const idx = rows.indexOf(editingRecord);
-      if (idx >= 0) {
-        rows = rows.map((r, i) => (i === idx ? { ...r, ...payload } : r));
-      }
-      editingRecord = null;
-    } else {
-      rows = [{ id: crypto.randomUUID?.() ?? String(rows.length + 1), ...payload }, ...rows];
+  $effect(() => {
+    const isTickets = isHelpdeskTicket;
+    const tenantId = activeTenantId;
+    const orgUnitId = activeOrgUnitId;
+    if (!isTickets || !tenantId) {
+      return;
     }
-    viewMode = "grid";
+    void orgUnitId;
+
+    untrack(() => {
+      const nextReq = resetQueryCursor(lastQuery);
+      lastQuery = nextReq;
+      viewMode = "grid";
+      selectedRecord = null;
+      editingRecord = null;
+      formFieldErrors = {};
+      selectedTicketComments = [];
+      selectedTicketAttachments = [];
+      printRecord = null;
+      void fetchHelpdeskTickets(nextReq);
+    });
+  });
+
+  async function handleQueryChange(req: QueryRequest) {
+    lastQuery = req;
+    await fetchHelpdeskTickets(req);
+  }
+
+  function handleStartCreate() {
+    editingRecord = null;
+    formFieldErrors = {};
+    viewMode = "form";
+  }
+
+  function handleStartEdit(row: Record<string, unknown>) {
+    editingRecord = row;
+    formFieldErrors = {};
+    viewMode = "form";
+  }
+
+  async function handleOpenDetail(row: Record<string, unknown>) {
+    selectedRecord = row;
+    selectedTicketComments = [];
+    selectedTicketAttachments = [];
+    commentBody = "";
+    viewMode = "detail";
+    if (!isHelpdeskTicket) {
+      return;
+    }
+    const id = String(row.id ?? "");
+    if (!id) {
+      return;
+    }
+    await loadTicketDetail(id);
+  }
+
+  function handlePrintRow(row: Record<string, unknown>) {
+    printRecord = row;
+  }
+
+  async function handleDeleteRow(row: Record<string, unknown>) {
+    if (!isHelpdeskTicket) return;
+    const id = String(row.id ?? "");
+    if (!id) return;
+    try {
+      await ticketClient.deleteTicket({ id });
+      toastStore.success(
+        "Ticket deleted",
+        String(row.ticketNo ?? row.ticket_no ?? id),
+      );
+      if (selectedRecord && String(selectedRecord.id ?? "") === id) {
+        selectedRecord = null;
+        selectedTicketComments = [];
+        selectedTicketAttachments = [];
+        viewMode = "grid";
+      }
+      const nextReq = resetQueryCursor(lastQuery);
+      lastQuery = nextReq;
+      await fetchHelpdeskTickets(nextReq);
+    } catch (err) {
+      handleRpcError(err);
+    }
+  }
+
+  async function handleFormSubmit(payload: JsonObject) {
+    if (!isHelpdeskTicket) {
+      if (editingRecord) {
+        const idx = rows.indexOf(editingRecord);
+        if (idx >= 0) {
+          rows = rows.map((r, i) => (i === idx ? { ...r, ...payload } : r));
+        }
+        editingRecord = null;
+      } else {
+        rows = [{ id: crypto.randomUUID?.() ?? String(rows.length + 1), ...payload }, ...rows];
+      }
+      viewMode = "grid";
+      return;
+    }
+
+    formSubmitting = true;
+    formFieldErrors = {};
+    try {
+      if (editingRecord) {
+        const id = String(editingRecord.id ?? "");
+        const version = (editingRecord.version ?? 1) as number | bigint | string;
+        const req = buildUpdateTicketRequest(id, version, payload);
+        const res = await ticketClient.updateTicket(req);
+        toastStore.success(
+          "Ticket updated",
+          res.ticket ? `${res.ticket.ticketNo} saved.` : undefined,
+        );
+        if (selectedRecord && String(selectedRecord.id ?? "") === id && res.ticket) {
+          selectedRecord = ticketToRecord(res.ticket);
+        }
+        editingRecord = null;
+        await fetchHelpdeskTickets(lastQuery);
+      } else {
+        const req = buildCreateTicketRequest(payload, activeOrgUnitId || undefined);
+        const res = await ticketClient.createTicket(req);
+        toastStore.success(
+          "Ticket created",
+          res.ticket ? `${res.ticket.ticketNo} created.` : undefined,
+        );
+        const nextReq = resetQueryCursor(lastQuery);
+        lastQuery = nextReq;
+        await fetchHelpdeskTickets(nextReq);
+      }
+      viewMode = "grid";
+    } catch (err) {
+      const norm = parseConnectError(err);
+      const hasFieldErrors = Object.keys(norm.fieldErrors).length > 0;
+      if (hasFieldErrors) {
+        formFieldErrors = norm.fieldErrors;
+      }
+      if (norm.code !== "VALIDATION_FAILED" || !hasFieldErrors) {
+        handleRpcError(err, {
+          onRetry: () => {
+            void handleFormSubmit(payload);
+          },
+        });
+      } else if (schemaBundle) {
+        const visibleKeys = new Set<string>();
+        for (const f of schemaBundle.form.fields) {
+          if (!f.hidden) {
+            visibleKeys.add(f.name);
+            if (f.jsonName) visibleKeys.add(f.jsonName);
+          }
+        }
+        const hasUnmatched = Object.keys(norm.fieldErrors).some((k) => !visibleKeys.has(k));
+        if (hasUnmatched) {
+          toastStore.danger(norm.summary, undefined, norm.traceId);
+        }
+      }
+    } finally {
+      formSubmitting = false;
+    }
+  }
+
+  async function handleAddComment(event: SubmitEvent) {
+    event.preventDefault();
+    if (!isHelpdeskTicket || !selectedRecord || commentSubmitting) return;
+    const ticketId = String(selectedRecord.id ?? "");
+    const body = commentBody.trim();
+    if (!ticketId || !body) return;
+
+    commentSubmitting = true;
+    try {
+      await ticketClient.addComment({ ticketId, body });
+      commentBody = "";
+      toastStore.success("Comment added");
+      await loadTicketDetail(ticketId);
+    } catch (err) {
+      handleRpcError(err);
+    } finally {
+      commentSubmitting = false;
+    }
+  }
+
+  async function handleUploadAttachments(files: File[]) {
+    if (!isHelpdeskTicket || !selectedRecord || files.length === 0 || attachmentUploading) return;
+    const ticketId = String(selectedRecord.id ?? "");
+    if (!ticketId) return;
+
+    attachmentUploading = true;
+    try {
+      for (const file of files) {
+        const content = await fileToUint8Array(file);
+        await ticketClient.uploadAttachment({
+          ticketId,
+          filename: file.name,
+          mimeType: file.type || "application/octet-stream",
+          content,
+        });
+      }
+      toastStore.success(
+        files.length === 1 ? "Attachment uploaded" : `${files.length} attachments uploaded`,
+      );
+      await loadTicketDetail(ticketId);
+      await fetchHelpdeskTickets(lastQuery);
+    } catch (err) {
+      handleRpcError(err);
+    } finally {
+      attachmentUploading = false;
+    }
+  }
+
+  function resolveTicketCode(record: Record<string, unknown> | null): string | undefined {
+    if (!record) return undefined;
+    if (typeof record.ticketNo === "string" && record.ticketNo) return record.ticketNo;
+    if (typeof record.ticket_no === "string" && record.ticket_no) return record.ticket_no;
+    if (typeof record.code === "string" && record.code) return record.code;
+    if (typeof record.ticketNumber === "string" && record.ticketNumber) return record.ticketNumber;
+    return undefined;
   }
 </script>
 
@@ -180,7 +554,7 @@
       }}
     />
   {:else}
-    <header class="flex flex-wrap items-center justify-between gap-4">
+    <header class="ygg-no-print flex flex-wrap items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2 text-xs text-ygg-text-muted">
           <span>{navItem.module || "Workspace"}</span>
@@ -200,22 +574,22 @@
             variant={viewMode === "grid" ? "primary" : "secondary"}
             size="sm"
             onclick={() => {
+              formFieldErrors = {};
               viewMode = "grid";
             }}
           >
             Browse
           </Button>
-          <Button
-            variant={viewMode === "form" ? "primary" : "secondary"}
-            size="sm"
-            onclick={() => {
-              editingRecord = null;
-              viewMode = "form";
-            }}
-          >
-            <Icon name="plus" size={14} />
-            <span>Create</span>
-          </Button>
+          {#if canCreateTicket}
+            <Button
+              variant={viewMode === "form" ? "primary" : "secondary"}
+              size="sm"
+              onclick={handleStartCreate}
+            >
+              <Icon name="plus" size={14} />
+              <span>Create</span>
+            </Button>
+          {/if}
         </div>
       {/if}
     </header>
@@ -223,7 +597,8 @@
     {#if fallbackBanner}
       <div
         role="status"
-        class="flex items-center gap-2.5 rounded-lg border border-ygg-warning/40 bg-ygg-warning-bg px-4 py-3 text-xs font-medium text-ygg-warning"
+        data-testid="builtin-fallback-banner"
+        class="ygg-no-print flex items-center gap-2.5 rounded-lg border border-ygg-warning/40 bg-ygg-warning-bg px-4 py-3 text-xs font-medium text-ygg-warning"
       >
         <Icon name="alert-triangle" size={16} />
         <span>{fallbackBanner}</span>
@@ -233,7 +608,7 @@
     {#if staleCacheBanner}
       <div
         role="status"
-        class="flex items-center justify-between gap-3 rounded-lg border border-ygg-border bg-ygg-surface-muted px-4 py-2.5 text-xs text-ygg-text-muted"
+        class="ygg-no-print flex items-center justify-between gap-3 rounded-lg border border-ygg-border bg-ygg-surface-muted px-4 py-2.5 text-xs text-ygg-text-muted"
       >
         <span>{translate("shell.sync.stale", {}, undefined, activeLocale)}</span>
         <Badge variant="warning" size="sm">Offline Cache</Badge>
@@ -250,43 +625,161 @@
         <Card title={schemaBundle.form.name} padding="md">
           <DynamicForm
             schema={schemaBundle.form}
-            initialValues={editingRecord ?? {}}
+            initialValues={formInitialValues}
+            fieldErrors={formFieldErrors}
+            submitting={formSubmitting}
             onsubmit={handleFormSubmit}
             oncancel={() => {
               editingRecord = null;
+              formFieldErrors = {};
               viewMode = "grid";
             }}
           />
         </Card>
       {:else if viewMode === "detail" && selectedRecord}
-        <DynamicDetail
-          title={String(selectedRecord.title ?? selectedRecord.name ?? schemaBundle.form.name)}
-          code={typeof selectedRecord.code === "string"
-            ? selectedRecord.code
-            : typeof selectedRecord.ticketNumber === "string"
-              ? selectedRecord.ticketNumber
+        <div class="flex flex-col gap-5">
+          <div class="ygg-no-print flex items-center justify-between">
+            <Button
+              variant="ghost"
+              size="sm"
+              onclick={() => {
+                viewMode = "grid";
+              }}
+            >
+              <Icon name="chevron-left" size={14} />
+              <span>Back to list</span>
+            </Button>
+          </div>
+
+          <DynamicDetail
+            title={String(selectedRecord.title ?? selectedRecord.name ?? schemaBundle.form.name)}
+            code={resolveTicketCode(selectedRecord)}
+            status={isHelpdeskTicket
+              ? {
+                  label: ticketStatusLabel(String(selectedRecord.status ?? "")),
+                  variant: ticketStatusDetailVariant(String(selectedRecord.status ?? "")),
+                }
               : undefined}
-          schema={schemaBundle.form}
-          record={selectedRecord}
-          grantedPermissions={shellStore.manifest?.grantedPermissions ?? []}
-          onEdit={() => {
-            editingRecord = selectedRecord;
-            viewMode = "form";
-          }}
-        />
+            schema={schemaBundle.form}
+            record={selectedRecord}
+            grantedPermissions={shellStore.manifest?.grantedPermissions ?? []}
+            onEdit={() => handleStartEdit(selectedRecord!)}
+            onDelete={isHelpdeskTicket ? () => void handleDeleteRow(selectedRecord!) : undefined}
+            onPrint={isHelpdeskTicket ? () => handlePrintRow(selectedRecord!) : undefined}
+          />
+
+          {#if isHelpdeskTicket}
+            <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <div data-testid="ticket-comments">
+                <Card title="Comments" subtitle={`${selectedTicketComments.length} comment(s)`}>
+                  {#if detailLoading && selectedTicketComments.length === 0}
+                    <Skeleton variant="text" rows={3} />
+                  {:else if selectedTicketComments.length === 0}
+                    <p class="text-sm text-ygg-text-muted">No comments yet.</p>
+                  {:else}
+                    <ul class="flex flex-col gap-3">
+                      {#each selectedTicketComments as comment (comment.id)}
+                        <li class="rounded-md border border-ygg-border bg-ygg-surface-muted/50 p-3">
+                          <div class="flex items-center justify-between gap-2 text-xs text-ygg-text-muted">
+                            <span class="font-semibold text-ygg-text">
+                              {comment.authorName || "Member"}
+                            </span>
+                            <span class="tabular-nums">
+                              {formatDisplayDate(timestampToIso(comment.createdAt))}
+                            </span>
+                          </div>
+                          <p class="mt-1.5 whitespace-pre-wrap text-sm text-ygg-text">
+                            {comment.body}
+                          </p>
+                        </li>
+                      {/each}
+                    </ul>
+                  {/if}
+
+                  {#if canCommentTicket}
+                    <form onsubmit={handleAddComment} class="mt-4 flex flex-col gap-2.5 border-t border-ygg-border pt-4">
+                      <label for="ticket-comment-input" class="text-xs font-medium text-ygg-text">
+                        New Comment
+                      </label>
+                      <textarea
+                        id="ticket-comment-input"
+                        rows={3}
+                        bind:value={commentBody}
+                        disabled={commentSubmitting}
+                        placeholder="Add troubleshooting notes or status update..."
+                        class="w-full rounded-md border border-ygg-border bg-ygg-surface px-3 py-2 text-sm text-ygg-text placeholder:text-ygg-text-muted focus:border-ygg-border-focus focus:outline-none focus:ring-2 focus:ring-ygg-border-focus disabled:cursor-not-allowed disabled:opacity-60"
+                      ></textarea>
+                      <div class="flex justify-end">
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          size="sm"
+                          loading={commentSubmitting}
+                          disabled={!commentBody.trim()}
+                        >
+                          Add Comment
+                        </Button>
+                      </div>
+                    </form>
+                  {/if}
+                </Card>
+              </div>
+
+              <div data-testid="ticket-attachments">
+                <Card title="Attachments" subtitle={`${selectedTicketAttachments.length} file(s)`}>
+                  {#if detailLoading && selectedTicketAttachments.length === 0}
+                    <Skeleton variant="text" rows={3} />
+                  {:else if selectedTicketAttachments.length === 0}
+                    <p class="text-sm text-ygg-text-muted">No attachments uploaded.</p>
+                  {:else}
+                    <ul class="flex flex-col gap-2.5">
+                      {#each selectedTicketAttachments as att (att.id)}
+                        <li class="flex items-center justify-between gap-3 rounded-md border border-ygg-border bg-ygg-surface-muted/50 px-3 py-2.5">
+                          <div class="min-w-0">
+                            <p class="truncate text-sm font-medium text-ygg-text">{att.filename}</p>
+                            <p class="mt-0.5 text-xs text-ygg-text-muted tabular-nums">
+                              {att.mimeType || "application/octet-stream"} · {formatBytes(att.sizeBytes)}
+                              {#if att.sha256}
+                                · <span class="font-mono">{att.sha256.slice(0, 12)}</span>
+                              {/if}
+                            </p>
+                          </div>
+                          <Badge variant="muted" size="sm">Stored</Badge>
+                        </li>
+                      {/each}
+                    </ul>
+                  {/if}
+
+                  {#if canAttachTicket}
+                    <div class="mt-4 border-t border-ygg-border pt-4">
+                      <FileDropzone
+                        label="Upload attachment"
+                        hint="Any file up to 5 MB"
+                        maxSizeBytes={5 * 1024 * 1024}
+                        disabled={attachmentUploading}
+                        onFiles={handleUploadAttachments}
+                      />
+                    </div>
+                  {/if}
+                </Card>
+              </div>
+            </div>
+          {/if}
+        </div>
       {:else}
         <DynamicGrid
           schema={schemaBundle.grid}
           {rows}
+          pageInfo={isHelpdeskTicket ? pageInfo : undefined}
+          loading={isHelpdeskTicket ? gridLoading : false}
           grantedPermissions={shellStore.manifest?.grantedPermissions ?? []}
-          onOpenDetail={(row) => {
-            selectedRecord = row;
-            viewMode = "detail";
-          }}
-          onEdit={(row) => {
-            editingRecord = row;
-            viewMode = "form";
-          }}
+          getRowId={(r) => String(r.id ?? "")}
+          getRowCode={(r) => String(r.ticketNo ?? r.ticket_no ?? "")}
+          onQueryChange={isHelpdeskTicket ? handleQueryChange : undefined}
+          onOpenDetail={handleOpenDetail}
+          onEdit={handleStartEdit}
+          onDelete={isHelpdeskTicket ? handleDeleteRow : undefined}
+          onPrintRow={isHelpdeskTicket ? handlePrintRow : undefined}
         />
       {/if}
     {:else}
@@ -298,3 +791,92 @@
     {/if}
   {/if}
 </div>
+
+<Dialog
+  open={printRecord !== null}
+  onOpenChange={(open) => {
+    if (!open) printRecord = null;
+  }}
+  title={printRecord
+    ? `Ticket ${String(printRecord.ticketNo ?? printRecord.ticket_no ?? "")}`
+    : "Ticket Print Preview"}
+  description="Printable helpdesk ticket summary"
+  size="lg"
+>
+  {#if printRecord}
+    <div data-testid="ticket-print-view" class="flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ygg-border pb-3">
+        <div>
+          <p class="font-mono text-xs font-semibold text-ygg-text-muted tabular-nums">
+            {String(printRecord.ticketNo ?? printRecord.ticket_no ?? "—")}
+          </p>
+          <h2 class="mt-0.5 text-lg font-bold text-ygg-text">
+            {String(printRecord.title ?? "—")}
+          </h2>
+        </div>
+        <Badge variant={ticketStatusDetailVariant(String(printRecord.status ?? ""))} size="md">
+          {ticketStatusLabel(String(printRecord.status ?? ""))}
+        </Badge>
+      </div>
+
+      <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <dt class="text-xs font-medium text-ygg-text-muted">Priority</dt>
+          <dd class="mt-0.5 text-sm font-medium text-ygg-text tabular-nums">
+            {String(printRecord.priority ?? "—")}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-ygg-text-muted">Branch</dt>
+          <dd class="mt-0.5 text-sm font-medium text-ygg-text">
+            {String(printRecord.orgUnitName ?? printRecord.org_unit_name ?? "—")}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-ygg-text-muted">Estimated Cost</dt>
+          <dd class="mt-0.5 text-sm font-medium text-ygg-text tabular-nums">
+            {String(printRecord.currencyCode ?? printRecord.currency_code ?? "IDR")}
+            {String(printRecord.estimatedCost ?? printRecord.estimated_cost ?? "0.00")}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-ygg-text-muted">Created At</dt>
+          <dd class="mt-0.5 text-sm font-medium text-ygg-text tabular-nums">
+            {formatDisplayDate(String(printRecord.createdAt ?? printRecord.created_at ?? ""))}
+          </dd>
+        </div>
+      </dl>
+
+      <div class="rounded-md border border-ygg-border bg-ygg-surface-muted/40 p-3">
+        <p class="text-xs font-medium text-ygg-text-muted">Description</p>
+        <p class="mt-1 whitespace-pre-wrap text-sm text-ygg-text">
+          {String(printRecord.description || "No description provided.")}
+        </p>
+      </div>
+    </div>
+  {/if}
+
+  {#snippet footer()}
+    <div class="ygg-no-print flex items-center justify-end gap-2">
+      <Button
+        variant="secondary"
+        onclick={() => {
+          printRecord = null;
+        }}
+      >
+        Close
+      </Button>
+      <Button
+        variant="primary"
+        onclick={() => {
+          if (typeof window !== "undefined" && typeof window.print === "function") {
+            window.print();
+          }
+        }}
+      >
+        <Icon name="printer" size={14} />
+        <span>Print Document</span>
+      </Button>
+    </div>
+  {/snippet}
+</Dialog>

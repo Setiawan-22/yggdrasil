@@ -44,7 +44,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-client >/dev/null
-          for f in migrations/core/*.sql; do
+          for f in migrations/core/*.sql examples/helpdesk/migrations/*.sql; do
             echo "=== Applying $f ==="
             PGPASSWORD=ygg_migrator_dev_password psql -h 127.0.0.1 -U ygg_migrator -d yggdrasil -v ON_ERROR_STOP=1 -f "$f"
           done

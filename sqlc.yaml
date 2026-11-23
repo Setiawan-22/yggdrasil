@@ -21,3 +21,26 @@ sql:
               type: "NullUUID"
           - db_type: "ltree"
             go_type: "string"
+  - engine: "postgresql"
+    queries: "examples/helpdesk/sql/queries"
+    schema:
+      - "migrations/core"
+      - "examples/helpdesk/migrations"
+    gen:
+      go:
+        package: "helpdeskdb"
+        out: "examples/helpdesk/db"
+        sql_package: "pgx/v5"
+        emit_interface: false
+        overrides:
+          - db_type: "uuid"
+            go_type:
+              import: "github.com/google/uuid"
+              type: "UUID"
+          - db_type: "uuid"
+            nullable: true
+            go_type:
+              import: "github.com/google/uuid"
+              type: "NullUUID"
+          - db_type: "ltree"
+            go_type: "string"
