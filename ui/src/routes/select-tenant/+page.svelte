@@ -2,7 +2,9 @@
   import { untrack } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
+  import type { BranchSummary } from "$gen/helpdesk/v1/ticket_pb";
   import { Badge, Button, Card, EmptyState, Icon, Input, Skeleton } from "$lib/components/ui";
+  import { ticketClient } from "$lib/helpdesk/client";
   import { translate } from "$lib/locale/i18n";
   import { handleRpcError, isSafeRedirectPath } from "$lib/rpc";
   import { authStore } from "$lib/stores/auth.svelte";
@@ -11,8 +13,29 @@
   let selectedTenantId = $state("");
   let orgUnitId = $state("");
   let submitting = $state(false);
+  let branches = $state<BranchSummary[]>([]);
+  let branchesTenantId = $state("");
 
   const activeLocale = $derived(authStore.locale);
+  const visibleBranches = $derived(
+    selectedTenantId && selectedTenantId === branchesTenantId ? branches : [],
+  );
+
+  async function loadBranchesBestEffort(tenantId: string) {
+    if (!tenantId || authStore.principal?.activeTenantId !== tenantId) {
+      branches = [];
+      branchesTenantId = "";
+      return;
+    }
+    try {
+      const resp = await ticketClient.listBranches({});
+      branches = resp.branches;
+      branchesTenantId = tenantId;
+    } catch {
+      branches = [];
+      branchesTenantId = "";
+    }
+  }
 
   $effect(() => {
     if (!authStore.initialized && !authStore.loading) {
@@ -33,6 +56,17 @@
       selectedTenantId = pick.tenantId;
       orgUnitId = authStore.principal?.activeOrgUnitId || pick.defaultOrgUnitId || "";
     }
+  });
+
+  $effect(() => {
+    const activeTenant = authStore.principal?.activeTenantId ?? "";
+    const targetTenant = selectedTenantId;
+    if (!authStore.isAuthenticated || !activeTenant || targetTenant !== activeTenant) {
+      return;
+    }
+    untrack(() => {
+      void loadBranchesBestEffort(activeTenant);
+    });
   });
 
   function selectMembership(tenantId: string, defaultOrgUnitId: string) {
@@ -107,6 +141,7 @@
             {@const inactive = m.status !== "active"}
             <button
               type="button"
+              data-testid={`select-tenant-${m.tenantSlug}`}
               disabled={inactive}
               onclick={() => selectMembership(m.tenantId, m.defaultOrgUnitId)}
               class="flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-50 {selected ? 'border-ygg-primary bg-ygg-primary-subtle/50' : 'border-ygg-border bg-ygg-surface hover:bg-ygg-surface-muted'}"
@@ -137,6 +172,33 @@
               </span>
             </button>
           {/each}
+
+          {#if visibleBranches.length > 0}
+            <div class="mt-2 flex flex-col gap-2">
+              <span class="text-xs font-semibold tracking-wider text-ygg-text-muted uppercase">
+                Branch
+              </span>
+              <div role="radiogroup" aria-label="Branch" class="flex flex-wrap gap-2">
+                {#each visibleBranches as branch (branch.id)}
+                  {@const branchSelected = orgUnitId.trim() === branch.id}
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={branchSelected}
+                    data-testid={`select-branch-${branch.code}`}
+                    onclick={() => {
+                      orgUnitId = branch.id;
+                    }}
+                    class="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ygg-border-focus {branchSelected ? 'border-ygg-primary bg-ygg-primary-subtle text-ygg-primary' : 'border-ygg-border bg-ygg-surface text-ygg-text hover:bg-ygg-surface-muted'}"
+                  >
+                    <Icon name="git-branch" size={13} />
+                    <span>{branch.name}</span>
+                    <span class="font-mono text-[11px] text-ygg-text-muted">{branch.code}</span>
+                  </button>
+                {/each}
+              </div>
+            </div>
+          {/if}
 
           <div class="mt-2">
             <Input

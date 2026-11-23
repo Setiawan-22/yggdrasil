@@ -238,6 +238,16 @@ permit (
 };
 
 permit (
+    principal is Ygg::User in Ygg::Role::"operator",
+    action == Ygg::Action::"tickets.export",
+    resource is Ygg::Tenant
+) when {
+    principal.active &&
+    principal has tenant_id &&
+    resource.tenant_id == principal.tenant_id
+};
+
+permit (
     principal is Ygg::User in Ygg::Role::"admin",
     action == Ygg::Action::"admin.audit.read",
     resource is Ygg::Tenant
@@ -265,7 +275,8 @@ permit (
 			JWTSecret: testJWTSecret,
 			Logger:    logger,
 		},
-		Logger: logger,
+		Logger:       logger,
+		ActionProbes: []string{"tickets.export", "admin.audit.read"},
 		NavItems: []*shellv1.NavItem{
 			{
 				Id:              "tickets",
@@ -368,7 +379,8 @@ permit (
 		t.Fatalf("unexpected filtered children: %+v", children)
 	}
 	if slices.Contains(resp.GetGrantedPermissions(), "admin.audit.read") ||
-		!slices.Contains(resp.GetGrantedPermissions(), "tickets.view") {
+		!slices.Contains(resp.GetGrantedPermissions(), "tickets.view") ||
+		!slices.Contains(resp.GetGrantedPermissions(), "tickets.export") {
 		t.Fatalf("unexpected granted permissions: %v", resp.GetGrantedPermissions())
 	}
 }

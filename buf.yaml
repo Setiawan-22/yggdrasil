@@ -1,6 +1,7 @@
 version: v2
 modules:
   - path: proto
+  - path: examples/helpdesk/proto
 deps:
   - buf.build/bufbuild/protovalidate
 lint:

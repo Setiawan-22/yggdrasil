@@ -4,8 +4,10 @@
   import { DropdownMenu, Popover } from "bits-ui";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
+  import type { BranchSummary } from "$gen/helpdesk/v1/ticket_pb";
   import type { NavItem } from "$gen/ygg/shell/v1/shell_pb";
   import { Badge, Button, Dialog, Icon, ToastViewport } from "$lib/components/ui";
+  import { ticketClient } from "$lib/helpdesk/client";
   import { translate } from "$lib/locale/i18n";
   import { configureRpcHandlers, handleRpcError, isSafeRedirectPath } from "$lib/rpc";
   import { authStore } from "$lib/stores/auth.svelte";
@@ -22,6 +24,8 @@
   let mobileNavOpen = $state(false);
   let switcherOpen = $state(false);
   let lastLoadedManifestKey = $state("");
+  let branches = $state<BranchSummary[]>([]);
+  let branchLoadSeq = 0;
 
   const isAuthRoute = $derived(
     page.url.pathname === "/login" || page.url.pathname === "/select-tenant",
@@ -80,12 +84,31 @@
     authStore.setLocale(next);
   }
 
+  async function loadActiveBranches() {
+    if (!authStore.isAuthenticated || !authStore.principal?.activeTenantId) {
+      branches = [];
+      return;
+    }
+    const seq = ++branchLoadSeq;
+    try {
+      const resp = await ticketClient.listBranches({});
+      if (seq === branchLoadSeq) {
+        branches = resp.branches;
+      }
+    } catch {
+      if (seq === branchLoadSeq) {
+        branches = [];
+      }
+    }
+  }
+
   async function quickSwitchTenant(tenantId: string, orgUnitId: string) {
     switcherOpen = false;
     try {
       await authStore.switchTenantBranch(tenantId, orgUnitId);
       lastLoadedManifestKey = "";
       await shellStore.loadManifest(`${tenantId}:${orgUnitId || "default"}`, true);
+      await loadActiveBranches();
     } catch (err) {
       handleRpcError(err);
     }
@@ -93,6 +116,7 @@
 
   async function handleSignOut() {
     lastLoadedManifestKey = "";
+    branches = [];
     shellStore.clearManifest();
     await authStore.logout();
     await goto("/login");
@@ -185,8 +209,11 @@
         lastLoadedManifestKey = key;
         untrack(() => {
           void shellStore.loadManifest(key);
+          void loadActiveBranches();
         });
       }
+    } else if (!authStore.isAuthenticated) {
+      branches = [];
     }
   });
 </script>
@@ -269,8 +296,16 @@
         <span class="hidden text-ygg-text-muted sm:inline" aria-hidden="true">/</span>
 
         <!-- Tenant & Branch Switcher Popover -->
-        <Popover.Root bind:open={switcherOpen}>
+        <Popover.Root
+          bind:open={switcherOpen}
+          onOpenChange={(open) => {
+            if (open) {
+              void loadActiveBranches();
+            }
+          }}
+        >
           <Popover.Trigger
+            data-testid="workspace-switcher-trigger"
             aria-label={translate("shell.switch_tenant", {}, undefined, activeLocale)}
             class="hidden h-8 max-w-60 cursor-pointer items-center gap-2 rounded-md border border-ygg-border bg-ygg-surface px-2.5 text-xs font-medium text-ygg-text transition hover:bg-ygg-surface-muted sm:inline-flex"
           >
@@ -285,6 +320,34 @@
               align="start"
               class="z-50 w-72 rounded-lg border border-ygg-border bg-ygg-surface p-2 text-ygg-text [box-shadow:var(--ygg-shadow-modal)]"
             >
+              {#if branches.length > 0}
+                <div class="px-2 py-1.5 text-[11px] font-semibold tracking-wider text-ygg-text-muted uppercase">
+                  Branches
+                </div>
+                <div class="mb-1 flex max-h-40 flex-col gap-1 overflow-y-auto py-1">
+                  {#each branches as b (b.id)}
+                    {@const isCurrentBranch = b.id === authStore.principal?.activeOrgUnitId}
+                    <button
+                      type="button"
+                      data-testid={`switch-branch-${b.code}`}
+                      onclick={() =>
+                        quickSwitchTenant(authStore.principal?.activeTenantId ?? "", b.id)}
+                      class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition {isCurrentBranch ? 'bg-ygg-primary-subtle font-semibold text-ygg-primary' : 'text-ygg-text hover:bg-ygg-surface-muted'}"
+                    >
+                      <span class="min-w-0">
+                        <span class="block truncate">{b.name}</span>
+                        <span class="block truncate font-mono text-[11px] text-ygg-text-muted">
+                          {b.code}
+                        </span>
+                      </span>
+                      {#if isCurrentBranch}
+                        <Icon name="check" size={14} class="text-ygg-primary" />
+                      {/if}
+                    </button>
+                  {/each}
+                </div>
+                <div class="my-1 h-px bg-ygg-border"></div>
+              {/if}
               <div class="px-2 py-1.5 text-[11px] font-semibold tracking-wider text-ygg-text-muted uppercase">
                 {translate("shell.select_tenant_branch", {}, undefined, activeLocale)}
               </div>
@@ -293,6 +356,7 @@
                   {@const isCurrent = m.tenantId === authStore.principal?.activeTenantId}
                   <button
                     type="button"
+                    data-testid={`switch-tenant-${m.tenantSlug}`}
                     onclick={() => quickSwitchTenant(m.tenantId, m.defaultOrgUnitId)}
                     class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition {isCurrent ? 'bg-ygg-primary-subtle font-semibold text-ygg-primary' : 'text-ygg-text hover:bg-ygg-surface-muted'}"
                   >

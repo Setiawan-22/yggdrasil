@@ -241,7 +241,9 @@
     observeElementRect: safeObserveElementRect,
     observeElementOffset,
     onChange: () => {
-      virtualVersion++;
+      untrack(() => {
+        virtualVersion += 1;
+      });
     },
   });
 

@@ -59,6 +59,7 @@ type Config struct {
 	Logger           *slog.Logger
 	ReadyCheck       func(context.Context) error
 	NavItems         []*shellv1.NavItem
+	ActionProbes     []string
 	SchemaRegistry   *uischema.Registry
 	UIFS             fs.FS
 }
@@ -124,6 +125,7 @@ func New(cfg Config) (*App, error) {
 		TxManager:        cfg.TxManager,
 		Cedar:            cedarEng,
 		NavItems:         cfg.NavItems,
+		ActionProbes:     cfg.ActionProbes,
 		Logger:           logger,
 	})
 	if err != nil {
@@ -185,6 +187,11 @@ func (a *App) Register(modules ...Module) error {
 // AddNavItems appends shell navigation items prior to serving manifest requests.
 func (a *App) AddNavItems(items ...*shellv1.NavItem) {
 	a.shell.AddNavItems(items...)
+}
+
+// AddActionProbes appends Cedar actions evaluated for GrantedPermissions during GetManifest.
+func (a *App) AddActionProbes(actions ...string) {
+	a.shell.AddActionProbes(actions...)
 }
 
 // RegisterSchema compiles FormSchema and GridSchema for md and registers them at
@@ -334,6 +341,7 @@ type ShellServiceConfig struct {
 	TxManager        *txmanager.TxManager
 	Cedar            *iam.CedarEngine
 	NavItems         []*shellv1.NavItem
+	ActionProbes     []string
 	Validator        protovalidate.Validator
 	Logger           *slog.Logger
 }
@@ -349,8 +357,9 @@ type ShellService struct {
 	validator        protovalidate.Validator
 	logger           *slog.Logger
 
-	navMu    sync.RWMutex
-	navItems []*shellv1.NavItem
+	navMu        sync.RWMutex
+	navItems     []*shellv1.NavItem
+	actionProbes []string
 }
 
 // NewShellService constructs a ShellService handler.
@@ -383,6 +392,13 @@ func NewShellService(cfg ShellServiceConfig) (*ShellService, error) {
 		}
 	}
 
+	probes := make([]string, 0, len(cfg.ActionProbes))
+	for _, act := range cfg.ActionProbes {
+		if trimmed := strings.TrimSpace(act); trimmed != "" {
+			probes = append(probes, trimmed)
+		}
+	}
+
 	return &ShellService{
 		appName:          cfg.AppName,
 		serverVersion:    cfg.ServerVersion,
@@ -392,6 +408,7 @@ func NewShellService(cfg ShellServiceConfig) (*ShellService, error) {
 		validator:        validator,
 		logger:           logger,
 		navItems:         cloned,
+		actionProbes:     probes,
 	}, nil
 }
 
@@ -402,6 +419,17 @@ func (s *ShellService) AddNavItems(items ...*shellv1.NavItem) {
 	for _, item := range items {
 		if item != nil {
 			s.navItems = append(s.navItems, proto.Clone(item).(*shellv1.NavItem))
+		}
+	}
+}
+
+// AddActionProbes registers additional Cedar actions to include in GetManifest GrantedPermissions when allowed.
+func (s *ShellService) AddActionProbes(actions ...string) {
+	s.navMu.Lock()
+	defer s.navMu.Unlock()
+	for _, act := range actions {
+		if trimmed := strings.TrimSpace(act); trimmed != "" {
+			s.actionProbes = append(s.actionProbes, trimmed)
 		}
 	}
 }
@@ -433,10 +461,17 @@ func (s *ShellService) GetManifest(ctx context.Context, req *shellv1.GetManifest
 	s.navMu.RLock()
 	rawNav := make([]*shellv1.NavItem, len(s.navItems))
 	copy(rawNav, s.navItems)
+	probes := make([]string, len(s.actionProbes))
+	copy(probes, s.actionProbes)
 	s.navMu.RUnlock()
 
 	grantedSet := make(map[string]struct{})
 	filteredNav := s.filterNavItems(ctx, rawNav, tenantUID, entities, grantedSet)
+	for _, act := range probes {
+		if iam.Authorize(ctx, s.cedar, act, tenantUID, entities) == nil {
+			grantedSet[act] = struct{}{}
+		}
+	}
 
 	granted := make([]string, 0, len(grantedSet))
 	for act := range grantedSet {
