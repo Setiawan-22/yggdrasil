@@ -589,6 +589,80 @@ func TestHelpdeskRLSAndCedarIsolation(t *testing.T) {
 	if err != nil || !delA2.GetDeleted() {
 		t.Fatalf("supervisorA DeleteTicket(ouA2): resp=%+v err=%v", delA2, err)
 	}
+
+	// 8. Branch isolation for ListBranches, SwitchTenantBranch, and GetQueueSummary.
+	agentBranches, err := h.ticketClient.ListBranches(authedCtx(ctx, tokAgentA1, ""), &helpdeskv1.ListBranchesRequest{})
+	if err != nil {
+		t.Fatalf("agentA1 ListBranches: %v", err)
+	}
+	if len(agentBranches.GetBranches()) != 1 || agentBranches.GetBranches()[0].GetId() != ouA1.ID.String() {
+		t.Fatalf("agentA1 ListBranches = %+v, want only %s", agentBranches.GetBranches(), ouA1.ID)
+	}
+
+	supBranches, err := h.ticketClient.ListBranches(authedCtx(ctx, tokSupervisorA, ""), &helpdeskv1.ListBranchesRequest{})
+	if err != nil {
+		t.Fatalf("supervisorA ListBranches: %v", err)
+	}
+	if len(supBranches.GetBranches()) != 3 {
+		t.Fatalf("supervisorA ListBranches count = %d, want 3 (coA, ouA1, ouA2)", len(supBranches.GetBranches()))
+	}
+
+	_, err = h.authClient.SwitchTenantBranch(authedCtx(ctx, tokAgentA1, ""), &iamv1.SwitchTenantBranchRequest{
+		TenantId:  tA.ID.String(),
+		OrgUnitId: ouA2.ID.String(),
+	})
+	assertConnectDetailCode(t, err, connect.CodePermissionDenied, "PERMISSION_DENIED")
+
+	// Supervisor switching to branch ouA2 scopes GetQueueSummary to ouA2; switching to company coA summarizes all branches.
+	if _, err := h.ticketClient.CreateTicket(authedCtx(ctx, tokAgentA1, ""), &helpdeskv1.CreateTicketRequest{
+		Title:         "Post-Delete Summary A1",
+		Status:        helpdeskv1.TicketStatus_TICKET_STATUS_OPEN,
+		Priority:      2,
+		EstimatedCost: "10000.00",
+		CurrencyCode:  "IDR",
+	}); err != nil {
+		t.Fatalf("agentA1 CreateTicket for summary: %v", err)
+	}
+	if _, err := h.ticketClient.CreateTicket(authedCtx(ctx, tokSupervisorA, ""), &helpdeskv1.CreateTicketRequest{
+		Title:         "Post-Delete Summary A2",
+		Status:        helpdeskv1.TicketStatus_TICKET_STATUS_IN_PROGRESS,
+		Priority:      2,
+		EstimatedCost: "20000.00",
+		CurrencyCode:  "IDR",
+		OrgUnitId:     ouA2.ID.String(),
+	}); err != nil {
+		t.Fatalf("supervisorA CreateTicket(ouA2) for summary: %v", err)
+	}
+
+	swBranch, err := h.authClient.SwitchTenantBranch(authedCtx(ctx, tokSupervisorA, ""), &iamv1.SwitchTenantBranchRequest{
+		TenantId:  tA.ID.String(),
+		OrgUnitId: ouA2.ID.String(),
+	})
+	if err != nil {
+		t.Fatalf("supervisorA SwitchTenantBranch(ouA2): %v", err)
+	}
+	sumBranch, err := h.ticketClient.GetQueueSummary(authedCtx(ctx, swBranch.GetAccessToken(), ""), &helpdeskv1.GetQueueSummaryRequest{})
+	if err != nil {
+		t.Fatalf("supervisorA GetQueueSummary(ouA2): %v", err)
+	}
+	if sumBranch.GetTotalCount() != 1 || sumBranch.GetInProgressCount() != 1 {
+		t.Fatalf("branch-scoped GetQueueSummary(ouA2) = %+v, want total=1 in_progress=1", sumBranch)
+	}
+
+	swCompany, err := h.authClient.SwitchTenantBranch(authedCtx(ctx, swBranch.GetAccessToken(), ""), &iamv1.SwitchTenantBranchRequest{
+		TenantId:  tA.ID.String(),
+		OrgUnitId: coA.ID.String(),
+	})
+	if err != nil {
+		t.Fatalf("supervisorA SwitchTenantBranch(coA): %v", err)
+	}
+	sumCompany, err := h.ticketClient.GetQueueSummary(authedCtx(ctx, swCompany.GetAccessToken(), ""), &helpdeskv1.GetQueueSummaryRequest{})
+	if err != nil {
+		t.Fatalf("supervisorA GetQueueSummary(coA): %v", err)
+	}
+	if sumCompany.GetTotalCount() != 2 || sumCompany.GetOpenCount() != 1 || sumCompany.GetInProgressCount() != 1 {
+		t.Fatalf("company-scoped GetQueueSummary(coA) = %+v, want total=2 open=1 in_progress=1", sumCompany)
+	}
 }
 
 func TestHelpdeskAuditAndPasswordRedaction(t *testing.T) {

@@ -108,6 +108,7 @@
   let copiedFeedback = $state<string | null>(null);
   let copyTimer: ReturnType<typeof setTimeout> | null = null;
   let searchTimer: ReturnType<typeof setTimeout> | null = null;
+  let filterTimer: ReturnType<typeof setTimeout> | null = null;
 
   let scrollContainerEl = $state<HTMLDivElement | null>(null);
   let virtualVersion = $state(0);
@@ -134,6 +135,7 @@
     return () => {
       if (copyTimer) clearTimeout(copyTimer);
       if (searchTimer) clearTimeout(searchTimer);
+      if (filterTimer) clearTimeout(filterTimer);
     };
   });
 
@@ -313,6 +315,10 @@
   }
 
   function applyFilters() {
+    if (filterTimer) {
+      clearTimeout(filterTimer);
+      filterTimer = null;
+    }
     const next: GridFilterInput[] = [];
     for (const col of filterableColumns) {
       const draft = filterDrafts[col.name];
@@ -333,7 +339,19 @@
     void emitQuery("");
   }
 
+  function scheduleFilterApply() {
+    if (filterTimer) clearTimeout(filterTimer);
+    filterTimer = setTimeout(() => {
+      filterTimer = null;
+      applyFilters();
+    }, 250);
+  }
+
   function clearFilters() {
+    if (filterTimer) {
+      clearTimeout(filterTimer);
+      filterTimer = null;
+    }
     const cleared: Record<string, { operator: FilterOperator; value: string }> = {};
     for (const col of filterableColumns) {
       cleared[col.name] = {
@@ -671,6 +689,7 @@
                     ...draft,
                     operator: Number(e.currentTarget.value) as FilterOperator,
                   };
+                  applyFilters();
                 }}
                 class="rounded-md border border-ygg-border bg-ygg-surface px-2 py-1 text-xs text-ygg-text focus:border-ygg-border-focus focus:outline-none"
               >
@@ -685,6 +704,7 @@
                   value={draft.value}
                   oninput={(e) => {
                     filterDrafts[col.name] = { ...draft, value: e.currentTarget.value };
+                    scheduleFilterApply();
                   }}
                   onkeydown={(e) => {
                     if (e.key === "Enter") {
