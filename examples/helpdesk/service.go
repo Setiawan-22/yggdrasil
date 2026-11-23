@@ -949,20 +949,30 @@ func (s *Service) GetQueueSummary(ctx context.Context, req *helpdeskv1.GetQueueS
 		return nil, err
 	}
 
-	var orgUnitFilter uuid.NullUUID
-	if err := iam.Authorize(ctx, s.cedar, "helpdesk.ticket.list_all_branches", tenantUID, tenantEntities); err != nil {
-		if p.OrgUnitID == uuid.Nil {
-			return nil, errcontract.PermissionDenied("err.iam.permission_denied")
-		}
-		orgUnitFilter = uuid.NullUUID{UUID: p.OrgUnitID, Valid: true}
+	canListAll := iam.Authorize(ctx, s.cedar, "helpdesk.ticket.list_all_branches", tenantUID, tenantEntities) == nil
+	if !canListAll && p.OrgUnitID == uuid.Nil {
+		return nil, errcontract.PermissionDenied("err.iam.permission_denied")
 	}
 
 	var (
-		statusRows []helpdeskdb.GetQueueSummaryByStatusRow
-		branchRows []helpdeskdb.GetQueueSummaryByBranchRow
+		orgUnitFilter uuid.NullUUID
+		statusRows    []helpdeskdb.GetQueueSummaryByStatusRow
+		branchRows    []helpdeskdb.GetQueueSummaryByBranchRow
 	)
 	err = s.txManager.WithinTx(ctx, tc, func(tx pgx.Tx) error {
 		q := helpdeskdb.New(tx)
+		if !canListAll {
+			orgUnitFilter = uuid.NullUUID{UUID: p.OrgUnitID, Valid: true}
+		} else if p.OrgUnitID != uuid.Nil {
+			ou, ouErr := q.GetBranchByID(ctx, p.OrgUnitID)
+			if ouErr != nil && !errors.Is(ouErr, pgx.ErrNoRows) {
+				return ouErr
+			}
+			if ouErr == nil && ou.Kind != "company" {
+				orgUnitFilter = uuid.NullUUID{UUID: p.OrgUnitID, Valid: true}
+			}
+		}
+
 		var err error
 		statusRows, err = q.GetQueueSummaryByStatus(ctx, orgUnitFilter)
 		if err != nil {
@@ -1022,6 +1032,8 @@ func (s *Service) ListBranches(ctx context.Context, req *helpdeskv1.ListBranches
 		return nil, err
 	}
 
+	canListAll := iam.Authorize(ctx, s.cedar, "helpdesk.ticket.list_all_branches", tenantUID, tenantEntities) == nil
+
 	var rows []helpdeskdb.ListActiveBranchesRow
 	err = s.txManager.WithinTx(ctx, tc, func(tx pgx.Tx) error {
 		var err error
@@ -1030,6 +1042,16 @@ func (s *Service) ListBranches(ctx context.Context, req *helpdeskv1.ListBranches
 	})
 	if err != nil {
 		return nil, err
+	}
+
+	if !canListAll {
+		filtered := rows[:0]
+		for _, b := range rows {
+			if b.ID == p.OrgUnitID {
+				filtered = append(filtered, b)
+			}
+		}
+		rows = filtered
 	}
 
 	branches := make([]*helpdeskv1.BranchSummary, len(rows))

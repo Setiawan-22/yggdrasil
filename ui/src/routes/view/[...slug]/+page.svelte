@@ -3,8 +3,8 @@
   import { untrack } from "svelte";
   import { fromJson, toJson, type JsonObject } from "@bufbuild/protobuf";
   import { page } from "$app/state";
-  import type { TicketAttachment, TicketComment } from "$gen/helpdesk/v1/ticket_pb";
-  import type { PageInfo, QueryRequest } from "$gen/ygg/query/v1/query_pb";
+  import type { BranchSummary, TicketAttachment, TicketComment } from "$gen/helpdesk/v1/ticket_pb";
+  import { FilterOperator, type PageInfo, type QueryRequest } from "$gen/ygg/query/v1/query_pb";
   import { RenderMode, type NavItem } from "$gen/ygg/shell/v1/shell_pb";
   import {
     FormSchemaSchema,
@@ -143,6 +143,8 @@
 
   let ticketFetchSeq = 0;
   let detailFetchSeq = 0;
+  let branchCatalog = $state<BranchSummary[]>([]);
+  let branchCatalogTenantId = "";
 
   const isHelpdeskTicket = $derived(schemaBundle?.name === "helpdesk.v1.Ticket");
   const canCreateTicket = $derived(
@@ -220,7 +222,42 @@
     const seq = ++ticketFetchSeq;
     gridLoading = true;
     try {
-      const resp = await ticketClient.listTickets({ query: req });
+      let queryToSend = req;
+      if (activeOrgUnitId && activeTenantId) {
+        if (branchCatalogTenantId !== activeTenantId || branchCatalog.length === 0) {
+          try {
+            const brResp = await ticketClient.listBranches({});
+            if (seq !== ticketFetchSeq) return;
+            branchCatalog = brResp.branches;
+            branchCatalogTenantId = activeTenantId;
+          } catch {
+            // Fall back to base query if branch metadata fails to load.
+          }
+        }
+        const activeBranch = branchCatalog.find((b) => b.id === activeOrgUnitId);
+        const alreadyFilteredByBranch = req.filters.some((f) => f.field === "org_unit_id");
+        if (activeBranch && activeBranch.kind !== "company" && !alreadyFilteredByBranch) {
+          queryToSend = buildQueryRequest({
+            filters: [
+              ...req.filters.map((f) => ({
+                field: f.field,
+                operator: f.operator,
+                value: f.value,
+                values: [...f.values],
+              })),
+              { field: "org_unit_id", operator: FilterOperator.EQ, value: activeOrgUnitId },
+            ],
+            sorts: req.sorts.map((s) => ({
+              field: s.field,
+              direction: s.direction,
+            })),
+            cursor: req.cursor,
+            pageSize: req.pageSize || DEFAULT_PAGE_SIZE,
+            search: req.search,
+          });
+        }
+      }
+      const resp = await ticketClient.listTickets({ query: queryToSend });
       if (seq !== ticketFetchSeq) return;
       rows = resp.tickets.map(ticketToRecord);
       pageInfo = resp.pageInfo;

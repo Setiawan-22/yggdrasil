@@ -509,7 +509,12 @@ func (s *AuthService) SwitchTenantBranch(ctx context.Context, req *iamv1.SwitchT
 	}
 
 	resolvedOrgUnitID := uuid.Nil
-	if requestedOrgUnitID != uuid.Nil {
+	if matched.DefaultOrgUnitID.Valid && !canSwitchAcrossBranches(matched.Roles) {
+		if requestedOrgUnitID != uuid.Nil && requestedOrgUnitID != matched.DefaultOrgUnitID.UUID {
+			return nil, errcontract.PermissionDenied("err.iam.branch_access_denied")
+		}
+		resolvedOrgUnitID = matched.DefaultOrgUnitID.UUID
+	} else if requestedOrgUnitID != uuid.Nil {
 		// Verify the requested org unit belongs to targetTenantID under PostgreSQL RLS.
 		err = s.txManager.WithinTx(ctx, txmanager.TxContext{
 			TenantID:      targetTenantID,
@@ -787,6 +792,16 @@ func principalSelfResource(p Principal) (cedar.EntityUID, cedar.EntityGetter) {
 	}
 	uid, _ := p.EntityUID()
 	return uid, nil
+}
+
+func canSwitchAcrossBranches(roles []string) bool {
+	for _, r := range roles {
+		switch strings.ToLower(strings.TrimSpace(r)) {
+		case "admin", "supervisor", "director", "owner":
+			return true
+		}
+	}
+	return false
 }
 
 func uuidOrEmpty(id uuid.UUID) string {
