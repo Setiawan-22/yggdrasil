@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file ygg/iam/v1/iam.proto.
  */
 export const file_ygg_iam_v1_iam: GenFile = /*@__PURE__*/
-  fileDesc("ChR5Z2cvaWFtL3YxL2lhbS5wcm90bxIKeWdnLmlhbS52MSLbAQoNUHJpbmNpcGFsSW5mbxIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEhQKDGRpc3BsYXlfbmFtZRgDIAEoCRIOCgZsb2NhbGUYBCABKAkSEAoIdGltZXpvbmUYBSABKAkSFgoOcHJpbmNpcGFsX3R5cGUYBiABKAkSGAoQYWN0aXZlX3RlbmFudF9pZBgHIAEoCRIaChJhY3RpdmVfb3JnX3VuaXRfaWQYCCABKAkSFQoNbWVtYmVyc2hpcF9pZBgJIAEoCRINCgVyb2xlcxgKIAMoCSKjAQoRTWVtYmVyc2hpcFN1bW1hcnkSFQoNbWVtYmVyc2hpcF9pZBgBIAEoCRIRCgl0ZW5hbnRfaWQYAiABKAkSEwoLdGVuYW50X3NsdWcYAyABKAkSEwoLdGVuYW50X25hbWUYBCABKAkSGwoTZGVmYXVsdF9vcmdfdW5pdF9pZBgFIAEoCRINCgVyb2xlcxgGIAMoCRIOCgZzdGF0dXMYByABKAkiiwEKDExvZ2luUmVxdWVzdBIcCgVlbWFpbBgBIAEoCUINukgKyAEBcgUY/gFgARIfCghwYXNzd29yZBgCIAEoCUINukgKyAEBcgUQCBiAARI8Cgt0ZW5hbnRfc2x1ZxgDIAEoCUInukgk2AEBch8QAhhAMhleW2EtejAtOV1bYS16MC05LV17MSw2Mn0kIuIBCg1Mb2dpblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEi4KCmV4cGlyZXNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCmNzcmZfdG9rZW4YBCABKAkSLAoJcHJpbmNpcGFsGAUgASgLMhkueWdnLmlhbS52MS5QcmluY2lwYWxJbmZvEjIKC21lbWJlcnNoaXBzGAYgAygLMh0ueWdnLmlhbS52MS5NZW1iZXJzaGlwU3VtbWFyeSIPCg1Mb2dvdXRSZXF1ZXN0IhAKDkxvZ291dFJlc3BvbnNlIjEKDlJlZnJlc2hSZXF1ZXN0Eh8KDXJlZnJlc2hfdG9rZW4YASABKAlCCLpIBXIDGIAEIrABCg9SZWZyZXNoUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEhUKDXJlZnJlc2hfdG9rZW4YAiABKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKY3NyZl90b2tlbhgEIAEoCRIsCglwcmluY2lwYWwYBSABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8iXQoZU3dpdGNoVGVuYW50QnJhbmNoUmVxdWVzdBIeCgl0ZW5hbnRfaWQYASABKAlCC7pICMgBAXIDsAEBEiAKC29yZ191bml0X2lkGAIgASgJQgu6SAjYAQFyA7ABASKQAQoaU3dpdGNoVGVuYW50QnJhbmNoUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCXByaW5jaXBhbBgDIAEoCzIZLnlnZy5pYW0udjEuUHJpbmNpcGFsSW5mbyILCglNZVJlcXVlc3QibgoKTWVSZXNwb25zZRIsCglwcmluY2lwYWwYASABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8SMgoLbWVtYmVyc2hpcHMYAiADKAsyHS55Z2cuaWFtLnYxLk1lbWJlcnNoaXBTdW1tYXJ5MuoCCgtBdXRoU2VydmljZRI8CgVMb2dpbhIYLnlnZy5pYW0udjEuTG9naW5SZXF1ZXN0GhkueWdnLmlhbS52MS5Mb2dpblJlc3BvbnNlEj8KBkxvZ291dBIZLnlnZy5pYW0udjEuTG9nb3V0UmVxdWVzdBoaLnlnZy5pYW0udjEuTG9nb3V0UmVzcG9uc2USQgoHUmVmcmVzaBIaLnlnZy5pYW0udjEuUmVmcmVzaFJlcXVlc3QaGy55Z2cuaWFtLnYxLlJlZnJlc2hSZXNwb25zZRJjChJTd2l0Y2hUZW5hbnRCcmFuY2gSJS55Z2cuaWFtLnYxLlN3aXRjaFRlbmFudEJyYW5jaFJlcXVlc3QaJi55Z2cuaWFtLnYxLlN3aXRjaFRlbmFudEJyYW5jaFJlc3BvbnNlEjMKAk1lEhUueWdnLmlhbS52MS5NZVJlcXVlc3QaFi55Z2cuaWFtLnYxLk1lUmVzcG9uc2VCngEKDmNvbS55Z2cuaWFtLnYxQghJYW1Qcm90b1ABWjhnaXRodWIuY29tL1NldGlhd2FuLTIyL3lnZ2RyYXNpbC9nZW4vZ28veWdnL2lhbS92MTtpYW12MaICA1lJWKoCCllnZy5JYW0uVjHKAgpZZ2dcSWFtXFYx4gIWWWdnXElhbVxWMVxHUEJNZXRhZGF0YeoCDFlnZzo6SWFtOjpWMWIGcHJvdG8z", [file_buf_validate_validate, file_google_protobuf_timestamp]);
+  fileDesc("ChR5Z2cvaWFtL3YxL2lhbS5wcm90bxIKeWdnLmlhbS52MSL3AgoNUHJpbmNpcGFsSW5mbxIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEhQKDGRpc3BsYXlfbmFtZRgDIAEoCRIOCgZsb2NhbGUYBCABKAkSEAoIdGltZXpvbmUYBSABKAkSFgoOcHJpbmNpcGFsX3R5cGUYBiABKAkSGAoQYWN0aXZlX3RlbmFudF9pZBgHIAEoCRIaChJhY3RpdmVfb3JnX3VuaXRfaWQYCCABKAkSFQoNbWVtYmVyc2hpcF9pZBgJIAEoCRINCgVyb2xlcxgKIAMoCRIfChdpbXBlcnNvbmF0ZWRfYnlfdXNlcl9pZBgLIAEoCRIdChVpbXBlcnNvbmF0ZWRfYnlfZW1haWwYDCABKAkSHAoUaW1wZXJzb25hdGlvbl9yZWFzb24YDSABKAkSPAoYaW1wZXJzb25hdGlvbl9leHBpcmVzX2F0GA4gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKjAQoRTWVtYmVyc2hpcFN1bW1hcnkSFQoNbWVtYmVyc2hpcF9pZBgBIAEoCRIRCgl0ZW5hbnRfaWQYAiABKAkSEwoLdGVuYW50X3NsdWcYAyABKAkSEwoLdGVuYW50X25hbWUYBCABKAkSGwoTZGVmYXVsdF9vcmdfdW5pdF9pZBgFIAEoCRINCgVyb2xlcxgGIAMoCRIOCgZzdGF0dXMYByABKAkiiwEKDExvZ2luUmVxdWVzdBIcCgVlbWFpbBgBIAEoCUINukgKyAEBcgUY/gFgARIfCghwYXNzd29yZBgCIAEoCUINukgKyAEBcgUQCBiAARI8Cgt0ZW5hbnRfc2x1ZxgDIAEoCUInukgk2AEBch8QAhhAMhleW2EtejAtOV1bYS16MC05LV17MSw2Mn0kIuIBCg1Mb2dpblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEi4KCmV4cGlyZXNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCmNzcmZfdG9rZW4YBCABKAkSLAoJcHJpbmNpcGFsGAUgASgLMhkueWdnLmlhbS52MS5QcmluY2lwYWxJbmZvEjIKC21lbWJlcnNoaXBzGAYgAygLMh0ueWdnLmlhbS52MS5NZW1iZXJzaGlwU3VtbWFyeSIPCg1Mb2dvdXRSZXF1ZXN0IhAKDkxvZ291dFJlc3BvbnNlIjEKDlJlZnJlc2hSZXF1ZXN0Eh8KDXJlZnJlc2hfdG9rZW4YASABKAlCCLpIBXIDGIAEIrABCg9SZWZyZXNoUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEhUKDXJlZnJlc2hfdG9rZW4YAiABKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKY3NyZl90b2tlbhgEIAEoCRIsCglwcmluY2lwYWwYBSABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8iXQoZU3dpdGNoVGVuYW50QnJhbmNoUmVxdWVzdBIeCgl0ZW5hbnRfaWQYASABKAlCC7pICMgBAXIDsAEBEiAKC29yZ191bml0X2lkGAIgASgJQgu6SAjYAQFyA7ABASKQAQoaU3dpdGNoVGVuYW50QnJhbmNoUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCXByaW5jaXBhbBgDIAEoCzIZLnlnZy5pYW0udjEuUHJpbmNpcGFsSW5mbyILCglNZVJlcXVlc3QibgoKTWVSZXNwb25zZRIsCglwcmluY2lwYWwYASABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8SMgoLbWVtYmVyc2hpcHMYAiADKAsyHS55Z2cuaWFtLnYxLk1lbWJlcnNoaXBTdW1tYXJ5IoQECg5TZXNzaW9uU3VtbWFyeRISCgpzZXNzaW9uX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSEgoKdXNlcl9lbWFpbBgDIAEoCRIZChF1c2VyX2Rpc3BsYXlfbmFtZRgEIAEoCRIYChBhY3RpdmVfdGVuYW50X2lkGAUgASgJEhoKEmFjdGl2ZV9vcmdfdW5pdF9pZBgGIAEoCRISCgp1c2VyX2FnZW50GAcgASgJEhIKCmlwX2FkZHJlc3MYCCABKAkSMAoMbGFzdF9zZWVuX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgppc19jdXJyZW50GAwgASgIEh8KF2ltcGVyc29uYXRlZF9ieV91c2VyX2lkGA0gASgJEh0KFWltcGVyc29uYXRlZF9ieV9lbWFpbBgOIAEoCRIcChRpbXBlcnNvbmF0aW9uX3JlYXNvbhgPIAEoCRI8ChhpbXBlcnNvbmF0aW9uX2V4cGlyZXNfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlAKE0xpc3RTZXNzaW9uc1JlcXVlc3QSHwoXaW5jbHVkZV90ZW5hbnRfc2Vzc2lvbnMYASABKAgSGAoFbGltaXQYAiABKAVCCbpIBhoEGGQoACJBChRMaXN0U2Vzc2lvbnNSZXNwb25zZRIpCgVpdGVtcxgBIAMoCzIaLnlnZy5pYW0udjEuU2Vzc2lvblN1bW1hcnkiNwoUUmV2b2tlU2Vzc2lvblJlcXVlc3QSHwoKc2Vzc2lvbl9pZBgBIAEoCUILukgIyAEBcgOwAQEiFwoVUmV2b2tlU2Vzc2lvblJlc3BvbnNlIoQBChlTdGFydEltcGVyc29uYXRpb25SZXF1ZXN0EiMKDnRhcmdldF91c2VyX2lkGAEgASgJQgu6SAjIAQFyA7ABARIdCgZyZWFzb24YAiABKAlCDbpICsgBAXIFEAUYgAISIwoQZHVyYXRpb25fbWludXRlcxgDIAEoBUIJukgGGgQYHigAIqQBChpTdGFydEltcGVyc29uYXRpb25SZXNwb25zZRIUCgxhY2Nlc3NfdG9rZW4YASABKAkSEgoKY3NyZl90b2tlbhgCIAEoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCglwcmluY2lwYWwYBCABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8iGgoYU3RvcEltcGVyc29uYXRpb25SZXF1ZXN0IqMBChlTdG9wSW1wZXJzb25hdGlvblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRISCgpjc3JmX3Rva2VuGAIgASgJEi4KCmV4cGlyZXNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCXByaW5jaXBhbBgEIAEoCzIZLnlnZy5pYW0udjEuUHJpbmNpcGFsSW5mbyJlChVDaGFuZ2VQYXNzd29yZFJlcXVlc3QSJwoQY3VycmVudF9wYXNzd29yZBgBIAEoCUINukgKyAEBcgUQARiAARIjCgxuZXdfcGFzc3dvcmQYAiABKAlCDbpICsgBAXIFEAgYgAEiGAoWQ2hhbmdlUGFzc3dvcmRSZXNwb25zZTK4BgoLQXV0aFNlcnZpY2USPAoFTG9naW4SGC55Z2cuaWFtLnYxLkxvZ2luUmVxdWVzdBoZLnlnZy5pYW0udjEuTG9naW5SZXNwb25zZRI/CgZMb2dvdXQSGS55Z2cuaWFtLnYxLkxvZ291dFJlcXVlc3QaGi55Z2cuaWFtLnYxLkxvZ291dFJlc3BvbnNlEkIKB1JlZnJlc2gSGi55Z2cuaWFtLnYxLlJlZnJlc2hSZXF1ZXN0GhsueWdnLmlhbS52MS5SZWZyZXNoUmVzcG9uc2USYwoSU3dpdGNoVGVuYW50QnJhbmNoEiUueWdnLmlhbS52MS5Td2l0Y2hUZW5hbnRCcmFuY2hSZXF1ZXN0GiYueWdnLmlhbS52MS5Td2l0Y2hUZW5hbnRCcmFuY2hSZXNwb25zZRIzCgJNZRIVLnlnZy5pYW0udjEuTWVSZXF1ZXN0GhYueWdnLmlhbS52MS5NZVJlc3BvbnNlElYKDExpc3RTZXNzaW9ucxIfLnlnZy5pYW0udjEuTGlzdFNlc3Npb25zUmVxdWVzdBogLnlnZy5pYW0udjEuTGlzdFNlc3Npb25zUmVzcG9uc2UiA5ACARJUCg1SZXZva2VTZXNzaW9uEiAueWdnLmlhbS52MS5SZXZva2VTZXNzaW9uUmVxdWVzdBohLnlnZy5pYW0udjEuUmV2b2tlU2Vzc2lvblJlc3BvbnNlEmMKElN0YXJ0SW1wZXJzb25hdGlvbhIlLnlnZy5pYW0udjEuU3RhcnRJbXBlcnNvbmF0aW9uUmVxdWVzdBomLnlnZy5pYW0udjEuU3RhcnRJbXBlcnNvbmF0aW9uUmVzcG9uc2USYAoRU3RvcEltcGVyc29uYXRpb24SJC55Z2cuaWFtLnYxLlN0b3BJbXBlcnNvbmF0aW9uUmVxdWVzdBolLnlnZy5pYW0udjEuU3RvcEltcGVyc29uYXRpb25SZXNwb25zZRJXCg5DaGFuZ2VQYXNzd29yZBIhLnlnZy5pYW0udjEuQ2hhbmdlUGFzc3dvcmRSZXF1ZXN0GiIueWdnLmlhbS52MS5DaGFuZ2VQYXNzd29yZFJlc3BvbnNlQp4BCg5jb20ueWdnLmlhbS52MUIISWFtUHJvdG9QAVo4Z2l0aHViLmNvbS9TZXRpYXdhbi0yMi95Z2dkcmFzaWwvZ2VuL2dvL3lnZy9pYW0vdjE7aWFtdjGiAgNZSViqAgpZZ2cuSWFtLlYxygIKWWdnXElhbVxWMeICFllnZ1xJYW1cVjFcR1BCTWV0YWRhdGHqAgxZZ2c6OklhbTo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message ygg.iam.v1.PrincipalInfo
@@ -68,6 +68,26 @@ export type PrincipalInfo = Message<"ygg.iam.v1.PrincipalInfo"> & {
    * @generated from field: repeated string roles = 10;
    */
   roles: string[];
+
+  /**
+   * @generated from field: string impersonated_by_user_id = 11;
+   */
+  impersonatedByUserId: string;
+
+  /**
+   * @generated from field: string impersonated_by_email = 12;
+   */
+  impersonatedByEmail: string;
+
+  /**
+   * @generated from field: string impersonation_reason = 13;
+   */
+  impersonationReason: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp impersonation_expires_at = 14;
+   */
+  impersonationExpiresAt?: Timestamp | undefined;
 };
 
 /**
@@ -358,6 +378,306 @@ export const MeResponseSchema: GenMessage<MeResponse> = /*@__PURE__*/
   messageDesc(file_ygg_iam_v1_iam, 11);
 
 /**
+ * @generated from message ygg.iam.v1.SessionSummary
+ */
+export type SessionSummary = Message<"ygg.iam.v1.SessionSummary"> & {
+  /**
+   * @generated from field: string session_id = 1;
+   */
+  sessionId: string;
+
+  /**
+   * @generated from field: string user_id = 2;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string user_email = 3;
+   */
+  userEmail: string;
+
+  /**
+   * @generated from field: string user_display_name = 4;
+   */
+  userDisplayName: string;
+
+  /**
+   * @generated from field: string active_tenant_id = 5;
+   */
+  activeTenantId: string;
+
+  /**
+   * @generated from field: string active_org_unit_id = 6;
+   */
+  activeOrgUnitId: string;
+
+  /**
+   * @generated from field: string user_agent = 7;
+   */
+  userAgent: string;
+
+  /**
+   * @generated from field: string ip_address = 8;
+   */
+  ipAddress: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp last_seen_at = 9;
+   */
+  lastSeenAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 10;
+   */
+  expiresAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 11;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: bool is_current = 12;
+   */
+  isCurrent: boolean;
+
+  /**
+   * @generated from field: string impersonated_by_user_id = 13;
+   */
+  impersonatedByUserId: string;
+
+  /**
+   * @generated from field: string impersonated_by_email = 14;
+   */
+  impersonatedByEmail: string;
+
+  /**
+   * @generated from field: string impersonation_reason = 15;
+   */
+  impersonationReason: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp impersonation_expires_at = 16;
+   */
+  impersonationExpiresAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message ygg.iam.v1.SessionSummary.
+ * Use `create(SessionSummarySchema)` to create a new message.
+ */
+export const SessionSummarySchema: GenMessage<SessionSummary> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 12);
+
+/**
+ * @generated from message ygg.iam.v1.ListSessionsRequest
+ */
+export type ListSessionsRequest = Message<"ygg.iam.v1.ListSessionsRequest"> & {
+  /**
+   * @generated from field: bool include_tenant_sessions = 1;
+   */
+  includeTenantSessions: boolean;
+
+  /**
+   * @generated from field: int32 limit = 2;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message ygg.iam.v1.ListSessionsRequest.
+ * Use `create(ListSessionsRequestSchema)` to create a new message.
+ */
+export const ListSessionsRequestSchema: GenMessage<ListSessionsRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 13);
+
+/**
+ * @generated from message ygg.iam.v1.ListSessionsResponse
+ */
+export type ListSessionsResponse = Message<"ygg.iam.v1.ListSessionsResponse"> & {
+  /**
+   * @generated from field: repeated ygg.iam.v1.SessionSummary items = 1;
+   */
+  items: SessionSummary[];
+};
+
+/**
+ * Describes the message ygg.iam.v1.ListSessionsResponse.
+ * Use `create(ListSessionsResponseSchema)` to create a new message.
+ */
+export const ListSessionsResponseSchema: GenMessage<ListSessionsResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 14);
+
+/**
+ * @generated from message ygg.iam.v1.RevokeSessionRequest
+ */
+export type RevokeSessionRequest = Message<"ygg.iam.v1.RevokeSessionRequest"> & {
+  /**
+   * @generated from field: string session_id = 1;
+   */
+  sessionId: string;
+};
+
+/**
+ * Describes the message ygg.iam.v1.RevokeSessionRequest.
+ * Use `create(RevokeSessionRequestSchema)` to create a new message.
+ */
+export const RevokeSessionRequestSchema: GenMessage<RevokeSessionRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 15);
+
+/**
+ * @generated from message ygg.iam.v1.RevokeSessionResponse
+ */
+export type RevokeSessionResponse = Message<"ygg.iam.v1.RevokeSessionResponse"> & {
+};
+
+/**
+ * Describes the message ygg.iam.v1.RevokeSessionResponse.
+ * Use `create(RevokeSessionResponseSchema)` to create a new message.
+ */
+export const RevokeSessionResponseSchema: GenMessage<RevokeSessionResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 16);
+
+/**
+ * @generated from message ygg.iam.v1.StartImpersonationRequest
+ */
+export type StartImpersonationRequest = Message<"ygg.iam.v1.StartImpersonationRequest"> & {
+  /**
+   * @generated from field: string target_user_id = 1;
+   */
+  targetUserId: string;
+
+  /**
+   * @generated from field: string reason = 2;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: int32 duration_minutes = 3;
+   */
+  durationMinutes: number;
+};
+
+/**
+ * Describes the message ygg.iam.v1.StartImpersonationRequest.
+ * Use `create(StartImpersonationRequestSchema)` to create a new message.
+ */
+export const StartImpersonationRequestSchema: GenMessage<StartImpersonationRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 17);
+
+/**
+ * @generated from message ygg.iam.v1.StartImpersonationResponse
+ */
+export type StartImpersonationResponse = Message<"ygg.iam.v1.StartImpersonationResponse"> & {
+  /**
+   * @generated from field: string access_token = 1;
+   */
+  accessToken: string;
+
+  /**
+   * @generated from field: string csrf_token = 2;
+   */
+  csrfToken: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 3;
+   */
+  expiresAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: ygg.iam.v1.PrincipalInfo principal = 4;
+   */
+  principal?: PrincipalInfo | undefined;
+};
+
+/**
+ * Describes the message ygg.iam.v1.StartImpersonationResponse.
+ * Use `create(StartImpersonationResponseSchema)` to create a new message.
+ */
+export const StartImpersonationResponseSchema: GenMessage<StartImpersonationResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 18);
+
+/**
+ * @generated from message ygg.iam.v1.StopImpersonationRequest
+ */
+export type StopImpersonationRequest = Message<"ygg.iam.v1.StopImpersonationRequest"> & {
+};
+
+/**
+ * Describes the message ygg.iam.v1.StopImpersonationRequest.
+ * Use `create(StopImpersonationRequestSchema)` to create a new message.
+ */
+export const StopImpersonationRequestSchema: GenMessage<StopImpersonationRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 19);
+
+/**
+ * @generated from message ygg.iam.v1.StopImpersonationResponse
+ */
+export type StopImpersonationResponse = Message<"ygg.iam.v1.StopImpersonationResponse"> & {
+  /**
+   * @generated from field: string access_token = 1;
+   */
+  accessToken: string;
+
+  /**
+   * @generated from field: string csrf_token = 2;
+   */
+  csrfToken: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 3;
+   */
+  expiresAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: ygg.iam.v1.PrincipalInfo principal = 4;
+   */
+  principal?: PrincipalInfo | undefined;
+};
+
+/**
+ * Describes the message ygg.iam.v1.StopImpersonationResponse.
+ * Use `create(StopImpersonationResponseSchema)` to create a new message.
+ */
+export const StopImpersonationResponseSchema: GenMessage<StopImpersonationResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 20);
+
+/**
+ * @generated from message ygg.iam.v1.ChangePasswordRequest
+ */
+export type ChangePasswordRequest = Message<"ygg.iam.v1.ChangePasswordRequest"> & {
+  /**
+   * @generated from field: string current_password = 1;
+   */
+  currentPassword: string;
+
+  /**
+   * @generated from field: string new_password = 2;
+   */
+  newPassword: string;
+};
+
+/**
+ * Describes the message ygg.iam.v1.ChangePasswordRequest.
+ * Use `create(ChangePasswordRequestSchema)` to create a new message.
+ */
+export const ChangePasswordRequestSchema: GenMessage<ChangePasswordRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 21);
+
+/**
+ * @generated from message ygg.iam.v1.ChangePasswordResponse
+ */
+export type ChangePasswordResponse = Message<"ygg.iam.v1.ChangePasswordResponse"> & {
+};
+
+/**
+ * Describes the message ygg.iam.v1.ChangePasswordResponse.
+ * Use `create(ChangePasswordResponseSchema)` to create a new message.
+ */
+export const ChangePasswordResponseSchema: GenMessage<ChangePasswordResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 22);
+
+/**
  * @generated from service ygg.iam.v1.AuthService
  */
 export const AuthService: GenService<{
@@ -400,6 +720,46 @@ export const AuthService: GenService<{
     methodKind: "unary";
     input: typeof MeRequestSchema;
     output: typeof MeResponseSchema;
+  },
+  /**
+   * @generated from rpc ygg.iam.v1.AuthService.ListSessions
+   */
+  listSessions: {
+    methodKind: "unary";
+    input: typeof ListSessionsRequestSchema;
+    output: typeof ListSessionsResponseSchema;
+  },
+  /**
+   * @generated from rpc ygg.iam.v1.AuthService.RevokeSession
+   */
+  revokeSession: {
+    methodKind: "unary";
+    input: typeof RevokeSessionRequestSchema;
+    output: typeof RevokeSessionResponseSchema;
+  },
+  /**
+   * @generated from rpc ygg.iam.v1.AuthService.StartImpersonation
+   */
+  startImpersonation: {
+    methodKind: "unary";
+    input: typeof StartImpersonationRequestSchema;
+    output: typeof StartImpersonationResponseSchema;
+  },
+  /**
+   * @generated from rpc ygg.iam.v1.AuthService.StopImpersonation
+   */
+  stopImpersonation: {
+    methodKind: "unary";
+    input: typeof StopImpersonationRequestSchema;
+    output: typeof StopImpersonationResponseSchema;
+  },
+  /**
+   * @generated from rpc ygg.iam.v1.AuthService.ChangePassword
+   */
+  changePassword: {
+    methodKind: "unary";
+    input: typeof ChangePasswordRequestSchema;
+    output: typeof ChangePasswordResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_ygg_iam_v1_iam, 0);

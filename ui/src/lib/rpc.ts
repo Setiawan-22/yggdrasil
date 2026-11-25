@@ -1,10 +1,14 @@
 import { fromJson, type JsonObject } from "@bufbuild/protobuf";
 import { Code, ConnectError, createClient, type Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
+import { AdminService } from "$gen/ygg/admin/v1/admin_pb";
+import { ConfigService } from "$gen/ygg/config/v1/config_pb";
 import { ErrorDetailSchema } from "$gen/ygg/err/v1/error_pb";
 import { AuthService } from "$gen/ygg/iam/v1/iam_pb";
+import { NotificationService } from "$gen/ygg/notify/v1/notify_pb";
 import { ShellService } from "$gen/ygg/shell/v1/shell_pb";
 import { FormSchemaSchema, GridSchemaSchema } from "$gen/ygg/ui/v1/schema_pb";
+import { WorkflowService } from "$gen/ygg/workflow/v1/workflow_pb";
 import type { FieldErrorInfo, NormalizedRpcError, SchemaBundle } from "./contracts";
 import { translate } from "./locale/i18n";
 
@@ -119,6 +123,10 @@ export const transport = createConnectTransport({
 
 export const authClient = createClient(AuthService, transport);
 export const shellClient = createClient(ShellService, transport);
+export const configClient = createClient(ConfigService, transport);
+export const workflowClient = createClient(WorkflowService, transport);
+export const notifyClient = createClient(NotificationService, transport);
+export const adminClient = createClient(AdminService, transport);
 
 /**
  * Validates that a redirect target is a safe relative application path (starts with `/`,

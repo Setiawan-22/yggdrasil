@@ -6,11 +6,14 @@
   import { page } from "$app/state";
   import type { BranchSummary } from "$gen/helpdesk/v1/ticket_pb";
   import type { NavItem } from "$gen/ygg/shell/v1/shell_pb";
+  import NotificationBell from "$lib/components/notify/NotificationBell.svelte";
+  import ImpersonationBanner from "$lib/components/shell/ImpersonationBanner.svelte";
   import { Badge, Button, Dialog, Icon, ToastViewport } from "$lib/components/ui";
   import { ticketClient } from "$lib/helpdesk/client";
   import { translate } from "$lib/locale/i18n";
   import { configureRpcHandlers, handleRpcError, isSafeRedirectPath } from "$lib/rpc";
   import { authStore } from "$lib/stores/auth.svelte";
+  import { realtimeStore } from "$lib/stores/realtime.svelte";
   import { shellStore } from "$lib/stores/shell.svelte";
   import { themeStore } from "$lib/stores/theme.svelte";
   import { toastStore } from "$lib/stores/toast.svelte";
@@ -42,6 +45,32 @@
 
   const primaryRole = $derived(authStore.principal?.roles?.[0] ?? "user");
   const activeLocale = $derived(authStore.locale);
+
+  const ADMIN_NAV_LINKS = [
+    { href: "/admin/users", icon: "users", key: "admin.nav.users", action: "core.admin.users.read" },
+    { href: "/admin/roles", icon: "shield", key: "admin.nav.roles", action: "core.admin.roles.read" },
+    { href: "/admin/workflows", icon: "git-branch", key: "admin.nav.workflows", action: "core.admin.workflows.manage" },
+    { href: "/admin/settings", icon: "settings", key: "admin.nav.settings", action: "core.admin.config.manage" },
+    { href: "/admin/audit", icon: "file-text", key: "admin.nav.audit", action: "core.admin.audit.read" },
+    { href: "/admin/jobs", icon: "activity", key: "admin.nav.jobs", action: "core.admin.jobs.manage" },
+  ] as const;
+
+  const isAdminRole = $derived(
+    (authStore.principal?.roles ?? []).some((r) =>
+      r === "admin" || r === "tenant_admin" || r === "super_admin",
+    ),
+  );
+
+  const visibleAdminLinks = $derived.by(() => {
+    const manifestRoutes = new Set(
+      (shellStore.manifest?.navigation ?? []).map((n) => n.route),
+    );
+    const granted = new Set(shellStore.manifest?.grantedPermissions ?? []);
+    return ADMIN_NAV_LINKS.filter((link) => {
+      if (manifestRoutes.has(link.href)) return false;
+      return isAdminRole || granted.has(link.action);
+    });
+  });
 
   const syncBadgeVariant = $derived.by(() => {
     switch (shellStore.syncState) {
@@ -204,6 +233,7 @@
     }
 
     if (!authOnly && authStore.isAuthenticated && authStore.principal?.activeTenantId) {
+      realtimeStore.connect();
       const key = `${authStore.principal.activeTenantId}:${authStore.principal.activeOrgUnitId || "default"}`;
       if (lastLoadedManifestKey !== key) {
         lastLoadedManifestKey = key;
@@ -213,6 +243,7 @@
         });
       }
     } else if (!authStore.isAuthenticated) {
+      realtimeStore.disconnect();
       branches = [];
     }
   });
@@ -259,6 +290,7 @@
   {@render children()}
 {:else}
   <div class="flex min-h-screen flex-col bg-ygg-bg text-ygg-text">
+    <ImpersonationBanner />
     <!-- Global Topbar (60px height matching Ui.figcraft) -->
     <header
       class="ygg-no-print sticky top-0 z-30 flex min-h-[60px] h-[60px] items-center justify-between gap-3 border-b border-ygg-border bg-ygg-surface px-4"
@@ -397,6 +429,8 @@
           <span>{translate(`shell.sync.${shellStore.syncState}`, {}, undefined, activeLocale)}</span>
         </Badge>
 
+        <NotificationBell />
+
         <Button
           variant="ghost"
           size="sm"
@@ -512,6 +546,43 @@
           <nav aria-label={translate("shell.navigation", {}, undefined, activeLocale)}>
             {@render renderNavItems(shellStore.manifest?.navigation ?? [], 0)}
           </nav>
+
+          {#if visibleAdminLinks.length > 0}
+            <div class="mt-2 border-t border-ygg-border pt-3">
+              {#if !shellStore.sidebarCollapsed}
+                <p class="mb-1.5 px-2 text-[11px] font-semibold tracking-wider text-ygg-text-muted uppercase">
+                  {translate("shell.admin_section", {}, undefined, activeLocale)}
+                </p>
+              {/if}
+              <ul class="flex flex-col gap-1">
+                {#each visibleAdminLinks as item (item.href)}
+                  {@const active = page.url.pathname === item.href || page.url.pathname.startsWith(`${item.href}/`)}
+                  <li>
+                    <a
+                      href={item.href}
+                      onclick={() => {
+                        mobileNavOpen = false;
+                      }}
+                      title={shellStore.sidebarCollapsed
+                        ? translate(item.key, {}, undefined, activeLocale)
+                        : undefined}
+                      aria-current={active ? "page" : undefined}
+                      class="flex min-h-[36px] items-center gap-2.5 rounded-md border px-2.5 py-1.5 text-sm font-medium transition {active ? 'border-ygg-primary/25 bg-ygg-primary-subtle text-ygg-primary' : 'border-transparent text-ygg-text hover:bg-ygg-surface-muted'} {shellStore.sidebarCollapsed ? 'justify-center px-0' : ''}"
+                    >
+                      <Icon
+                        name={item.icon}
+                        size={16}
+                        class={active ? "text-ygg-primary" : "text-ygg-text-muted"}
+                      />
+                      {#if !shellStore.sidebarCollapsed}
+                        <span class="truncate">{translate(item.key, {}, undefined, activeLocale)}</span>
+                      {/if}
+                    </a>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          {/if}
         </div>
 
         <div class="border-t border-ygg-border p-3">
@@ -520,7 +591,7 @@
           >
             <Icon name="shield" size={14} class="text-ygg-primary" />
             {#if !shellStore.sidebarCollapsed}
-              <span class="truncate">Cedar RBAC/ABAC</span>
+              <span class="truncate">{translate("shell.access_protection", {}, undefined, activeLocale)}</span>
             {/if}
           </div>
         </div>

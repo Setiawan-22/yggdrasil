@@ -4,6 +4,9 @@ import type {
   MeResponse,
   PrincipalInfo,
   RefreshResponse,
+  SessionSummary,
+  StartImpersonationResponse,
+  StopImpersonationResponse,
   SwitchTenantBranchResponse,
 } from "$gen/ygg/iam/v1/iam_pb";
 import { clearOfflineCache } from "../cache/offline-store";
@@ -21,6 +24,7 @@ class AuthStore {
   initialized = $state(false);
 
   isAuthenticated = $derived(Boolean(this.principal?.userId));
+  isImpersonating = $derived(Boolean(this.principal?.impersonatedByUserId));
 
   async login(email: string, password: string, tenantSlug = ""): Promise<LoginResponse> {
     this.loading = true;
@@ -123,6 +127,58 @@ class AuthStore {
     } finally {
       this.loading = false;
     }
+  }
+
+  async startImpersonation(
+    targetUserId: string,
+    reason: string,
+    durationMinutes = 15,
+  ): Promise<StartImpersonationResponse> {
+    this.loading = true;
+    try {
+      clearTenantThemeTokens();
+      const resp = await authClient.startImpersonation({
+        targetUserId,
+        reason: reason.trim(),
+        durationMinutes,
+      });
+      this.accessToken = resp.accessToken;
+      this.csrfToken = resp.csrfToken;
+      this.principal = resp.principal ?? null;
+      setAuthTokens(resp.accessToken, resp.csrfToken);
+      await this.loadMe();
+      return resp;
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  async stopImpersonation(): Promise<StopImpersonationResponse> {
+    this.loading = true;
+    try {
+      clearTenantThemeTokens();
+      const resp = await authClient.stopImpersonation({});
+      this.accessToken = resp.accessToken;
+      this.csrfToken = resp.csrfToken;
+      this.principal = resp.principal ?? null;
+      setAuthTokens(resp.accessToken, resp.csrfToken);
+      await this.loadMe();
+      return resp;
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  async listSessions(includeTenantSessions = false, limit = 50): Promise<SessionSummary[]> {
+    const resp = await authClient.listSessions({
+      includeTenantSessions,
+      limit,
+    });
+    return resp.items ?? [];
+  }
+
+  async revokeSession(sessionId: string): Promise<void> {
+    await authClient.revokeSession({ sessionId });
   }
 
   clearSession(): void {

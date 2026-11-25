@@ -122,7 +122,7 @@ INSERT INTO core.roles (
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8, $9
 )
-RETURNING id, tenant_id, code, name, description, is_system, permission_codes, version, created_at, updated_at, created_by, updated_by, deleted_at
+RETURNING id, tenant_id, code, name, description, is_system, permission_codes, version, created_at, updated_at, created_by, updated_by, deleted_at, branch_scope
 `
 
 type CreateRoleParams struct {
@@ -164,6 +164,7 @@ func (q *Queries) CreateRole(ctx context.Context, arg CreateRoleParams) (CoreRol
 		&i.CreatedBy,
 		&i.UpdatedBy,
 		&i.DeletedAt,
+		&i.BranchScope,
 	)
 	return i, err
 }
@@ -377,7 +378,7 @@ func (q *Queries) ListActiveCedarPolicies(ctx context.Context) ([]CoreCedarPolic
 }
 
 const listActiveRoles = `-- name: ListActiveRoles :many
-SELECT id, tenant_id, code, name, description, is_system, permission_codes, version, created_at, updated_at, created_by, updated_by, deleted_at FROM core.roles
+SELECT id, tenant_id, code, name, description, is_system, permission_codes, version, created_at, updated_at, created_by, updated_by, deleted_at, branch_scope FROM core.roles
 WHERE deleted_at IS NULL
 ORDER BY code ASC
 `
@@ -405,6 +406,7 @@ func (q *Queries) ListActiveRoles(ctx context.Context) ([]CoreRole, error) {
 			&i.CreatedBy,
 			&i.UpdatedBy,
 			&i.DeletedAt,
+			&i.BranchScope,
 		); err != nil {
 			return nil, err
 		}

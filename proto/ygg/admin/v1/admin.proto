@@ -1,0 +1,412 @@
+syntax = "proto3";
+
+package ygg.admin.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message OrgUnitItem {
+  string id = 1;
+  string tenant_id = 2;
+  string parent_id = 3;
+  string kind = 4;
+  string code = 5;
+  string name = 6;
+  string description = 7;
+  string path = 8;
+  int64 version = 9;
+}
+
+message MemberItem {
+  string membership_id = 1;
+  string tenant_id = 2;
+  string user_id = 3;
+  string email = 4;
+  string display_name = 5;
+  string default_org_unit_id = 6;
+  string org_unit_code = 7;
+  string org_unit_name = 8;
+  string job_title = 9;
+  repeated string roles = 10;
+  string status = 11;
+  bool user_active = 12;
+  string locale = 13;
+  string timezone = 14;
+  int64 version = 15;
+  google.protobuf.Timestamp updated_at = 16;
+}
+
+message PermissionItem {
+  string code = 1;
+  string module = 2;
+  string resource = 3;
+  string action = 4;
+  string description = 5;
+}
+
+message RoleItem {
+  string id = 1;
+  string tenant_id = 2;
+  string code = 3;
+  string name = 4;
+  string description = 5;
+  bool is_system = 6;
+  repeated string permission_codes = 7;
+  string branch_scope = 8;
+  int64 version = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message AuditLogItem {
+  int64 seq = 1;
+  string id = 2;
+  string tenant_id = 3;
+  string user_id = 4;
+  string user_email = 5;
+  string user_display_name = 6;
+  string actor_user_id = 7;
+  string actor_email = 8;
+  string actor_display_name = 9;
+  string principal_type = 10;
+  string trace_id = 11;
+  string schema_name = 12;
+  string table_name = 13;
+  string record_id = 14;
+  string action = 15;
+  string old_data_json = 16;
+  string new_data_json = 17;
+  google.protobuf.Timestamp created_at = 18;
+}
+
+message JobItem {
+  int64 id = 1;
+  string kind = 2;
+  string queue = 3;
+  string state = 4;
+  int32 attempt = 5;
+  int32 max_attempts = 6;
+  int32 priority = 7;
+  string args_json = 8;
+  string last_error = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp scheduled_at = 11;
+  google.protobuf.Timestamp attempted_at = 12;
+  google.protobuf.Timestamp finalized_at = 13;
+}
+
+message ListOrgUnitsRequest {}
+
+message ListOrgUnitsResponse {
+  repeated OrgUnitItem items = 1;
+}
+
+message CreateOrgUnitRequest {
+  string parent_id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string kind = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "company",
+        "branch",
+        "division",
+        "department"
+      ]
+    }
+  ];
+  string code = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 48
+      pattern: "^[A-Za-z0-9_]+$"
+    }
+  ];
+  string name = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string description = 5 [(buf.validate.field).string.max_len = 512];
+}
+
+message CreateOrgUnitResponse {
+  OrgUnitItem item = 1;
+}
+
+message ListMembersRequest {
+  string search = 1 [(buf.validate.field).string.max_len = 128];
+  string org_unit_id = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string status = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      in: [
+        "active",
+        "invited",
+        "disabled"
+      ]
+    }
+  ];
+  int32 limit = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListMembersResponse {
+  repeated MemberItem items = 1;
+}
+
+message CreateMemberRequest {
+  string email = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      email: true
+      max_len: 254
+    }
+  ];
+  string display_name = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string password = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      min_len: 8
+      max_len: 128
+    }
+  ];
+  string default_org_unit_id = 4 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string job_title = 5 [(buf.validate.field).string.max_len = 128];
+  repeated string roles = 6 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 20
+  }];
+}
+
+message CreateMemberResponse {
+  MemberItem item = 1;
+}
+
+message UpdateMemberRequest {
+  string membership_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string default_org_unit_id = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string job_title = 3 [(buf.validate.field).string.max_len = 128];
+  repeated string roles = 4 [(buf.validate.field).repeated.max_items = 20];
+  string status = 5 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "active",
+        "invited",
+        "disabled"
+      ]
+    }
+  ];
+  int64 expected_version = 6 [(buf.validate.field).int64.gte = 1];
+}
+
+message UpdateMemberResponse {
+  MemberItem item = 1;
+}
+
+message ResetMemberPasswordRequest {
+  string membership_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string new_password = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 8
+      max_len: 128
+    }
+  ];
+}
+
+message ResetMemberPasswordResponse {}
+
+message ListPermissionsRequest {}
+
+message ListPermissionsResponse {
+  repeated PermissionItem items = 1;
+}
+
+message ListRolesRequest {}
+
+message ListRolesResponse {
+  repeated RoleItem items = 1;
+}
+
+message UpsertRoleRequest {
+  string code = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 64
+      pattern: "^[a-z][a-z0-9_]{1,63}$"
+    }
+  ];
+  string name = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string description = 3 [(buf.validate.field).string.max_len = 512];
+  repeated string permission_codes = 4 [(buf.validate.field).repeated.max_items = 100];
+  string branch_scope = 5 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "own_branch",
+        "all_branches"
+      ]
+    }
+  ];
+}
+
+message UpsertRoleResponse {
+  RoleItem item = 1;
+}
+
+message TestAccessRequest {
+  string target_user_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string permission_code = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string resource_org_unit_id = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message TestAccessResponse {
+  bool allowed = 1;
+  string reason_i18n_key = 2;
+  repeated string matched_roles = 3;
+  string effective_branch_scope = 4;
+}
+
+message ListAuditLogsRequest {
+  string table_name = 1 [(buf.validate.field).string.max_len = 128];
+  string action = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      in: [
+        "INSERT",
+        "UPDATE",
+        "DELETE"
+      ]
+    }
+  ];
+  string trace_id = 3 [(buf.validate.field).string.max_len = 64];
+  string user_id = 4 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string actor_user_id = 5 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  bool impersonated_only = 6;
+  int64 before_seq = 7 [(buf.validate.field).int64.gte = 0];
+  int32 limit = 8 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListAuditLogsResponse {
+  repeated AuditLogItem items = 1;
+  int64 next_before_seq = 2;
+  bool has_more = 3;
+}
+
+message ListJobsRequest {
+  string state = 1 [(buf.validate.field).string.max_len = 32];
+  string queue = 2 [(buf.validate.field).string.max_len = 64];
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListJobsResponse {
+  repeated JobItem items = 1;
+  map<string, int64> state_counts = 2;
+}
+
+message RetryJobRequest {
+  int64 job_id = 1 [(buf.validate.field).int64.gt = 0];
+}
+
+message RetryJobResponse {
+  JobItem item = 1;
+}
+
+message CancelJobRequest {
+  int64 job_id = 1 [(buf.validate.field).int64.gt = 0];
+}
+
+message CancelJobResponse {
+  JobItem item = 1;
+}
+
+service AdminService {
+  rpc ListOrgUnits(ListOrgUnitsRequest) returns (ListOrgUnitsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc CreateOrgUnit(CreateOrgUnitRequest) returns (CreateOrgUnitResponse);
+  rpc ListMembers(ListMembersRequest) returns (ListMembersResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc CreateMember(CreateMemberRequest) returns (CreateMemberResponse);
+  rpc UpdateMember(UpdateMemberRequest) returns (UpdateMemberResponse);
+  rpc ResetMemberPassword(ResetMemberPasswordRequest) returns (ResetMemberPasswordResponse);
+  rpc ListPermissions(ListPermissionsRequest) returns (ListPermissionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ListRoles(ListRolesRequest) returns (ListRolesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc UpsertRole(UpsertRoleRequest) returns (UpsertRoleResponse);
+  rpc TestAccess(TestAccessRequest) returns (TestAccessResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ListAuditLogs(ListAuditLogsRequest) returns (ListAuditLogsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ListJobs(ListJobsRequest) returns (ListJobsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc RetryJob(RetryJobRequest) returns (RetryJobResponse);
+  rpc CancelJob(CancelJobRequest) returns (CancelJobResponse);
+}

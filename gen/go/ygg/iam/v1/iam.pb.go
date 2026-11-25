@@ -24,19 +24,23 @@ const (
 )
 
 type PrincipalInfo struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	UserId          string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Email           string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
-	DisplayName     string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	Locale          string                 `protobuf:"bytes,4,opt,name=locale,proto3" json:"locale,omitempty"`
-	Timezone        string                 `protobuf:"bytes,5,opt,name=timezone,proto3" json:"timezone,omitempty"`
-	PrincipalType   string                 `protobuf:"bytes,6,opt,name=principal_type,json=principalType,proto3" json:"principal_type,omitempty"`
-	ActiveTenantId  string                 `protobuf:"bytes,7,opt,name=active_tenant_id,json=activeTenantId,proto3" json:"active_tenant_id,omitempty"`
-	ActiveOrgUnitId string                 `protobuf:"bytes,8,opt,name=active_org_unit_id,json=activeOrgUnitId,proto3" json:"active_org_unit_id,omitempty"`
-	MembershipId    string                 `protobuf:"bytes,9,opt,name=membership_id,json=membershipId,proto3" json:"membership_id,omitempty"`
-	Roles           []string               `protobuf:"bytes,10,rep,name=roles,proto3" json:"roles,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	UserId                 string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Email                  string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	DisplayName            string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Locale                 string                 `protobuf:"bytes,4,opt,name=locale,proto3" json:"locale,omitempty"`
+	Timezone               string                 `protobuf:"bytes,5,opt,name=timezone,proto3" json:"timezone,omitempty"`
+	PrincipalType          string                 `protobuf:"bytes,6,opt,name=principal_type,json=principalType,proto3" json:"principal_type,omitempty"`
+	ActiveTenantId         string                 `protobuf:"bytes,7,opt,name=active_tenant_id,json=activeTenantId,proto3" json:"active_tenant_id,omitempty"`
+	ActiveOrgUnitId        string                 `protobuf:"bytes,8,opt,name=active_org_unit_id,json=activeOrgUnitId,proto3" json:"active_org_unit_id,omitempty"`
+	MembershipId           string                 `protobuf:"bytes,9,opt,name=membership_id,json=membershipId,proto3" json:"membership_id,omitempty"`
+	Roles                  []string               `protobuf:"bytes,10,rep,name=roles,proto3" json:"roles,omitempty"`
+	ImpersonatedByUserId   string                 `protobuf:"bytes,11,opt,name=impersonated_by_user_id,json=impersonatedByUserId,proto3" json:"impersonated_by_user_id,omitempty"`
+	ImpersonatedByEmail    string                 `protobuf:"bytes,12,opt,name=impersonated_by_email,json=impersonatedByEmail,proto3" json:"impersonated_by_email,omitempty"`
+	ImpersonationReason    string                 `protobuf:"bytes,13,opt,name=impersonation_reason,json=impersonationReason,proto3" json:"impersonation_reason,omitempty"`
+	ImpersonationExpiresAt *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=impersonation_expires_at,json=impersonationExpiresAt,proto3" json:"impersonation_expires_at,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *PrincipalInfo) Reset() {
@@ -135,6 +139,34 @@ func (x *PrincipalInfo) GetMembershipId() string {
 func (x *PrincipalInfo) GetRoles() []string {
 	if x != nil {
 		return x.Roles
+	}
+	return nil
+}
+
+func (x *PrincipalInfo) GetImpersonatedByUserId() string {
+	if x != nil {
+		return x.ImpersonatedByUserId
+	}
+	return ""
+}
+
+func (x *PrincipalInfo) GetImpersonatedByEmail() string {
+	if x != nil {
+		return x.ImpersonatedByEmail
+	}
+	return ""
+}
+
+func (x *PrincipalInfo) GetImpersonationReason() string {
+	if x != nil {
+		return x.ImpersonationReason
+	}
+	return ""
+}
+
+func (x *PrincipalInfo) GetImpersonationExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ImpersonationExpiresAt
 	}
 	return nil
 }
@@ -767,12 +799,672 @@ func (x *MeResponse) GetMemberships() []*MembershipSummary {
 	return nil
 }
 
+type SessionSummary struct {
+	state                  protoimpl.MessageState `protogen:"open.v1"`
+	SessionId              string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	UserId                 string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	UserEmail              string                 `protobuf:"bytes,3,opt,name=user_email,json=userEmail,proto3" json:"user_email,omitempty"`
+	UserDisplayName        string                 `protobuf:"bytes,4,opt,name=user_display_name,json=userDisplayName,proto3" json:"user_display_name,omitempty"`
+	ActiveTenantId         string                 `protobuf:"bytes,5,opt,name=active_tenant_id,json=activeTenantId,proto3" json:"active_tenant_id,omitempty"`
+	ActiveOrgUnitId        string                 `protobuf:"bytes,6,opt,name=active_org_unit_id,json=activeOrgUnitId,proto3" json:"active_org_unit_id,omitempty"`
+	UserAgent              string                 `protobuf:"bytes,7,opt,name=user_agent,json=userAgent,proto3" json:"user_agent,omitempty"`
+	IpAddress              string                 `protobuf:"bytes,8,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
+	LastSeenAt             *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=last_seen_at,json=lastSeenAt,proto3" json:"last_seen_at,omitempty"`
+	ExpiresAt              *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	CreatedAt              *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	IsCurrent              bool                   `protobuf:"varint,12,opt,name=is_current,json=isCurrent,proto3" json:"is_current,omitempty"`
+	ImpersonatedByUserId   string                 `protobuf:"bytes,13,opt,name=impersonated_by_user_id,json=impersonatedByUserId,proto3" json:"impersonated_by_user_id,omitempty"`
+	ImpersonatedByEmail    string                 `protobuf:"bytes,14,opt,name=impersonated_by_email,json=impersonatedByEmail,proto3" json:"impersonated_by_email,omitempty"`
+	ImpersonationReason    string                 `protobuf:"bytes,15,opt,name=impersonation_reason,json=impersonationReason,proto3" json:"impersonation_reason,omitempty"`
+	ImpersonationExpiresAt *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=impersonation_expires_at,json=impersonationExpiresAt,proto3" json:"impersonation_expires_at,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *SessionSummary) Reset() {
+	*x = SessionSummary{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SessionSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SessionSummary) ProtoMessage() {}
+
+func (x *SessionSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SessionSummary.ProtoReflect.Descriptor instead.
+func (*SessionSummary) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *SessionSummary) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetUserEmail() string {
+	if x != nil {
+		return x.UserEmail
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetUserDisplayName() string {
+	if x != nil {
+		return x.UserDisplayName
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetActiveTenantId() string {
+	if x != nil {
+		return x.ActiveTenantId
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetActiveOrgUnitId() string {
+	if x != nil {
+		return x.ActiveOrgUnitId
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetUserAgent() string {
+	if x != nil {
+		return x.UserAgent
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetIpAddress() string {
+	if x != nil {
+		return x.IpAddress
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetLastSeenAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastSeenAt
+	}
+	return nil
+}
+
+func (x *SessionSummary) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *SessionSummary) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *SessionSummary) GetIsCurrent() bool {
+	if x != nil {
+		return x.IsCurrent
+	}
+	return false
+}
+
+func (x *SessionSummary) GetImpersonatedByUserId() string {
+	if x != nil {
+		return x.ImpersonatedByUserId
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetImpersonatedByEmail() string {
+	if x != nil {
+		return x.ImpersonatedByEmail
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetImpersonationReason() string {
+	if x != nil {
+		return x.ImpersonationReason
+	}
+	return ""
+}
+
+func (x *SessionSummary) GetImpersonationExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ImpersonationExpiresAt
+	}
+	return nil
+}
+
+type ListSessionsRequest struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	IncludeTenantSessions bool                   `protobuf:"varint,1,opt,name=include_tenant_sessions,json=includeTenantSessions,proto3" json:"include_tenant_sessions,omitempty"`
+	Limit                 int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *ListSessionsRequest) Reset() {
+	*x = ListSessionsRequest{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSessionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSessionsRequest) ProtoMessage() {}
+
+func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSessionsRequest.ProtoReflect.Descriptor instead.
+func (*ListSessionsRequest) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListSessionsRequest) GetIncludeTenantSessions() bool {
+	if x != nil {
+		return x.IncludeTenantSessions
+	}
+	return false
+}
+
+func (x *ListSessionsRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type ListSessionsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*SessionSummary      `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSessionsResponse) Reset() {
+	*x = ListSessionsResponse{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSessionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSessionsResponse) ProtoMessage() {}
+
+func (x *ListSessionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSessionsResponse.ProtoReflect.Descriptor instead.
+func (*ListSessionsResponse) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ListSessionsResponse) GetItems() []*SessionSummary {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type RevokeSessionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeSessionRequest) Reset() {
+	*x = RevokeSessionRequest{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeSessionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeSessionRequest) ProtoMessage() {}
+
+func (x *RevokeSessionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeSessionRequest.ProtoReflect.Descriptor instead.
+func (*RevokeSessionRequest) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *RevokeSessionRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+type RevokeSessionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeSessionResponse) Reset() {
+	*x = RevokeSessionResponse{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeSessionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeSessionResponse) ProtoMessage() {}
+
+func (x *RevokeSessionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeSessionResponse.ProtoReflect.Descriptor instead.
+func (*RevokeSessionResponse) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{16}
+}
+
+type StartImpersonationRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	TargetUserId    string                 `protobuf:"bytes,1,opt,name=target_user_id,json=targetUserId,proto3" json:"target_user_id,omitempty"`
+	Reason          string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	DurationMinutes int32                  `protobuf:"varint,3,opt,name=duration_minutes,json=durationMinutes,proto3" json:"duration_minutes,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *StartImpersonationRequest) Reset() {
+	*x = StartImpersonationRequest{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartImpersonationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartImpersonationRequest) ProtoMessage() {}
+
+func (x *StartImpersonationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartImpersonationRequest.ProtoReflect.Descriptor instead.
+func (*StartImpersonationRequest) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *StartImpersonationRequest) GetTargetUserId() string {
+	if x != nil {
+		return x.TargetUserId
+	}
+	return ""
+}
+
+func (x *StartImpersonationRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *StartImpersonationRequest) GetDurationMinutes() int32 {
+	if x != nil {
+		return x.DurationMinutes
+	}
+	return 0
+}
+
+type StartImpersonationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	CsrfToken     string                 `protobuf:"bytes,2,opt,name=csrf_token,json=csrfToken,proto3" json:"csrf_token,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	Principal     *PrincipalInfo         `protobuf:"bytes,4,opt,name=principal,proto3" json:"principal,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartImpersonationResponse) Reset() {
+	*x = StartImpersonationResponse{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartImpersonationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartImpersonationResponse) ProtoMessage() {}
+
+func (x *StartImpersonationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartImpersonationResponse.ProtoReflect.Descriptor instead.
+func (*StartImpersonationResponse) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *StartImpersonationResponse) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+func (x *StartImpersonationResponse) GetCsrfToken() string {
+	if x != nil {
+		return x.CsrfToken
+	}
+	return ""
+}
+
+func (x *StartImpersonationResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *StartImpersonationResponse) GetPrincipal() *PrincipalInfo {
+	if x != nil {
+		return x.Principal
+	}
+	return nil
+}
+
+type StopImpersonationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StopImpersonationRequest) Reset() {
+	*x = StopImpersonationRequest{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StopImpersonationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StopImpersonationRequest) ProtoMessage() {}
+
+func (x *StopImpersonationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StopImpersonationRequest.ProtoReflect.Descriptor instead.
+func (*StopImpersonationRequest) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{19}
+}
+
+type StopImpersonationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	CsrfToken     string                 `protobuf:"bytes,2,opt,name=csrf_token,json=csrfToken,proto3" json:"csrf_token,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	Principal     *PrincipalInfo         `protobuf:"bytes,4,opt,name=principal,proto3" json:"principal,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StopImpersonationResponse) Reset() {
+	*x = StopImpersonationResponse{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StopImpersonationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StopImpersonationResponse) ProtoMessage() {}
+
+func (x *StopImpersonationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StopImpersonationResponse.ProtoReflect.Descriptor instead.
+func (*StopImpersonationResponse) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *StopImpersonationResponse) GetAccessToken() string {
+	if x != nil {
+		return x.AccessToken
+	}
+	return ""
+}
+
+func (x *StopImpersonationResponse) GetCsrfToken() string {
+	if x != nil {
+		return x.CsrfToken
+	}
+	return ""
+}
+
+func (x *StopImpersonationResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *StopImpersonationResponse) GetPrincipal() *PrincipalInfo {
+	if x != nil {
+		return x.Principal
+	}
+	return nil
+}
+
+type ChangePasswordRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	CurrentPassword string                 `protobuf:"bytes,1,opt,name=current_password,json=currentPassword,proto3" json:"current_password,omitempty"`
+	NewPassword     string                 `protobuf:"bytes,2,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ChangePasswordRequest) Reset() {
+	*x = ChangePasswordRequest{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordRequest) ProtoMessage() {}
+
+func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordRequest.ProtoReflect.Descriptor instead.
+func (*ChangePasswordRequest) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ChangePasswordRequest) GetCurrentPassword() string {
+	if x != nil {
+		return x.CurrentPassword
+	}
+	return ""
+}
+
+func (x *ChangePasswordRequest) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
+type ChangePasswordResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePasswordResponse) Reset() {
+	*x = ChangePasswordResponse{}
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordResponse) ProtoMessage() {}
+
+func (x *ChangePasswordResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_iam_v1_iam_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordResponse.ProtoReflect.Descriptor instead.
+func (*ChangePasswordResponse) Descriptor() ([]byte, []int) {
+	return file_ygg_iam_v1_iam_proto_rawDescGZIP(), []int{22}
+}
+
 var File_ygg_iam_v1_iam_proto protoreflect.FileDescriptor
 
 const file_ygg_iam_v1_iam_proto_rawDesc = "" +
 	"\n" +
 	"\x14ygg/iam/v1/iam.proto\x12\n" +
-	"ygg.iam.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xce\x02\n" +
+	"ygg.iam.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc2\x04\n" +
 	"\rPrincipalInfo\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12!\n" +
@@ -784,7 +1476,11 @@ const file_ygg_iam_v1_iam_proto_rawDesc = "" +
 	"\x12active_org_unit_id\x18\b \x01(\tR\x0factiveOrgUnitId\x12#\n" +
 	"\rmembership_id\x18\t \x01(\tR\fmembershipId\x12\x14\n" +
 	"\x05roles\x18\n" +
-	" \x03(\tR\x05roles\"\xf4\x01\n" +
+	" \x03(\tR\x05roles\x125\n" +
+	"\x17impersonated_by_user_id\x18\v \x01(\tR\x14impersonatedByUserId\x122\n" +
+	"\x15impersonated_by_email\x18\f \x01(\tR\x13impersonatedByEmail\x121\n" +
+	"\x14impersonation_reason\x18\r \x01(\tR\x13impersonationReason\x12T\n" +
+	"\x18impersonation_expires_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\x16impersonationExpiresAt\"\xf4\x01\n" +
 	"\x11MembershipSummary\x12#\n" +
 	"\rmembership_id\x18\x01 \x01(\tR\fmembershipId\x12\x1b\n" +
 	"\ttenant_id\x18\x02 \x01(\tR\btenantId\x12\x1f\n" +
@@ -835,13 +1531,79 @@ const file_ygg_iam_v1_iam_proto_rawDesc = "" +
 	"\n" +
 	"MeResponse\x127\n" +
 	"\tprincipal\x18\x01 \x01(\v2\x19.ygg.iam.v1.PrincipalInfoR\tprincipal\x12?\n" +
-	"\vmemberships\x18\x02 \x03(\v2\x1d.ygg.iam.v1.MembershipSummaryR\vmemberships2\xea\x02\n" +
+	"\vmemberships\x18\x02 \x03(\v2\x1d.ygg.iam.v1.MembershipSummaryR\vmemberships\"\xef\x05\n" +
+	"\x0eSessionSummary\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1d\n" +
+	"\n" +
+	"user_email\x18\x03 \x01(\tR\tuserEmail\x12*\n" +
+	"\x11user_display_name\x18\x04 \x01(\tR\x0fuserDisplayName\x12(\n" +
+	"\x10active_tenant_id\x18\x05 \x01(\tR\x0eactiveTenantId\x12+\n" +
+	"\x12active_org_unit_id\x18\x06 \x01(\tR\x0factiveOrgUnitId\x12\x1d\n" +
+	"\n" +
+	"user_agent\x18\a \x01(\tR\tuserAgent\x12\x1d\n" +
+	"\n" +
+	"ip_address\x18\b \x01(\tR\tipAddress\x12<\n" +
+	"\flast_seen_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"lastSeenAt\x129\n" +
+	"\n" +
+	"expires_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x129\n" +
+	"\n" +
+	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x1d\n" +
+	"\n" +
+	"is_current\x18\f \x01(\bR\tisCurrent\x125\n" +
+	"\x17impersonated_by_user_id\x18\r \x01(\tR\x14impersonatedByUserId\x122\n" +
+	"\x15impersonated_by_email\x18\x0e \x01(\tR\x13impersonatedByEmail\x121\n" +
+	"\x14impersonation_reason\x18\x0f \x01(\tR\x13impersonationReason\x12T\n" +
+	"\x18impersonation_expires_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\x16impersonationExpiresAt\"n\n" +
+	"\x13ListSessionsRequest\x126\n" +
+	"\x17include_tenant_sessions\x18\x01 \x01(\bR\x15includeTenantSessions\x12\x1f\n" +
+	"\x05limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x00R\x05limit\"H\n" +
+	"\x14ListSessionsResponse\x120\n" +
+	"\x05items\x18\x01 \x03(\v2\x1a.ygg.iam.v1.SessionSummaryR\x05items\"B\n" +
+	"\x14RevokeSessionRequest\x12*\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\tsessionId\"\x17\n" +
+	"\x15RevokeSessionResponse\"\xab\x01\n" +
+	"\x19StartImpersonationRequest\x121\n" +
+	"\x0etarget_user_id\x18\x01 \x01(\tB\v\xbaH\b\xc8\x01\x01r\x03\xb0\x01\x01R\ftargetUserId\x12%\n" +
+	"\x06reason\x18\x02 \x01(\tB\r\xbaH\n" +
+	"\xc8\x01\x01r\x05\x10\x05\x18\x80\x02R\x06reason\x124\n" +
+	"\x10duration_minutes\x18\x03 \x01(\x05B\t\xbaH\x06\x1a\x04\x18\x1e(\x00R\x0fdurationMinutes\"\xd2\x01\n" +
+	"\x1aStartImpersonationResponse\x12!\n" +
+	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12\x1d\n" +
+	"\n" +
+	"csrf_token\x18\x02 \x01(\tR\tcsrfToken\x129\n" +
+	"\n" +
+	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x127\n" +
+	"\tprincipal\x18\x04 \x01(\v2\x19.ygg.iam.v1.PrincipalInfoR\tprincipal\"\x1a\n" +
+	"\x18StopImpersonationRequest\"\xd1\x01\n" +
+	"\x19StopImpersonationResponse\x12!\n" +
+	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12\x1d\n" +
+	"\n" +
+	"csrf_token\x18\x02 \x01(\tR\tcsrfToken\x129\n" +
+	"\n" +
+	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x127\n" +
+	"\tprincipal\x18\x04 \x01(\v2\x19.ygg.iam.v1.PrincipalInfoR\tprincipal\"\x83\x01\n" +
+	"\x15ChangePasswordRequest\x128\n" +
+	"\x10current_password\x18\x01 \x01(\tB\r\xbaH\n" +
+	"\xc8\x01\x01r\x05\x10\x01\x18\x80\x01R\x0fcurrentPassword\x120\n" +
+	"\fnew_password\x18\x02 \x01(\tB\r\xbaH\n" +
+	"\xc8\x01\x01r\x05\x10\b\x18\x80\x01R\vnewPassword\"\x18\n" +
+	"\x16ChangePasswordResponse2\xb8\x06\n" +
 	"\vAuthService\x12<\n" +
 	"\x05Login\x12\x18.ygg.iam.v1.LoginRequest\x1a\x19.ygg.iam.v1.LoginResponse\x12?\n" +
 	"\x06Logout\x12\x19.ygg.iam.v1.LogoutRequest\x1a\x1a.ygg.iam.v1.LogoutResponse\x12B\n" +
 	"\aRefresh\x12\x1a.ygg.iam.v1.RefreshRequest\x1a\x1b.ygg.iam.v1.RefreshResponse\x12c\n" +
 	"\x12SwitchTenantBranch\x12%.ygg.iam.v1.SwitchTenantBranchRequest\x1a&.ygg.iam.v1.SwitchTenantBranchResponse\x123\n" +
-	"\x02Me\x12\x15.ygg.iam.v1.MeRequest\x1a\x16.ygg.iam.v1.MeResponseB\x9e\x01\n" +
+	"\x02Me\x12\x15.ygg.iam.v1.MeRequest\x1a\x16.ygg.iam.v1.MeResponse\x12V\n" +
+	"\fListSessions\x12\x1f.ygg.iam.v1.ListSessionsRequest\x1a .ygg.iam.v1.ListSessionsResponse\"\x03\x90\x02\x01\x12T\n" +
+	"\rRevokeSession\x12 .ygg.iam.v1.RevokeSessionRequest\x1a!.ygg.iam.v1.RevokeSessionResponse\x12c\n" +
+	"\x12StartImpersonation\x12%.ygg.iam.v1.StartImpersonationRequest\x1a&.ygg.iam.v1.StartImpersonationResponse\x12`\n" +
+	"\x11StopImpersonation\x12$.ygg.iam.v1.StopImpersonationRequest\x1a%.ygg.iam.v1.StopImpersonationResponse\x12W\n" +
+	"\x0eChangePassword\x12!.ygg.iam.v1.ChangePasswordRequest\x1a\".ygg.iam.v1.ChangePasswordResponseB\x9e\x01\n" +
 	"\x0ecom.ygg.iam.v1B\bIamProtoP\x01Z8github.com/Setiawan-22/yggdrasil/gen/go/ygg/iam/v1;iamv1\xa2\x02\x03YIX\xaa\x02\n" +
 	"Ygg.Iam.V1\xca\x02\n" +
 	"Ygg\\Iam\\V1\xe2\x02\x16Ygg\\Iam\\V1\\GPBMetadata\xea\x02\fYgg::Iam::V1b\x06proto3"
@@ -858,7 +1620,7 @@ func file_ygg_iam_v1_iam_proto_rawDescGZIP() []byte {
 	return file_ygg_iam_v1_iam_proto_rawDescData
 }
 
-var file_ygg_iam_v1_iam_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_ygg_iam_v1_iam_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_ygg_iam_v1_iam_proto_goTypes = []any{
 	(*PrincipalInfo)(nil),              // 0: ygg.iam.v1.PrincipalInfo
 	(*MembershipSummary)(nil),          // 1: ygg.iam.v1.MembershipSummary
@@ -872,33 +1634,64 @@ var file_ygg_iam_v1_iam_proto_goTypes = []any{
 	(*SwitchTenantBranchResponse)(nil), // 9: ygg.iam.v1.SwitchTenantBranchResponse
 	(*MeRequest)(nil),                  // 10: ygg.iam.v1.MeRequest
 	(*MeResponse)(nil),                 // 11: ygg.iam.v1.MeResponse
-	(*timestamppb.Timestamp)(nil),      // 12: google.protobuf.Timestamp
+	(*SessionSummary)(nil),             // 12: ygg.iam.v1.SessionSummary
+	(*ListSessionsRequest)(nil),        // 13: ygg.iam.v1.ListSessionsRequest
+	(*ListSessionsResponse)(nil),       // 14: ygg.iam.v1.ListSessionsResponse
+	(*RevokeSessionRequest)(nil),       // 15: ygg.iam.v1.RevokeSessionRequest
+	(*RevokeSessionResponse)(nil),      // 16: ygg.iam.v1.RevokeSessionResponse
+	(*StartImpersonationRequest)(nil),  // 17: ygg.iam.v1.StartImpersonationRequest
+	(*StartImpersonationResponse)(nil), // 18: ygg.iam.v1.StartImpersonationResponse
+	(*StopImpersonationRequest)(nil),   // 19: ygg.iam.v1.StopImpersonationRequest
+	(*StopImpersonationResponse)(nil),  // 20: ygg.iam.v1.StopImpersonationResponse
+	(*ChangePasswordRequest)(nil),      // 21: ygg.iam.v1.ChangePasswordRequest
+	(*ChangePasswordResponse)(nil),     // 22: ygg.iam.v1.ChangePasswordResponse
+	(*timestamppb.Timestamp)(nil),      // 23: google.protobuf.Timestamp
 }
 var file_ygg_iam_v1_iam_proto_depIdxs = []int32{
-	12, // 0: ygg.iam.v1.LoginResponse.expires_at:type_name -> google.protobuf.Timestamp
-	0,  // 1: ygg.iam.v1.LoginResponse.principal:type_name -> ygg.iam.v1.PrincipalInfo
-	1,  // 2: ygg.iam.v1.LoginResponse.memberships:type_name -> ygg.iam.v1.MembershipSummary
-	12, // 3: ygg.iam.v1.RefreshResponse.expires_at:type_name -> google.protobuf.Timestamp
-	0,  // 4: ygg.iam.v1.RefreshResponse.principal:type_name -> ygg.iam.v1.PrincipalInfo
-	12, // 5: ygg.iam.v1.SwitchTenantBranchResponse.expires_at:type_name -> google.protobuf.Timestamp
-	0,  // 6: ygg.iam.v1.SwitchTenantBranchResponse.principal:type_name -> ygg.iam.v1.PrincipalInfo
-	0,  // 7: ygg.iam.v1.MeResponse.principal:type_name -> ygg.iam.v1.PrincipalInfo
-	1,  // 8: ygg.iam.v1.MeResponse.memberships:type_name -> ygg.iam.v1.MembershipSummary
-	2,  // 9: ygg.iam.v1.AuthService.Login:input_type -> ygg.iam.v1.LoginRequest
-	4,  // 10: ygg.iam.v1.AuthService.Logout:input_type -> ygg.iam.v1.LogoutRequest
-	6,  // 11: ygg.iam.v1.AuthService.Refresh:input_type -> ygg.iam.v1.RefreshRequest
-	8,  // 12: ygg.iam.v1.AuthService.SwitchTenantBranch:input_type -> ygg.iam.v1.SwitchTenantBranchRequest
-	10, // 13: ygg.iam.v1.AuthService.Me:input_type -> ygg.iam.v1.MeRequest
-	3,  // 14: ygg.iam.v1.AuthService.Login:output_type -> ygg.iam.v1.LoginResponse
-	5,  // 15: ygg.iam.v1.AuthService.Logout:output_type -> ygg.iam.v1.LogoutResponse
-	7,  // 16: ygg.iam.v1.AuthService.Refresh:output_type -> ygg.iam.v1.RefreshResponse
-	9,  // 17: ygg.iam.v1.AuthService.SwitchTenantBranch:output_type -> ygg.iam.v1.SwitchTenantBranchResponse
-	11, // 18: ygg.iam.v1.AuthService.Me:output_type -> ygg.iam.v1.MeResponse
-	14, // [14:19] is the sub-list for method output_type
-	9,  // [9:14] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	23, // 0: ygg.iam.v1.PrincipalInfo.impersonation_expires_at:type_name -> google.protobuf.Timestamp
+	23, // 1: ygg.iam.v1.LoginResponse.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 2: ygg.iam.v1.LoginResponse.principal:type_name -> ygg.iam.v1.PrincipalInfo
+	1,  // 3: ygg.iam.v1.LoginResponse.memberships:type_name -> ygg.iam.v1.MembershipSummary
+	23, // 4: ygg.iam.v1.RefreshResponse.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 5: ygg.iam.v1.RefreshResponse.principal:type_name -> ygg.iam.v1.PrincipalInfo
+	23, // 6: ygg.iam.v1.SwitchTenantBranchResponse.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 7: ygg.iam.v1.SwitchTenantBranchResponse.principal:type_name -> ygg.iam.v1.PrincipalInfo
+	0,  // 8: ygg.iam.v1.MeResponse.principal:type_name -> ygg.iam.v1.PrincipalInfo
+	1,  // 9: ygg.iam.v1.MeResponse.memberships:type_name -> ygg.iam.v1.MembershipSummary
+	23, // 10: ygg.iam.v1.SessionSummary.last_seen_at:type_name -> google.protobuf.Timestamp
+	23, // 11: ygg.iam.v1.SessionSummary.expires_at:type_name -> google.protobuf.Timestamp
+	23, // 12: ygg.iam.v1.SessionSummary.created_at:type_name -> google.protobuf.Timestamp
+	23, // 13: ygg.iam.v1.SessionSummary.impersonation_expires_at:type_name -> google.protobuf.Timestamp
+	12, // 14: ygg.iam.v1.ListSessionsResponse.items:type_name -> ygg.iam.v1.SessionSummary
+	23, // 15: ygg.iam.v1.StartImpersonationResponse.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 16: ygg.iam.v1.StartImpersonationResponse.principal:type_name -> ygg.iam.v1.PrincipalInfo
+	23, // 17: ygg.iam.v1.StopImpersonationResponse.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 18: ygg.iam.v1.StopImpersonationResponse.principal:type_name -> ygg.iam.v1.PrincipalInfo
+	2,  // 19: ygg.iam.v1.AuthService.Login:input_type -> ygg.iam.v1.LoginRequest
+	4,  // 20: ygg.iam.v1.AuthService.Logout:input_type -> ygg.iam.v1.LogoutRequest
+	6,  // 21: ygg.iam.v1.AuthService.Refresh:input_type -> ygg.iam.v1.RefreshRequest
+	8,  // 22: ygg.iam.v1.AuthService.SwitchTenantBranch:input_type -> ygg.iam.v1.SwitchTenantBranchRequest
+	10, // 23: ygg.iam.v1.AuthService.Me:input_type -> ygg.iam.v1.MeRequest
+	13, // 24: ygg.iam.v1.AuthService.ListSessions:input_type -> ygg.iam.v1.ListSessionsRequest
+	15, // 25: ygg.iam.v1.AuthService.RevokeSession:input_type -> ygg.iam.v1.RevokeSessionRequest
+	17, // 26: ygg.iam.v1.AuthService.StartImpersonation:input_type -> ygg.iam.v1.StartImpersonationRequest
+	19, // 27: ygg.iam.v1.AuthService.StopImpersonation:input_type -> ygg.iam.v1.StopImpersonationRequest
+	21, // 28: ygg.iam.v1.AuthService.ChangePassword:input_type -> ygg.iam.v1.ChangePasswordRequest
+	3,  // 29: ygg.iam.v1.AuthService.Login:output_type -> ygg.iam.v1.LoginResponse
+	5,  // 30: ygg.iam.v1.AuthService.Logout:output_type -> ygg.iam.v1.LogoutResponse
+	7,  // 31: ygg.iam.v1.AuthService.Refresh:output_type -> ygg.iam.v1.RefreshResponse
+	9,  // 32: ygg.iam.v1.AuthService.SwitchTenantBranch:output_type -> ygg.iam.v1.SwitchTenantBranchResponse
+	11, // 33: ygg.iam.v1.AuthService.Me:output_type -> ygg.iam.v1.MeResponse
+	14, // 34: ygg.iam.v1.AuthService.ListSessions:output_type -> ygg.iam.v1.ListSessionsResponse
+	16, // 35: ygg.iam.v1.AuthService.RevokeSession:output_type -> ygg.iam.v1.RevokeSessionResponse
+	18, // 36: ygg.iam.v1.AuthService.StartImpersonation:output_type -> ygg.iam.v1.StartImpersonationResponse
+	20, // 37: ygg.iam.v1.AuthService.StopImpersonation:output_type -> ygg.iam.v1.StopImpersonationResponse
+	22, // 38: ygg.iam.v1.AuthService.ChangePassword:output_type -> ygg.iam.v1.ChangePasswordResponse
+	29, // [29:39] is the sub-list for method output_type
+	19, // [19:29] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_ygg_iam_v1_iam_proto_init() }
@@ -912,7 +1705,7 @@ func file_ygg_iam_v1_iam_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ygg_iam_v1_iam_proto_rawDesc), len(file_ygg_iam_v1_iam_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

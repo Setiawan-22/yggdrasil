@@ -35,6 +35,18 @@ const (
 	AuthServiceSwitchTenantBranchProcedure = "/ygg.iam.v1.AuthService/SwitchTenantBranch"
 	// AuthServiceMeProcedure is the procedure name of the AuthService's Me RPC.
 	AuthServiceMeProcedure = "/ygg.iam.v1.AuthService/Me"
+	// AuthServiceListSessionsProcedure is the procedure name of the AuthService's ListSessions RPC.
+	AuthServiceListSessionsProcedure = "/ygg.iam.v1.AuthService/ListSessions"
+	// AuthServiceRevokeSessionProcedure is the procedure name of the AuthService's RevokeSession RPC.
+	AuthServiceRevokeSessionProcedure = "/ygg.iam.v1.AuthService/RevokeSession"
+	// AuthServiceStartImpersonationProcedure is the procedure name of the AuthService's
+	// StartImpersonation RPC.
+	AuthServiceStartImpersonationProcedure = "/ygg.iam.v1.AuthService/StartImpersonation"
+	// AuthServiceStopImpersonationProcedure is the procedure name of the AuthService's
+	// StopImpersonation RPC.
+	AuthServiceStopImpersonationProcedure = "/ygg.iam.v1.AuthService/StopImpersonation"
+	// AuthServiceChangePasswordProcedure is the procedure name of the AuthService's ChangePassword RPC.
+	AuthServiceChangePasswordProcedure = "/ygg.iam.v1.AuthService/ChangePassword"
 )
 
 var (
@@ -73,6 +85,42 @@ var (
 			Procedure:  AuthServiceMeProcedure,
 		}
 	})
+	authServiceListSessionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_ygg_iam_v1_iam_proto.Services().ByName("AuthService").Methods().ByName("ListSessions"),
+			Procedure:        AuthServiceListSessionsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	authServiceRevokeSessionSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_ygg_iam_v1_iam_proto.Services().ByName("AuthService").Methods().ByName("RevokeSession"),
+			Procedure:  AuthServiceRevokeSessionProcedure,
+		}
+	})
+	authServiceStartImpersonationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_ygg_iam_v1_iam_proto.Services().ByName("AuthService").Methods().ByName("StartImpersonation"),
+			Procedure:  AuthServiceStartImpersonationProcedure,
+		}
+	})
+	authServiceStopImpersonationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_ygg_iam_v1_iam_proto.Services().ByName("AuthService").Methods().ByName("StopImpersonation"),
+			Procedure:  AuthServiceStopImpersonationProcedure,
+		}
+	})
+	authServiceChangePasswordSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_ygg_iam_v1_iam_proto.Services().ByName("AuthService").Methods().ByName("ChangePassword"),
+			Procedure:  AuthServiceChangePasswordProcedure,
+		}
+	})
 )
 
 // AuthServiceClient is a client for the ygg.iam.v1.AuthService service.
@@ -82,6 +130,11 @@ type AuthServiceClient interface {
 	Refresh(context.Context, *v1.RefreshRequest) (*v1.RefreshResponse, error)
 	SwitchTenantBranch(context.Context, *v1.SwitchTenantBranchRequest) (*v1.SwitchTenantBranchResponse, error)
 	Me(context.Context, *v1.MeRequest) (*v1.MeResponse, error)
+	ListSessions(context.Context, *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error)
+	RevokeSession(context.Context, *v1.RevokeSessionRequest) (*v1.RevokeSessionResponse, error)
+	StartImpersonation(context.Context, *v1.StartImpersonationRequest) (*v1.StartImpersonationResponse, error)
+	StopImpersonation(context.Context, *v1.StopImpersonationRequest) (*v1.StopImpersonationResponse, error)
+	ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error)
 }
 
 // NewAuthServiceClient constructs a client for the ygg.iam.v1.AuthService service. Multiple service
@@ -97,6 +150,11 @@ type AuthServiceHandler interface {
 	Refresh(context.Context, *v1.RefreshRequest) (*v1.RefreshResponse, error)
 	SwitchTenantBranch(context.Context, *v1.SwitchTenantBranchRequest) (*v1.SwitchTenantBranchResponse, error)
 	Me(context.Context, *v1.MeRequest) (*v1.MeResponse, error)
+	ListSessions(context.Context, *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error)
+	RevokeSession(context.Context, *v1.RevokeSessionRequest) (*v1.RevokeSessionResponse, error)
+	StartImpersonation(context.Context, *v1.StartImpersonationRequest) (*v1.StartImpersonationResponse, error)
+	StopImpersonation(context.Context, *v1.StopImpersonationRequest) (*v1.StopImpersonationResponse, error)
+	ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error)
 }
 
 // RegisterAuthServiceHandler registers svc as the ygg.iam.v1.AuthService implementation on server.
@@ -108,6 +166,11 @@ func RegisterAuthServiceHandler(server *connect.Server, svc AuthServiceHandler) 
 		connect.Method{Spec: authServiceRefreshSpec(), Handler: adapter.refresh},
 		connect.Method{Spec: authServiceSwitchTenantBranchSpec(), Handler: adapter.switchTenantBranch},
 		connect.Method{Spec: authServiceMeSpec(), Handler: adapter.me},
+		connect.Method{Spec: authServiceListSessionsSpec(), Handler: adapter.listSessions},
+		connect.Method{Spec: authServiceRevokeSessionSpec(), Handler: adapter.revokeSession},
+		connect.Method{Spec: authServiceStartImpersonationSpec(), Handler: adapter.startImpersonation},
+		connect.Method{Spec: authServiceStopImpersonationSpec(), Handler: adapter.stopImpersonation},
+		connect.Method{Spec: authServiceChangePasswordSpec(), Handler: adapter.changePassword},
 	)
 }
 
@@ -132,6 +195,26 @@ func (UnimplementedAuthServiceHandler) SwitchTenantBranch(context.Context, *v1.S
 
 func (UnimplementedAuthServiceHandler) Me(context.Context, *v1.MeRequest) (*v1.MeResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.AuthService.Me is not implemented")
+}
+
+func (UnimplementedAuthServiceHandler) ListSessions(context.Context, *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.AuthService.ListSessions is not implemented")
+}
+
+func (UnimplementedAuthServiceHandler) RevokeSession(context.Context, *v1.RevokeSessionRequest) (*v1.RevokeSessionResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.AuthService.RevokeSession is not implemented")
+}
+
+func (UnimplementedAuthServiceHandler) StartImpersonation(context.Context, *v1.StartImpersonationRequest) (*v1.StartImpersonationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.AuthService.StartImpersonation is not implemented")
+}
+
+func (UnimplementedAuthServiceHandler) StopImpersonation(context.Context, *v1.StopImpersonationRequest) (*v1.StopImpersonationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.AuthService.StopImpersonation is not implemented")
+}
+
+func (UnimplementedAuthServiceHandler) ChangePassword(context.Context, *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.AuthService.ChangePassword is not implemented")
 }
 
 type authServiceClient struct {
@@ -173,6 +256,46 @@ func (c *authServiceClient) SwitchTenantBranch(ctx context.Context, req *v1.Swit
 func (c *authServiceClient) Me(ctx context.Context, req *v1.MeRequest) (*v1.MeResponse, error) {
 	var res v1.MeResponse
 	if err := c.client.CallUnary(ctx, authServiceMeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) ListSessions(ctx context.Context, req *v1.ListSessionsRequest) (*v1.ListSessionsResponse, error) {
+	var res v1.ListSessionsResponse
+	if err := c.client.CallUnary(ctx, authServiceListSessionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) RevokeSession(ctx context.Context, req *v1.RevokeSessionRequest) (*v1.RevokeSessionResponse, error) {
+	var res v1.RevokeSessionResponse
+	if err := c.client.CallUnary(ctx, authServiceRevokeSessionSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) StartImpersonation(ctx context.Context, req *v1.StartImpersonationRequest) (*v1.StartImpersonationResponse, error) {
+	var res v1.StartImpersonationResponse
+	if err := c.client.CallUnary(ctx, authServiceStartImpersonationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) StopImpersonation(ctx context.Context, req *v1.StopImpersonationRequest) (*v1.StopImpersonationResponse, error) {
+	var res v1.StopImpersonationResponse
+	if err := c.client.CallUnary(ctx, authServiceStopImpersonationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *authServiceClient) ChangePassword(ctx context.Context, req *v1.ChangePasswordRequest) (*v1.ChangePasswordResponse, error) {
+	var res v1.ChangePasswordResponse
+	if err := c.client.CallUnary(ctx, authServiceChangePasswordSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -234,6 +357,66 @@ func (h authServiceHandler) me(ctx context.Context, _ connect.Spec, stream conne
 		return err
 	}
 	res, err := h.svc.Me(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) listSessions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListSessionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListSessions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) revokeSession(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RevokeSessionRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RevokeSession(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) startImpersonation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StartImpersonationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StartImpersonation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) stopImpersonation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.StopImpersonationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.StopImpersonation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h authServiceHandler) changePassword(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ChangePasswordRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ChangePassword(ctx, &req)
 	if err != nil {
 		return err
 	}

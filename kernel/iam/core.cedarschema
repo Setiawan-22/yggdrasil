@@ -8,6 +8,7 @@ namespace Ygg {
 
     entity OrgUnit in [Tenant] {
         tenant_id: String,
+        org_unit_id?: String,
         kind?: String,
     };
 
@@ -17,6 +18,7 @@ namespace Ygg {
         org_unit_id?: String,
         roles?: Set<String>,
         mfa_verified?: Bool,
+        impersonated?: Bool,
     };
 
     entity ServiceAccount in [Role] {
@@ -33,7 +35,7 @@ namespace Ygg {
         component?: String,
     };
 
-    action "iam.me", "iam.logout" appliesTo {
+    action "iam.me", "iam.logout", "iam.sessions.self", "iam.password.change", "iam.impersonate.stop" appliesTo {
         principal: [User, ServiceAccount, System],
         resource: [User, ServiceAccount, System, Tenant],
         context: {}
@@ -45,9 +47,14 @@ namespace Ygg {
         context: {}
     };
 
-    action "shell.manifest.read", "shell.nav.view" appliesTo {
+    action "shell.manifest.read", "shell.nav.view",
+        "core.iam.impersonate", "core.iam.sessions.manage",
+        "core.admin.users.read", "core.admin.users.manage",
+        "core.admin.roles.read", "core.admin.roles.manage",
+        "core.admin.workflows.manage", "core.admin.config.manage",
+        "core.admin.audit.read", "core.admin.jobs.manage" appliesTo {
         principal: [User, ServiceAccount, System],
-        resource: [Tenant],
+        resource: [Tenant, OrgUnit],
         context: {}
     };
 }
