@@ -34,7 +34,8 @@ func TestLeaseManager_MultiInstanceExclusivityFencingAndFailover(t *testing.T) {
 	}
 
 	// Node A acquires first with fencing token >= 1.
-	leaseA1, wonA, err := nodeA.TryAcquire(ctx, leaseName, 120*time.Millisecond)
+	// Use a generous initial TTL so -race CI load cannot expire the lease before nodeB competes.
+	leaseA1, wonA, err := nodeA.TryAcquire(ctx, leaseName, 2*time.Second)
 	if err != nil || !wonA {
 		t.Fatalf("nodeA TryAcquire = (%+v, %v, %v), want won=true", leaseA1, wonA, err)
 	}
@@ -46,7 +47,7 @@ func TestLeaseManager_MultiInstanceExclusivityFencingAndFailover(t *testing.T) {
 	}
 
 	// While A's lease is active, Node B must be rejected.
-	_, wonB, err := nodeB.TryAcquire(ctx, leaseName, 120*time.Millisecond)
+	_, wonB, err := nodeB.TryAcquire(ctx, leaseName, 2*time.Second)
 	if err != nil {
 		t.Fatalf("nodeB competing TryAcquire error: %v", err)
 	}
@@ -54,7 +55,7 @@ func TestLeaseManager_MultiInstanceExclusivityFencingAndFailover(t *testing.T) {
 		t.Fatal("expected nodeB to fail TryAcquire while nodeA holds an active lease")
 	}
 
-	// Node A renews while active; fencing token stays 1.
+	// Node A renews with a short TTL while active; fencing token stays 1.
 	leaseA1Renewed, renewedOK, err := nodeA.Renew(ctx, leaseA1, 140*time.Millisecond)
 	if err != nil || !renewedOK {
 		t.Fatalf("nodeA Renew = (%+v, %v, %v), want ok=true", leaseA1Renewed, renewedOK, err)
@@ -64,7 +65,7 @@ func TestLeaseManager_MultiInstanceExclusivityFencingAndFailover(t *testing.T) {
 	}
 
 	// Wait past TTL expiry, then Node B takes over and gets monotonic fencing token = 2.
-	time.Sleep(220 * time.Millisecond)
+	time.Sleep(250 * time.Millisecond)
 
 	leaseB, wonB, err := nodeB.TryAcquire(ctx, leaseName, 2*time.Second)
 	if err != nil || !wonB {
