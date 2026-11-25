@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+package ygg.notify.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message NotificationItem {
+  string id = 1;
+  string tenant_id = 2;
+  string recipient_membership_id = 3;
+  string channel = 4;
+  string template_key = 5;
+  string title = 6;
+  string body = 7;
+  string payload_json = 8;
+  string status = 9;
+  google.protobuf.Timestamp read_at = 10;
+  string trace_id = 11;
+  google.protobuf.Timestamp created_at = 12;
+}
+
+message NotificationTemplate {
+  string id = 1;
+  string tenant_id = 2;
+  string template_key = 3;
+  string channel = 4;
+  string locale = 5;
+  string subject_tpl = 6;
+  string body_tpl = 7;
+  bool is_active = 8;
+  int64 version = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message ListNotificationsRequest {
+  bool unread_only = 1;
+  int32 page_size = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+  string cursor = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message ListNotificationsResponse {
+  repeated NotificationItem items = 1;
+  int64 unread_count = 2;
+  string next_cursor = 3;
+  bool has_next_page = 4;
+}
+
+message MarkAsReadRequest {
+  string notification_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message MarkAsReadResponse {
+  NotificationItem item = 1;
+}
+
+message MarkAllAsReadRequest {}
+
+message MarkAllAsReadResponse {
+  int64 updated_count = 1;
+}
+
+message ListTemplatesRequest {
+  string template_key = 1 [(buf.validate.field).string.max_len = 128];
+}
+
+message ListTemplatesResponse {
+  repeated NotificationTemplate items = 1;
+}
+
+message UpsertTemplateRequest {
+  string template_key = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+      pattern: "^[a-z0-9][a-z0-9._-]{0,127}$"
+    }
+  ];
+  string channel = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "email",
+        "in_app",
+        "webhook"
+      ]
+    }
+  ];
+  string locale = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 16
+    }
+  ];
+  string subject_tpl = 4 [(buf.validate.field).string.max_len = 512];
+  string body_tpl = 5 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 65536
+    }
+  ];
+  bool is_active = 6;
+  bool global_scope = 7;
+}
+
+message UpsertTemplateResponse {
+  NotificationTemplate item = 1;
+}
+
+service NotificationService {
+  rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc MarkAsRead(MarkAsReadRequest) returns (MarkAsReadResponse);
+  rpc MarkAllAsRead(MarkAllAsReadRequest) returns (MarkAllAsReadResponse);
+  rpc ListTemplates(ListTemplatesRequest) returns (ListTemplatesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc UpsertTemplate(UpsertTemplateRequest) returns (UpsertTemplateResponse);
+}

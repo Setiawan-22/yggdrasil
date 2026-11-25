@@ -1,0 +1,162 @@
+syntax = "proto3";
+
+package ygg.config.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message DynamicConfigEntry {
+  string id = 1;
+  string tenant_id = 2;
+  string org_unit_id = 3;
+  string config_key = 4;
+  string value_type = 5;
+  string value_json = 6;
+  bool is_feature_flag = 7;
+  string description = 8;
+  int64 version = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message SecretMetadata {
+  string id = 1;
+  string tenant_id = 2;
+  string secret_key = 3;
+  int32 kek_version = 4;
+  string description = 5;
+  string masked_preview = 6;
+  int64 version = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message ListConfigsRequest {
+  string key_prefix = 1 [(buf.validate.field).string.max_len = 128];
+  bool feature_flags_only = 2;
+}
+
+message ListConfigsResponse {
+  repeated DynamicConfigEntry items = 1;
+}
+
+message UpsertConfigRequest {
+  string org_unit_id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string config_key = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+      pattern: "^[a-z0-9][a-z0-9._-]{0,127}$"
+    }
+  ];
+  string value_type = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "bool",
+        "int",
+        "string",
+        "json"
+      ]
+    }
+  ];
+  string value_json = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 65536
+    }
+  ];
+  bool is_feature_flag = 5;
+  string description = 6 [(buf.validate.field).string.max_len = 512];
+  bool global_scope = 7;
+}
+
+message UpsertConfigResponse {
+  DynamicConfigEntry item = 1;
+}
+
+message DeleteConfigRequest {
+  string org_unit_id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string config_key = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+      pattern: "^[a-z0-9][a-z0-9._-]{0,127}$"
+    }
+  ];
+  bool global_scope = 3;
+}
+
+message DeleteConfigResponse {}
+
+message ListSecretsRequest {}
+
+message ListSecretsResponse {
+  repeated SecretMetadata items = 1;
+}
+
+message PutSecretRequest {
+  string secret_key = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+      pattern: "^[a-z0-9][a-z0-9._:/-]{0,127}$"
+    }
+  ];
+  string plaintext = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 65536
+    }
+  ];
+  string description = 3 [(buf.validate.field).string.max_len = 512];
+}
+
+message PutSecretResponse {
+  SecretMetadata item = 1;
+}
+
+message DeleteSecretRequest {
+  string secret_key = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+      pattern: "^[a-z0-9][a-z0-9._:/-]{0,127}$"
+    }
+  ];
+}
+
+message DeleteSecretResponse {}
+
+message RotateSecretsRequest {
+  int32 old_kek_version = 1 [(buf.validate.field).int32.gte = 1];
+}
+
+message RotateSecretsResponse {
+  int32 rotated_count = 1;
+}
+
+service ConfigService {
+  rpc ListConfigs(ListConfigsRequest) returns (ListConfigsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc UpsertConfig(UpsertConfigRequest) returns (UpsertConfigResponse);
+  rpc DeleteConfig(DeleteConfigRequest) returns (DeleteConfigResponse);
+  rpc ListSecrets(ListSecretsRequest) returns (ListSecretsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc PutSecret(PutSecretRequest) returns (PutSecretResponse);
+  rpc DeleteSecret(DeleteSecretRequest) returns (DeleteSecretResponse);
+  rpc RotateSecrets(RotateSecretsRequest) returns (RotateSecretsResponse);
+}

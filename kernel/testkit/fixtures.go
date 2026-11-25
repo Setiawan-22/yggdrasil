@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Setiawan-22/yggdrasil/kernel/db"
 	"github.com/Setiawan-22/yggdrasil/kernel/iam"
@@ -560,4 +561,35 @@ func formatTenantSlug(prefix, token string) string {
 		clean = "t"
 	}
 	return clean + "-" + token
+}
+
+// SignTestJWT issues a short-lived signed HS256 JWT matching p for integration tests.
+func SignTestJWT(t *testing.T, p iam.Principal, secret []byte) string {
+	t.Helper()
+	now := time.Now().UTC()
+	claims := iam.JWTClaims{
+		Sub:   p.UserID.String(),
+		Pt:    string(p.PrincipalType),
+		Roles: slices.Clone(p.Roles),
+		Jti:   MustUUIDv7(t).String(),
+		Iat:   now.Unix(),
+		Exp:   now.Add(15 * time.Minute).Unix(),
+	}
+	if p.TenantID != uuid.Nil {
+		claims.Tid = p.TenantID.String()
+	}
+	if p.OrgUnitID != uuid.Nil {
+		claims.Oid = p.OrgUnitID.String()
+	}
+	if p.MembershipID != uuid.Nil {
+		claims.Mid = p.MembershipID.String()
+	}
+	if p.SessionID != uuid.Nil {
+		claims.Sid = p.SessionID.String()
+	}
+	tok, err := iam.SignJWT(claims, secret)
+	if err != nil {
+		t.Fatalf("testkit.SignTestJWT: %v", err)
+	}
+	return tok
 }
