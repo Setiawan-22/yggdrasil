@@ -23,6 +23,13 @@ var forbiddenAuditCredentialFields = map[string]struct{}{
 	"key_hash":           {},
 }
 
+var maskedAuditSecretFields = map[string]struct{}{
+	"ciphertext":    {},
+	"nonce":         {},
+	"encrypted_dek": {},
+	"dek_nonce":     {},
+}
+
 // AssertRLSIsolated verifies strict PostgreSQL Row-Level Security isolation:
 //  1. tenantATx sees > 0 rows
 //  2. tenantBTx sees 0 rows
@@ -185,8 +192,16 @@ func findForbiddenJSONKey(v any) (string, bool) {
 	switch node := v.(type) {
 	case map[string]any:
 		for k, child := range node {
-			if _, forbidden := forbiddenAuditCredentialFields[strings.ToLower(k)]; forbidden {
+			lowerKey := strings.ToLower(k)
+			if _, forbidden := forbiddenAuditCredentialFields[lowerKey]; forbidden {
 				return k, true
+			}
+			if _, masked := maskedAuditSecretFields[lowerKey]; masked {
+				strVal, isStr := child.(string)
+				if !isStr || strVal != "[REDACTED]" {
+					return k, true
+				}
+				continue
 			}
 			if leaked, ok := findForbiddenJSONKey(child); ok {
 				return leaked, true

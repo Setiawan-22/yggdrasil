@@ -13,7 +13,7 @@ import (
 )
 
 const listAuditLogsByRecordID = `-- name: ListAuditLogsByRecordID :many
-SELECT seq, id, tenant_id, user_id, principal_type, trace_id, schema_name, table_name, record_id, action, old_data, new_data, created_at FROM core.audit_logs
+SELECT seq, id, tenant_id, user_id, principal_type, trace_id, schema_name, table_name, record_id, action, old_data, new_data, created_at, actor_user_id FROM core.audit_logs
 WHERE record_id = $1
 ORDER BY seq ASC
 `
@@ -41,6 +41,7 @@ func (q *Queries) ListAuditLogsByRecordID(ctx context.Context, recordID uuid.Nul
 			&i.OldData,
 			&i.NewData,
 			&i.CreatedAt,
+			&i.ActorUserID,
 		); err != nil {
 			return nil, err
 		}
@@ -53,7 +54,7 @@ func (q *Queries) ListAuditLogsByRecordID(ctx context.Context, recordID uuid.Nul
 }
 
 const listAuditLogsByTenant = `-- name: ListAuditLogsByTenant :many
-SELECT seq, id, tenant_id, user_id, principal_type, trace_id, schema_name, table_name, record_id, action, old_data, new_data, created_at FROM core.audit_logs
+SELECT seq, id, tenant_id, user_id, principal_type, trace_id, schema_name, table_name, record_id, action, old_data, new_data, created_at, actor_user_id FROM core.audit_logs
 WHERE tenant_id = $1
 ORDER BY seq DESC
 LIMIT $2
@@ -87,6 +88,7 @@ func (q *Queries) ListAuditLogsByTenant(ctx context.Context, arg ListAuditLogsBy
 			&i.OldData,
 			&i.NewData,
 			&i.CreatedAt,
+			&i.ActorUserID,
 		); err != nil {
 			return nil, err
 		}
@@ -99,7 +101,7 @@ func (q *Queries) ListAuditLogsByTenant(ctx context.Context, arg ListAuditLogsBy
 }
 
 const listAuditLogsByTraceID = `-- name: ListAuditLogsByTraceID :many
-SELECT seq, id, tenant_id, user_id, principal_type, trace_id, schema_name, table_name, record_id, action, old_data, new_data, created_at FROM core.audit_logs
+SELECT seq, id, tenant_id, user_id, principal_type, trace_id, schema_name, table_name, record_id, action, old_data, new_data, created_at, actor_user_id FROM core.audit_logs
 WHERE trace_id = $1
 ORDER BY seq ASC
 `
@@ -127,6 +129,7 @@ func (q *Queries) ListAuditLogsByTraceID(ctx context.Context, traceID pgtype.Tex
 			&i.OldData,
 			&i.NewData,
 			&i.CreatedAt,
+			&i.ActorUserID,
 		); err != nil {
 			return nil, err
 		}

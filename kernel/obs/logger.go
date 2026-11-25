@@ -84,6 +84,7 @@ func isSensitiveKey(key string) bool {
 		"token", "access_token", "refresh_token", "csrf_token", "session_token", "auth_token",
 		"token_hash", "refresh_token_hash", "csrf_token_hash", "key_hash",
 		"api_key", "apikey", "private_key", "signing_key",
+		"ciphertext", "encrypted_dek", "dek_nonce", "plaintext", "master_key",
 		"authorization", "cookie", "set_cookie", "set-cookie", "credentials", "credential":
 		return true
 	}
