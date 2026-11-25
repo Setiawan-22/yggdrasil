@@ -1,0 +1,271 @@
+syntax = "proto3";
+
+package ygg.workflow.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message WorkflowStateNode {
+  string key = 1;
+  string label = 2;
+  string i18n_key = 3;
+  bool is_initial = 4;
+  bool is_terminal = 5;
+  string category = 6;
+}
+
+message WorkflowTransitionEdge {
+  string key = 1;
+  string label = 2;
+  string i18n_key = 3;
+  string from_state = 4;
+  string to_state = 5;
+  string approval_state = 6;
+  string reject_state = 7;
+  string required_permission = 8;
+  bool has_active_approval_policy = 9;
+}
+
+message ApprovalStep {
+  int32 step_order = 1 [(buf.validate.field).int32.gte = 1];
+  string required_role = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 64
+    }
+  ];
+  string assignee_membership_id = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string label = 4 [(buf.validate.field).string.max_len = 128];
+}
+
+message ApprovalPolicy {
+  string id = 1;
+  string tenant_id = 2;
+  string org_unit_id = 3;
+  string workflow_key = 4;
+  string transition_key = 5;
+  string name = 6;
+  string condition_json = 7;
+  repeated ApprovalStep steps = 8;
+  bool is_active = 9;
+  int64 version = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message WorkflowDefinitionGraph {
+  string workflow_key = 1;
+  string entity_type = 2;
+  int32 def_version = 3;
+  string checksum = 4;
+  repeated WorkflowStateNode states = 5;
+  repeated WorkflowTransitionEdge transitions = 6;
+  repeated ApprovalPolicy active_policies = 7;
+}
+
+message ApprovalTask {
+  string id = 1;
+  string tenant_id = 2;
+  string instance_id = 3;
+  string policy_id = 4;
+  int32 step_order = 5;
+  string required_role = 6;
+  string assignee_membership_id = 7;
+  string decision = 8;
+  string decided_by_membership_id = 9;
+  string comment = 10;
+  google.protobuf.Timestamp decided_at = 11;
+  int64 version = 12;
+  google.protobuf.Timestamp created_at = 13;
+  string workflow_key = 14;
+  string entity_type = 15;
+  string entity_id = 16;
+  string current_state = 17;
+}
+
+message WorkflowInstance {
+  string id = 1;
+  string tenant_id = 2;
+  string org_unit_id = 3;
+  string workflow_key = 4;
+  int32 def_version = 5;
+  string entity_type = 6;
+  string entity_id = 7;
+  string current_state = 8;
+  string status = 9;
+  int32 current_step_order = 10;
+  int64 version = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+}
+
+message GetDefinitionGraphRequest {
+  string workflow_key = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  int32 def_version = 2 [(buf.validate.field).int32.gte = 0];
+}
+
+message GetDefinitionGraphResponse {
+  WorkflowDefinitionGraph graph = 1;
+}
+
+message GetInstanceProgressRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string entity_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message GetInstanceProgressResponse {
+  WorkflowInstance instance = 1;
+  WorkflowDefinitionGraph graph = 2;
+  repeated ApprovalTask tasks = 3;
+}
+
+message TransitionEntityRequest {
+  string workflow_key = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string entity_type = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string entity_id = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string org_unit_id = 4 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string transition_key = 5 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string payload_json = 6 [(buf.validate.field).string.max_len = 65536];
+  int64 expected_version = 7 [(buf.validate.field).int64.gte = 0];
+}
+
+message TransitionEntityResponse {
+  WorkflowInstance instance = 1;
+  repeated ApprovalTask tasks = 2;
+  bool approval_required = 3;
+}
+
+message ListApprovalPoliciesRequest {
+  string workflow_key = 1 [(buf.validate.field).string.max_len = 128];
+}
+
+message ListApprovalPoliciesResponse {
+  repeated ApprovalPolicy items = 1;
+}
+
+message UpsertApprovalPolicyRequest {
+  string id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string org_unit_id = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string workflow_key = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string transition_key = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string name = 5 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string condition_json = 6 [(buf.validate.field).string.max_len = 65536];
+  repeated ApprovalStep steps = 7 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 10
+  }];
+  bool is_active = 8;
+  int64 expected_version = 9 [(buf.validate.field).int64.gte = 0];
+}
+
+message UpsertApprovalPolicyResponse {
+  ApprovalPolicy item = 1;
+}
+
+message ListPendingApprovalsRequest {
+  string workflow_key = 1 [(buf.validate.field).string.max_len = 128];
+}
+
+message ListPendingApprovalsResponse {
+  repeated ApprovalTask items = 1;
+}
+
+message DecideApprovalRequest {
+  string task_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  bool approve = 2;
+  string comment = 3 [(buf.validate.field).string.max_len = 1024];
+  int64 expected_version = 4 [(buf.validate.field).int64.gte = 0];
+}
+
+message DecideApprovalResponse {
+  WorkflowInstance instance = 1;
+  ApprovalTask task = 2;
+  repeated ApprovalTask all_tasks = 3;
+}
+
+service WorkflowService {
+  rpc GetDefinitionGraph(GetDefinitionGraphRequest) returns (GetDefinitionGraphResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetInstanceProgress(GetInstanceProgressRequest) returns (GetInstanceProgressResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc TransitionEntity(TransitionEntityRequest) returns (TransitionEntityResponse);
+  rpc ListApprovalPolicies(ListApprovalPoliciesRequest) returns (ListApprovalPoliciesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc UpsertApprovalPolicy(UpsertApprovalPolicyRequest) returns (UpsertApprovalPolicyResponse);
+  rpc ListPendingApprovals(ListPendingApprovalsRequest) returns (ListPendingApprovalsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc DecideApproval(DecideApprovalRequest) returns (DecideApprovalResponse);
+}
