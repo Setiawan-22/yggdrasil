@@ -223,7 +223,7 @@ INSERT INTO core.sessions (
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8, $9, now(), $10
 )
-RETURNING id, user_id, active_tenant_id, active_org_unit_id, token_hash, refresh_token_hash, csrf_token_hash, user_agent, ip_address, last_seen_at, expires_at, revoked_at, created_at
+RETURNING id, user_id, active_tenant_id, active_org_unit_id, token_hash, refresh_token_hash, csrf_token_hash, user_agent, ip_address, last_seen_at, expires_at, revoked_at, created_at, impersonated_by_user_id, impersonation_reason, impersonation_expires_at
 `
 
 type CreateSessionParams struct {
@@ -267,12 +267,15 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) (C
 		&i.ExpiresAt,
 		&i.RevokedAt,
 		&i.CreatedAt,
+		&i.ImpersonatedByUserID,
+		&i.ImpersonationReason,
+		&i.ImpersonationExpiresAt,
 	)
 	return i, err
 }
 
 const getSessionByRefreshTokenHash = `-- name: GetSessionByRefreshTokenHash :one
-SELECT id, user_id, active_tenant_id, active_org_unit_id, token_hash, refresh_token_hash, csrf_token_hash, user_agent, ip_address, last_seen_at, expires_at, revoked_at, created_at FROM core.sessions
+SELECT id, user_id, active_tenant_id, active_org_unit_id, token_hash, refresh_token_hash, csrf_token_hash, user_agent, ip_address, last_seen_at, expires_at, revoked_at, created_at, impersonated_by_user_id, impersonation_reason, impersonation_expires_at FROM core.sessions
 WHERE refresh_token_hash = $1
   AND revoked_at IS NULL
   AND expires_at > now()
@@ -295,12 +298,15 @@ func (q *Queries) GetSessionByRefreshTokenHash(ctx context.Context, refreshToken
 		&i.ExpiresAt,
 		&i.RevokedAt,
 		&i.CreatedAt,
+		&i.ImpersonatedByUserID,
+		&i.ImpersonationReason,
+		&i.ImpersonationExpiresAt,
 	)
 	return i, err
 }
 
 const getSessionByTokenHash = `-- name: GetSessionByTokenHash :one
-SELECT id, user_id, active_tenant_id, active_org_unit_id, token_hash, refresh_token_hash, csrf_token_hash, user_agent, ip_address, last_seen_at, expires_at, revoked_at, created_at FROM core.sessions
+SELECT id, user_id, active_tenant_id, active_org_unit_id, token_hash, refresh_token_hash, csrf_token_hash, user_agent, ip_address, last_seen_at, expires_at, revoked_at, created_at, impersonated_by_user_id, impersonation_reason, impersonation_expires_at FROM core.sessions
 WHERE token_hash = $1
   AND revoked_at IS NULL
   AND expires_at > now()
@@ -323,6 +329,9 @@ func (q *Queries) GetSessionByTokenHash(ctx context.Context, tokenHash string) (
 		&i.ExpiresAt,
 		&i.RevokedAt,
 		&i.CreatedAt,
+		&i.ImpersonatedByUserID,
+		&i.ImpersonationReason,
+		&i.ImpersonationExpiresAt,
 	)
 	return i, err
 }
@@ -437,7 +446,7 @@ SET token_hash = $2,
     last_seen_at = now(),
     expires_at = $5
 WHERE id = $1 AND revoked_at IS NULL
-RETURNING id, user_id, active_tenant_id, active_org_unit_id, token_hash, refresh_token_hash, csrf_token_hash, user_agent, ip_address, last_seen_at, expires_at, revoked_at, created_at
+RETURNING id, user_id, active_tenant_id, active_org_unit_id, token_hash, refresh_token_hash, csrf_token_hash, user_agent, ip_address, last_seen_at, expires_at, revoked_at, created_at, impersonated_by_user_id, impersonation_reason, impersonation_expires_at
 `
 
 type RotateSessionTokensParams struct {
@@ -471,6 +480,9 @@ func (q *Queries) RotateSessionTokens(ctx context.Context, arg RotateSessionToke
 		&i.ExpiresAt,
 		&i.RevokedAt,
 		&i.CreatedAt,
+		&i.ImpersonatedByUserID,
+		&i.ImpersonationReason,
+		&i.ImpersonationExpiresAt,
 	)
 	return i, err
 }
@@ -503,7 +515,7 @@ SET active_tenant_id = $2,
     active_org_unit_id = $3,
     last_seen_at = now()
 WHERE id = $1 AND revoked_at IS NULL
-RETURNING id, user_id, active_tenant_id, active_org_unit_id, token_hash, refresh_token_hash, csrf_token_hash, user_agent, ip_address, last_seen_at, expires_at, revoked_at, created_at
+RETURNING id, user_id, active_tenant_id, active_org_unit_id, token_hash, refresh_token_hash, csrf_token_hash, user_agent, ip_address, last_seen_at, expires_at, revoked_at, created_at, impersonated_by_user_id, impersonation_reason, impersonation_expires_at
 `
 
 type UpdateSessionTenantBranchParams struct {
@@ -529,6 +541,9 @@ func (q *Queries) UpdateSessionTenantBranch(ctx context.Context, arg UpdateSessi
 		&i.ExpiresAt,
 		&i.RevokedAt,
 		&i.CreatedAt,
+		&i.ImpersonatedByUserID,
+		&i.ImpersonationReason,
+		&i.ImpersonationExpiresAt,
 	)
 	return i, err
 }

@@ -1161,3 +1161,122 @@ func TestCompositeTenantFKAndOrgUnitsLtreeHierarchy(t *testing.T) {
 		t.Fatalf("expected explicit cycle detection error message, got: %v", err)
 	}
 }
+
+func TestActorUserIDAuditPropagation(t *testing.T) {
+	pool := mustPool(t, 2)
+	tm := mustTxManager(t, pool, obs.NewLogger(&bytes.Buffer{}, slog.LevelInfo))
+	ctx := context.Background()
+
+	targetUserID := mustNewV7(t)
+	adminUserID := mustNewV7(t)
+	tok := shortSlugToken(targetUserID)
+
+	if err := tm.WithinSystemTx(ctx, "actor-seed-"+tok, uuid.Nil, func(tx pgx.Tx) error {
+		q := db.New(tx)
+		for _, spec := range []struct {
+			id    uuid.UUID
+			email string
+			name  string
+		}{
+			{targetUserID, fmt.Sprintf("target-%s@ygg.test", tok), "Target User"},
+			{adminUserID, fmt.Sprintf("admin-%s@ygg.test", tok), "Admin Actor"},
+		} {
+			if _, err := q.CreateUser(ctx, db.CreateUserParams{
+				ID:           spec.id,
+				Email:        spec.email,
+				PasswordHash: "$argon2id$v=19$m=65536,t=3,p=2$SALT$HASH",
+				DisplayName:  spec.name,
+				Locale:       "en-US",
+				Timezone:     "UTC",
+				IsActive:     true,
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
+		t.Fatalf("seed users: %v", err)
+	}
+
+	tenantID, orgUnitID := seedTenantAndOrg(t, ctx, tm, targetUserID, "act")
+	impTrace := "imp-trace-" + tok
+
+	var impGroupID uuid.UUID
+	if err := tm.WithinTx(ctx, txmanager.TxContext{
+		TenantID:      tenantID,
+		UserID:        targetUserID,
+		ActorUserID:   adminUserID,
+		TraceID:       impTrace,
+		PrincipalType: txmanager.PrincipalUser,
+	}, func(tx pgx.Tx) error {
+		impGroupID = mustNewV7(t)
+		_, err := db.New(tx).CreateGroup(ctx, db.CreateGroupParams{
+			ID:        impGroupID,
+			TenantID:  tenantID,
+			OrgUnitID: uuid.NullUUID{UUID: orgUnitID, Valid: true},
+			Code:      "IMP_" + tok,
+			Name:      "Impersonated Action Group",
+			Roles:     []string{"viewer"},
+			CreatedBy: uuid.NullUUID{UUID: targetUserID, Valid: true},
+			UpdatedBy: uuid.NullUUID{UUID: targetUserID, Valid: true},
+		})
+		return err
+	}); err != nil {
+		t.Fatalf("impersonated group create: %v", err)
+	}
+
+	normalTrace := "norm-trace-" + tok
+	var normGroupID uuid.UUID
+	if err := tm.WithinTx(ctx, txmanager.TxContext{
+		TenantID:      tenantID,
+		UserID:        targetUserID,
+		TraceID:       normalTrace,
+		PrincipalType: txmanager.PrincipalUser,
+	}, func(tx pgx.Tx) error {
+		normGroupID = mustNewV7(t)
+		_, err := db.New(tx).CreateGroup(ctx, db.CreateGroupParams{
+			ID:        normGroupID,
+			TenantID:  tenantID,
+			OrgUnitID: uuid.NullUUID{UUID: orgUnitID, Valid: true},
+			Code:      "NORM_" + tok,
+			Name:      "Normal Action Group",
+			Roles:     []string{"viewer"},
+			CreatedBy: uuid.NullUUID{UUID: targetUserID, Valid: true},
+			UpdatedBy: uuid.NullUUID{UUID: targetUserID, Valid: true},
+		})
+		return err
+	}); err != nil {
+		t.Fatalf("normal group create: %v", err)
+	}
+
+	if err := tm.WithinSystemTx(ctx, "verify-actor-"+tok, uuid.Nil, func(tx pgx.Tx) error {
+		q := db.New(tx)
+		impLogs, err := q.ListAuditLogsByRecordID(ctx, uuid.NullUUID{UUID: impGroupID, Valid: true})
+		if err != nil {
+			return err
+		}
+		if len(impLogs) != 1 {
+			return fmt.Errorf("expected 1 impersonated audit log, got %d", len(impLogs))
+		}
+		if !impLogs[0].UserID.Valid || impLogs[0].UserID.UUID != targetUserID {
+			return fmt.Errorf("expected user_id=%s, got %+v", targetUserID, impLogs[0].UserID)
+		}
+		if !impLogs[0].ActorUserID.Valid || impLogs[0].ActorUserID.UUID != adminUserID {
+			return fmt.Errorf("expected actor_user_id=%s, got %+v", adminUserID, impLogs[0].ActorUserID)
+		}
+
+		normLogs, err := q.ListAuditLogsByRecordID(ctx, uuid.NullUUID{UUID: normGroupID, Valid: true})
+		if err != nil {
+			return err
+		}
+		if len(normLogs) != 1 {
+			return fmt.Errorf("expected 1 normal audit log, got %d", len(normLogs))
+		}
+		if normLogs[0].ActorUserID.Valid {
+			return fmt.Errorf("expected NULL actor_user_id for normal action, got %+v", normLogs[0].ActorUserID)
+		}
+		return nil
+	}); err != nil {
+		t.Fatalf("verify actor_user_id audit logs: %v", err)
+	}
+}

@@ -76,6 +76,42 @@ type CoreApiKey struct {
 	CreatedBy        uuid.NullUUID
 }
 
+type CoreApprovalPolicy struct {
+	ID            uuid.UUID
+	TenantID      uuid.UUID
+	OrgUnitID     uuid.NullUUID
+	WorkflowKey   string
+	TransitionKey string
+	Name          string
+	ConditionJson []byte
+	StepsJson     []byte
+	IsActive      bool
+	Version       int64
+	CreatedAt     pgtype.Timestamptz
+	UpdatedAt     pgtype.Timestamptz
+	CreatedBy     uuid.NullUUID
+	UpdatedBy     uuid.NullUUID
+	DeletedAt     pgtype.Timestamptz
+}
+
+type CoreApprovalTask struct {
+	ID                    uuid.UUID
+	TenantID              uuid.UUID
+	InstanceID            uuid.UUID
+	PolicyID              uuid.UUID
+	StepOrder             int32
+	RequiredRole          string
+	AssigneeMembershipID  uuid.NullUUID
+	Decision              string
+	DecidedByMembershipID uuid.NullUUID
+	Comment               pgtype.Text
+	DecidedAt             pgtype.Timestamptz
+	Version               int64
+	CreatedAt             pgtype.Timestamptz
+	UpdatedAt             pgtype.Timestamptz
+	DeletedAt             pgtype.Timestamptz
+}
+
 type CoreAuditLog struct {
 	Seq           int64
 	ID            uuid.UUID
@@ -90,6 +126,7 @@ type CoreAuditLog struct {
 	OldData       []byte
 	NewData       []byte
 	CreatedAt     pgtype.Timestamptz
+	ActorUserID   uuid.NullUUID
 }
 
 type CoreAuditLogs202611 struct {
@@ -184,6 +221,31 @@ type CoreCedarPolicy struct {
 	DeletedAt   pgtype.Timestamptz
 }
 
+type CoreClusterLease struct {
+	LeaseKey     string
+	HolderID     string
+	FencingToken int64
+	AcquiredAt   pgtype.Timestamptz
+	ExpiresAt    pgtype.Timestamptz
+}
+
+type CoreDynamicConfig struct {
+	ID            uuid.UUID
+	TenantID      uuid.NullUUID
+	OrgUnitID     uuid.NullUUID
+	ConfigKey     string
+	ValueType     string
+	ValueJson     []byte
+	IsFeatureFlag bool
+	Description   pgtype.Text
+	Version       int64
+	CreatedAt     pgtype.Timestamptz
+	UpdatedAt     pgtype.Timestamptz
+	CreatedBy     uuid.NullUUID
+	UpdatedBy     uuid.NullUUID
+	DeletedAt     pgtype.Timestamptz
+}
+
 type CoreFile struct {
 	ID            uuid.UUID
 	TenantID      uuid.UUID
@@ -229,6 +291,41 @@ type CoreGroupMember struct {
 	CreatedBy    uuid.NullUUID
 	UpdatedBy    uuid.NullUUID
 	DeletedAt    pgtype.Timestamptz
+}
+
+type CoreNotification struct {
+	ID                    uuid.UUID
+	TenantID              uuid.UUID
+	RecipientMembershipID uuid.NullUUID
+	RecipientAddress      pgtype.Text
+	Channel               string
+	TemplateKey           pgtype.Text
+	Title                 string
+	Body                  string
+	PayloadJson           []byte
+	Status                string
+	ReadAt                pgtype.Timestamptz
+	ErrorMessage          pgtype.Text
+	TraceID               string
+	CreatedAt             pgtype.Timestamptz
+	UpdatedAt             pgtype.Timestamptz
+}
+
+type CoreNotificationTemplate struct {
+	ID          uuid.UUID
+	TenantID    uuid.NullUUID
+	TemplateKey string
+	Channel     string
+	Locale      string
+	SubjectTpl  string
+	BodyTpl     string
+	IsActive    bool
+	Version     int64
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+	CreatedBy   uuid.NullUUID
+	UpdatedBy   uuid.NullUUID
+	DeletedAt   pgtype.Timestamptz
 }
 
 type CoreOrgUnit struct {
@@ -384,19 +481,22 @@ type CoreServiceAccount struct {
 }
 
 type CoreSession struct {
-	ID               uuid.UUID
-	UserID           uuid.UUID
-	ActiveTenantID   uuid.NullUUID
-	ActiveOrgUnitID  uuid.NullUUID
-	TokenHash        string
-	RefreshTokenHash pgtype.Text
-	CsrfTokenHash    pgtype.Text
-	UserAgent        pgtype.Text
-	IpAddress        *netip.Addr
-	LastSeenAt       pgtype.Timestamptz
-	ExpiresAt        pgtype.Timestamptz
-	RevokedAt        pgtype.Timestamptz
-	CreatedAt        pgtype.Timestamptz
+	ID                     uuid.UUID
+	UserID                 uuid.UUID
+	ActiveTenantID         uuid.NullUUID
+	ActiveOrgUnitID        uuid.NullUUID
+	TokenHash              string
+	RefreshTokenHash       pgtype.Text
+	CsrfTokenHash          pgtype.Text
+	UserAgent              pgtype.Text
+	IpAddress              *netip.Addr
+	LastSeenAt             pgtype.Timestamptz
+	ExpiresAt              pgtype.Timestamptz
+	RevokedAt              pgtype.Timestamptz
+	CreatedAt              pgtype.Timestamptz
+	ImpersonatedByUserID   uuid.NullUUID
+	ImpersonationReason    pgtype.Text
+	ImpersonationExpiresAt pgtype.Timestamptz
 }
 
 type CoreTenant struct {
@@ -447,4 +547,54 @@ type CoreUser struct {
 	CreatedAt       pgtype.Timestamptz
 	UpdatedAt       pgtype.Timestamptz
 	DeletedAt       pgtype.Timestamptz
+}
+
+type CoreVaultSecret struct {
+	ID           uuid.UUID
+	TenantID     uuid.UUID
+	SecretKey    string
+	Ciphertext   []byte
+	Nonce        []byte
+	EncryptedDek []byte
+	DekNonce     []byte
+	KekVersion   int32
+	Description  pgtype.Text
+	Version      int64
+	CreatedAt    pgtype.Timestamptz
+	UpdatedAt    pgtype.Timestamptz
+	CreatedBy    uuid.NullUUID
+	UpdatedBy    uuid.NullUUID
+	DeletedAt    pgtype.Timestamptz
+}
+
+type CoreWorkflowDefinition struct {
+	ID          uuid.UUID
+	TenantID    uuid.NullUUID
+	WorkflowKey string
+	EntityType  string
+	DefVersion  int32
+	GraphJson   []byte
+	Checksum    string
+	IsActive    bool
+	CreatedAt   pgtype.Timestamptz
+	UpdatedAt   pgtype.Timestamptz
+}
+
+type CoreWorkflowInstance struct {
+	ID               uuid.UUID
+	TenantID         uuid.UUID
+	OrgUnitID        uuid.NullUUID
+	WorkflowKey      string
+	DefVersion       int32
+	EntityType       string
+	EntityID         uuid.UUID
+	CurrentState     string
+	Status           string
+	CurrentStepOrder int32
+	Version          int64
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+	CreatedBy        uuid.NullUUID
+	UpdatedBy        uuid.NullUUID
+	DeletedAt        pgtype.Timestamptz
 }

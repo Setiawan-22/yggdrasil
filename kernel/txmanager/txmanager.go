@@ -35,6 +35,7 @@ func (p PrincipalType) Valid() bool {
 type TxContext struct {
 	TenantID      uuid.UUID
 	UserID        uuid.UUID
+	ActorUserID   uuid.UUID
 	TraceID       string
 	PrincipalType PrincipalType
 }
@@ -64,7 +65,8 @@ const setSessionContextSQL = `SELECT
 	set_config('app.tenant_id', $1, true),
 	set_config('app.user_id', $2, true),
 	set_config('app.trace_id', $3, true),
-	set_config('app.principal_type', $4, true)`
+	set_config('app.principal_type', $4, true),
+	set_config('app.actor_user_id', $5, true)`
 
 // ValidateTraceID enforces 1..64 printable ASCII bytes (0x21..0x7e) on trace IDs.
 func ValidateTraceID(traceID string) error {
@@ -99,7 +101,12 @@ func (m *TxManager) WithinTx(ctx context.Context, tc TxContext, fn func(pgx.Tx) 
 		return errors.New("txmanager: invalid principal_type")
 	}
 
-	return m.runTx(ctx, tc.TenantID.String(), tc.UserID.String(), tc.TraceID, string(tc.PrincipalType), fn)
+	actorUserIDStr := ""
+	if tc.ActorUserID != uuid.Nil {
+		actorUserIDStr = tc.ActorUserID.String()
+	}
+
+	return m.runTx(ctx, tc.TenantID.String(), tc.UserID.String(), tc.TraceID, string(tc.PrincipalType), actorUserIDStr, fn)
 }
 
 // WithinSystemTx executes fn inside a System-principal transaction with empty
@@ -123,7 +130,7 @@ func (m *TxManager) WithinSystemTx(ctx context.Context, traceID string, userID u
 		userIDStr = userID.String()
 	}
 
-	return m.runTx(ctx, "", userIDStr, traceID, string(PrincipalSystem), fn)
+	return m.runTx(ctx, "", userIDStr, traceID, string(PrincipalSystem), "", fn)
 }
 
 // Ping verifies database connectivity for readiness checks (/readyz).
@@ -143,6 +150,7 @@ func (m *TxManager) runTx(
 	userID string,
 	traceID string,
 	principalType string,
+	actorUserID string,
 	fn func(pgx.Tx) error,
 ) error {
 	tx, err := m.pool.Begin(ctx)
@@ -164,7 +172,7 @@ func (m *TxManager) runTx(
 		m.rollback(rbCtx, tx, "txmanager rollback failed", traceID, tenantID, userID)
 	}()
 
-	if _, err := tx.Exec(ctx, setSessionContextSQL, tenantID, userID, traceID, principalType); err != nil {
+	if _, err := tx.Exec(ctx, setSessionContextSQL, tenantID, userID, traceID, principalType, actorUserID); err != nil {
 		return fmt.Errorf("txmanager: set session context: %w", err)
 	}
 

@@ -128,6 +128,11 @@ func InvalidStateTransition(i18nKey string) *Error {
 	return newContractError("INVALID_STATE_TRANSITION", connect.CodeFailedPrecondition, i18nKey, "err.workflow.invalid_transition", false)
 }
 
+// RateLimited constructs a retryable RATE_LIMITED (ResourceExhausted) error.
+func RateLimited(i18nKey string) *Error {
+	return newContractError("RATE_LIMITED", connect.CodeResourceExhausted, i18nKey, "err.resiliency.rate_limited", true)
+}
+
 // ServiceUnavailable constructs a retryable SERVICE_UNAVAILABLE (Unavailable) error.
 func ServiceUnavailable(i18nKey string) *Error {
 	return newContractError("SERVICE_UNAVAILABLE", connect.CodeUnavailable, i18nKey, "err.resiliency.unavailable", true)
@@ -156,16 +161,21 @@ var (
 	constraintMu       sync.RWMutex
 	constraintRegistry = map[string]ConstraintMapping{
 		// Core unique indexes
-		"uq_users_email_active":                  {Field: "email", Code: "ALREADY_EXISTS", I18nKey: "err.user.email_exists"},
-		"uq_tenants_slug_active":                 {Field: "slug", Code: "ALREADY_EXISTS", I18nKey: "err.tenant.slug_exists"},
-		"uq_org_units_tenant_code_active":        {Field: "code", Code: "ALREADY_EXISTS", I18nKey: "err.org_unit.code_exists"},
-		"uq_groups_tenant_code_active":           {Field: "code", Code: "ALREADY_EXISTS", I18nKey: "err.group.code_exists"},
-		"uq_tenant_memberships_active":           {Field: "user_id", Code: "ALREADY_EXISTS", I18nKey: "err.membership.already_exists"},
-		"uq_roles_tenant_code_active":            {Field: "code", Code: "ALREADY_EXISTS", I18nKey: "err.role.code_exists"},
-		"uq_cedar_policies_tenant_policy_active": {Field: "policy_id", Code: "ALREADY_EXISTS", I18nKey: "err.cedar_policy.policy_id_exists"},
-		"uq_service_accounts_tenant_name_active": {Field: "name", Code: "ALREADY_EXISTS", I18nKey: "err.service_account.name_exists"},
-		"uq_outbox_tenant_idempotency":           {Field: "idempotency_key", Code: "ALREADY_EXISTS", I18nKey: "err.outbox.duplicate_idempotency_key"},
-		"uq_files_tenant_object_key_active":      {Field: "object_key", Code: "ALREADY_EXISTS", I18nKey: "err.file.object_key_exists"},
+		"uq_users_email_active":                      {Field: "email", Code: "ALREADY_EXISTS", I18nKey: "err.user.email_exists"},
+		"uq_tenants_slug_active":                     {Field: "slug", Code: "ALREADY_EXISTS", I18nKey: "err.tenant.slug_exists"},
+		"uq_org_units_tenant_code_active":            {Field: "code", Code: "ALREADY_EXISTS", I18nKey: "err.org_unit.code_exists"},
+		"uq_groups_tenant_code_active":               {Field: "code", Code: "ALREADY_EXISTS", I18nKey: "err.group.code_exists"},
+		"uq_tenant_memberships_active":               {Field: "user_id", Code: "ALREADY_EXISTS", I18nKey: "err.membership.already_exists"},
+		"uq_roles_tenant_code_active":                {Field: "code", Code: "ALREADY_EXISTS", I18nKey: "err.role.code_exists"},
+		"uq_cedar_policies_tenant_policy_active":     {Field: "policy_id", Code: "ALREADY_EXISTS", I18nKey: "err.cedar_policy.policy_id_exists"},
+		"uq_service_accounts_tenant_name_active":     {Field: "name", Code: "ALREADY_EXISTS", I18nKey: "err.service_account.name_exists"},
+		"uq_outbox_tenant_idempotency":               {Field: "idempotency_key", Code: "ALREADY_EXISTS", I18nKey: "err.outbox.duplicate_idempotency_key"},
+		"uq_files_tenant_object_key_active":          {Field: "object_key", Code: "ALREADY_EXISTS", I18nKey: "err.file.object_key_exists"},
+		"uq_dynamic_configs_scope_key_active":        {Field: "config_key", Code: "ALREADY_EXISTS", I18nKey: "err.config.key_exists"},
+		"uq_vault_secrets_tenant_key_active":         {Field: "secret_key", Code: "ALREADY_EXISTS", I18nKey: "err.vault.secret_key_exists"},
+		"uq_workflow_definitions_scope_ver":          {Field: "workflow_key", Code: "ALREADY_EXISTS", I18nKey: "err.workflow.definition_exists"},
+		"uq_workflow_instances_tenant_entity_active": {Field: "entity_id", Code: "ALREADY_EXISTS", I18nKey: "err.workflow.instance_exists"},
+		"uq_notification_templates_scope_active":     {Field: "template_key", Code: "ALREADY_EXISTS", I18nKey: "err.notify.template_exists"},
 
 		// Core foreign key constraints
 		"fk_org_units_parent":            {Field: "parent_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
@@ -175,6 +185,14 @@ var (
 		"fk_group_members_membership":    {Field: "membership_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
 		"fk_api_keys_service_account":    {Field: "service_account_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
 		"fk_sequences_org_unit":          {Field: "org_unit_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
+		"fk_dynamic_configs_org_unit":    {Field: "org_unit_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
+		"fk_approval_policies_org_unit":  {Field: "org_unit_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
+		"fk_workflow_instances_org_unit": {Field: "org_unit_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
+		"fk_approval_tasks_instance":     {Field: "instance_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
+		"fk_approval_tasks_policy":       {Field: "policy_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
+		"fk_approval_tasks_assignee":     {Field: "assignee_membership_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
+		"fk_approval_tasks_decided_by":   {Field: "decided_by_membership_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
+		"fk_notifications_recipient":     {Field: "recipient_membership_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
 	}
 )
 
