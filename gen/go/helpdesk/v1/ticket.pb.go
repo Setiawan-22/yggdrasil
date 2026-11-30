@@ -28,11 +28,12 @@ const (
 type TicketStatus int32
 
 const (
-	TicketStatus_TICKET_STATUS_UNSPECIFIED TicketStatus = 0
-	TicketStatus_TICKET_STATUS_OPEN        TicketStatus = 1
-	TicketStatus_TICKET_STATUS_IN_PROGRESS TicketStatus = 2
-	TicketStatus_TICKET_STATUS_RESOLVED    TicketStatus = 3
-	TicketStatus_TICKET_STATUS_CLOSED      TicketStatus = 4
+	TicketStatus_TICKET_STATUS_UNSPECIFIED      TicketStatus = 0
+	TicketStatus_TICKET_STATUS_OPEN             TicketStatus = 1
+	TicketStatus_TICKET_STATUS_IN_PROGRESS      TicketStatus = 2
+	TicketStatus_TICKET_STATUS_RESOLVED         TicketStatus = 3
+	TicketStatus_TICKET_STATUS_CLOSED           TicketStatus = 4
+	TicketStatus_TICKET_STATUS_PENDING_APPROVAL TicketStatus = 5
 )
 
 // Enum value maps for TicketStatus.
@@ -43,13 +44,15 @@ var (
 		2: "TICKET_STATUS_IN_PROGRESS",
 		3: "TICKET_STATUS_RESOLVED",
 		4: "TICKET_STATUS_CLOSED",
+		5: "TICKET_STATUS_PENDING_APPROVAL",
 	}
 	TicketStatus_value = map[string]int32{
-		"TICKET_STATUS_UNSPECIFIED": 0,
-		"TICKET_STATUS_OPEN":        1,
-		"TICKET_STATUS_IN_PROGRESS": 2,
-		"TICKET_STATUS_RESOLVED":    3,
-		"TICKET_STATUS_CLOSED":      4,
+		"TICKET_STATUS_UNSPECIFIED":      0,
+		"TICKET_STATUS_OPEN":             1,
+		"TICKET_STATUS_IN_PROGRESS":      2,
+		"TICKET_STATUS_RESOLVED":         3,
+		"TICKET_STATUS_CLOSED":           4,
+		"TICKET_STATUS_PENDING_APPROVAL": 5,
 	}
 )
 
@@ -1761,13 +1764,14 @@ const file_helpdesk_v1_ticket_proto_rawDesc = "" +
 	"\bbranches\x18\x06 \x03(\v2\x1d.helpdesk.v1.BranchQueueStatsR\bbranches\"\x15\n" +
 	"\x13ListBranchesRequest\"N\n" +
 	"\x14ListBranchesResponse\x126\n" +
-	"\bbranches\x18\x01 \x03(\v2\x1a.helpdesk.v1.BranchSummaryR\bbranches*\x9a\x01\n" +
+	"\bbranches\x18\x01 \x03(\v2\x1a.helpdesk.v1.BranchSummaryR\bbranches*\xbe\x01\n" +
 	"\fTicketStatus\x12\x1d\n" +
 	"\x19TICKET_STATUS_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12TICKET_STATUS_OPEN\x10\x01\x12\x1d\n" +
 	"\x19TICKET_STATUS_IN_PROGRESS\x10\x02\x12\x1a\n" +
 	"\x16TICKET_STATUS_RESOLVED\x10\x03\x12\x18\n" +
-	"\x14TICKET_STATUS_CLOSED\x10\x042\x8f\x06\n" +
+	"\x14TICKET_STATUS_CLOSED\x10\x04\x12\"\n" +
+	"\x1eTICKET_STATUS_PENDING_APPROVAL\x10\x052\x8f\x06\n" +
 	"\rTicketService\x12P\n" +
 	"\vListTickets\x12\x1f.helpdesk.v1.ListTicketsRequest\x1a .helpdesk.v1.ListTicketsResponse\x12J\n" +
 	"\tGetTicket\x12\x1d.helpdesk.v1.GetTicketRequest\x1a\x1e.helpdesk.v1.GetTicketResponse\x12S\n" +

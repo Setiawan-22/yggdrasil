@@ -111,6 +111,67 @@ async function verifyMailpitDelivery(mailpitBaseUrl, ticketNo) {
   throw new Error(`Mailpit at ${mailpitBaseUrl} is reachable, but no email containing ${ticketNo} arrived within 20s`);
 }
 
+async function loginUserContext(browser, email, password) {
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
+  const pg = await ctx.newPage();
+  const pgErrors = [];
+  const conErrors = [];
+  let allowUnauth = true;
+
+  pg.on("pageerror", (err) => {
+    pgErrors.push(err?.stack || err?.message || String(err));
+  });
+  pg.on("console", (msg) => {
+    if (msg.type() !== "error") return;
+    const text = msg.text();
+    const locUrl = msg.location()?.url || "";
+    if (locUrl.endsWith("/favicon.ico") && text.includes("status of 404")) {
+      return;
+    }
+    if (allowUnauth && locUrl.includes("/ygg.iam.v1.AuthService/Me") && text.includes("status of 401")) {
+      return;
+    }
+    if (locUrl.includes("/ygg.workflow.v1.WorkflowService/GetInstanceProgress") && text.includes("status of 404")) {
+      return;
+    }
+    conErrors.push(`${text}${locUrl ? ` (${locUrl})` : ""}`);
+  });
+
+  await pg.goto(`${BASE_URL}/login`, { waitUntil: "networkidle" });
+  await pg.waitForSelector('input[name="email"]', { timeout: 10000 });
+  allowUnauth = false;
+  await pg.fill('input[name="email"]', email);
+  await pg.fill('input[name="password"]', password);
+  await pg.click('button[type="submit"]');
+  await pg.waitForURL((url) => url.pathname === "/", { timeout: 15000 });
+  await pg.waitForFunction(
+    () => (document.querySelector("header")?.textContent || "").includes("Acme Corp"),
+    { timeout: 15000 },
+  );
+
+  const assertClean = (label) => {
+    if (pgErrors.length > 0 || conErrors.length > 0) {
+      throw new Error(
+        `Browser error during ${label}: pageErrors=${JSON.stringify(pgErrors)}, consoleErrors=${JSON.stringify(conErrors)}`,
+      );
+    }
+  };
+  return { context: ctx, page: pg, assertClean };
+}
+
+async function openTicketDetailByNo(pg, ticketNo) {
+  await pg.locator('a[href="/view/helpdesk-tickets"]').first().click();
+  await pg.waitForURL((url) => url.pathname === "/view/helpdesk-tickets", { timeout: 15000 });
+  const g = pg.locator('[data-grid-schema="helpdesk.v1.Ticket"]');
+  const row = g.locator("tbody tr[data-row-index]", { hasText: ticketNo }).first();
+  await row.waitFor({ state: "visible", timeout: 15000 });
+  await row.locator('button[aria-label="Row actions"]').click();
+  await pg.locator('[role="menuitem"]').filter({ hasText: /^\s*(Open Detail|Buka Detail)\s*$/i }).first().click();
+  await pg.locator('[data-detail-schema="helpdesk.v1.Ticket"]').waitFor({ state: "visible", timeout: 15000 });
+}
+
 async function main() {
   const chromePath = resolveChromePath();
   await waitForHealthz(BASE_URL);
@@ -160,6 +221,12 @@ async function main() {
       if (
         allowExpectedBadRequest &&
         (text.includes("status of 400") || text.includes("400 (Bad Request)"))
+      ) {
+        return;
+      }
+      if (
+        locUrl.includes("/ygg.workflow.v1.WorkflowService/GetInstanceProgress") &&
+        text.includes("status of 404")
       ) {
         return;
       }
@@ -386,11 +453,153 @@ async function main() {
     });
     assertNoBrowserErrors("step 10 (Builtin fallback banner & schema mode)");
 
+    // 11. Helpdesk 2-Level Approval (Agent -> Supervisor -> Admin) + SSE NotificationBell + Mailpit.
+    const agent = await loginUserContext(browser, "agent.jkt@acme.test", "YggdrasilDemo!2026");
+    const sup = await loginUserContext(browser, "supervisor@acme.test", "YggdrasilDemo!2026");
+    const admin = await loginUserContext(browser, "admin@acme.test", "YggdrasilDemo!2026");
+    let urgentTicketNo = "";
+    try {
+      await agent.page.locator('a[href="/view/helpdesk-tickets"]').first().click();
+      await agent.page.waitForURL((u) => u.pathname === "/view/helpdesk-tickets", { timeout: 15000 });
+      await agent.page.locator('[data-grid-schema="helpdesk.v1.Ticket"] tbody tr[data-row-index]').first().waitFor({
+        state: "visible",
+        timeout: 15000,
+      });
+
+      await agent.page.getByRole("button", { name: /^(Create|Buat)$/i }).click();
+      const agentForm = agent.page.locator('form[data-schema-name="helpdesk.v1.Ticket"]');
+      await agentForm.waitFor({ state: "visible", timeout: 10000 });
+      const urgentTitle = `E2E Urgent Two-Level ${Date.now()}`;
+      await agentForm.locator('[data-field-input="title"]').fill(urgentTitle);
+      await agentForm.locator('[data-field-input="description"]').fill("High-priority router failure needing 2-level approval");
+      await agentForm.locator('[data-field-input="priority"]').fill("1");
+      await agentForm.locator('[data-field-input="estimated_cost"]').fill("1500000.00");
+      await agentForm.locator('[data-field-input="currency_code"]').fill("IDR");
+      await agentForm.locator('button[type="submit"]').click();
+
+      const urgentRow = agent.page
+        .locator('[data-grid-schema="helpdesk.v1.Ticket"] tbody tr[data-row-index]', { hasText: urgentTitle })
+        .first();
+      await urgentRow.waitFor({ state: "visible", timeout: 15000 });
+      const urgentRowText = await urgentRow.innerText();
+      const urgentMatch = urgentRowText.match(/TKT-\d{4}-\d+/);
+      assert(urgentMatch && urgentMatch[0], `expected urgent TKT- number, got: ${urgentRowText}`);
+      urgentTicketNo = urgentMatch[0];
+
+      // Agent opens Detail: sees Pending Approval & WorkflowDiagram, but zero approve buttons.
+      await openTicketDetailByNo(agent.page, urgentTicketNo);
+      await agent.page.locator('[data-testid="ticket-workflow-panel"] svg[role="img"]').waitFor({ state: "visible", timeout: 10000 });
+      const agentDetailText = await agent.page.locator('[data-detail-schema="helpdesk.v1.Ticket"]').innerText();
+      assert(/pending[\s_]+approval/i.test(agentDetailText), `expected Pending Approval for agent, got: ${agentDetailText}`);
+      assert((await agent.page.locator('[data-testid="approve-ticket-btn"]').count()) === 0, "agent must not see approve button");
+      agent.assertClean("step 11a (agent creates urgent ticket)");
+
+      // Supervisor receives live SSE notification badge & approves Level 1.
+      await sup.page.locator('[data-testid="notification-unread-badge"]').waitFor({ state: "visible", timeout: 15000 });
+      await openTicketDetailByNo(sup.page, urgentTicketNo);
+      await sup.page.locator('[data-testid="ticket-approval-actions"]').waitFor({ state: "visible", timeout: 10000 });
+      await sup.page.locator('[data-testid="approval-comment-input"]').fill("L1 Supervisor verified urgent outage");
+      await sup.page.locator('[data-testid="approve-ticket-btn"]').click();
+      await sup.page.locator('[data-testid="ticket-approval-actions"]').waitFor({ state: "detached", timeout: 15000 });
+      sup.assertClean("step 11b (supervisor Level 1 approval + SSE bell)");
+
+      // Admin completes Level 2 approval -> ticket becomes In Progress on Admin and live-reloaded Agent view.
+      await openTicketDetailByNo(admin.page, urgentTicketNo);
+      await admin.page.locator('[data-testid="ticket-approval-actions"]').waitFor({ state: "visible", timeout: 10000 });
+      await admin.page.locator('[data-testid="approval-comment-input"]').fill("L2 Admin budget approved");
+      await admin.page.locator('[data-testid="approve-ticket-btn"]').click();
+      await admin.page.waitForFunction(
+        () => /in[\s_]+progress/i.test(document.querySelector('[data-detail-schema="helpdesk.v1.Ticket"]')?.textContent || ""),
+        { timeout: 15000 },
+      );
+      await agent.page.waitForFunction(
+        () => /in[\s_]+progress/i.test(document.querySelector('[data-detail-schema="helpdesk.v1.Ticket"]')?.textContent || ""),
+        { timeout: 15000 },
+      );
+      await verifyMailpitDelivery(MAILPIT_URL, urgentTicketNo);
+      admin.assertClean("step 11c (admin Level 2 approval + live SSE + Mailpit)");
+
+      // 12. All 6 Admin Console pages with zero "Cedar" in visible DOM.
+      const adminRoutes = [
+        "/admin/users",
+        "/admin/roles",
+        "/admin/workflows",
+        "/admin/settings",
+        "/admin/audit",
+        "/admin/jobs",
+      ];
+      for (const route of adminRoutes) {
+        await admin.page.goto(`${BASE_URL}${route}`, { waitUntil: "networkidle" });
+        await admin.page.locator("main h2, main h1, main table, main svg").first().waitFor({ state: "visible", timeout: 15000 });
+        const domText = await admin.page.evaluate(() => document.body.innerText);
+        assert(!/\bcedar\b/i.test(domText), `Forbidden term 'Cedar' found on ${route}`);
+      }
+
+      // Test "Uji Hak Akses" on /admin/roles.
+      await admin.page.goto(`${BASE_URL}/admin/roles`, { waitUntil: "networkidle" });
+      await admin.page.locator("main form button[type='submit']").last().click();
+      await admin.page.locator("main").getByText(/^(ALLOW|DENY)$/).first().waitFor({ state: "visible", timeout: 10000 });
+
+      // Test WorkflowDiagram renders states on /admin/workflows.
+      await admin.page.goto(`${BASE_URL}/admin/workflows`, { waitUntil: "networkidle" });
+      await admin.page.locator("main svg").first().waitFor({ state: "visible", timeout: 10000 });
+      const wfText = await admin.page.locator("main").innerText();
+      assert(wfText.includes("pending_approval") || wfText.includes("in_progress"), `expected workflow states on /admin/workflows, got: ${wfText}`);
+
+      // Test Dynamic Config / Feature Flag upsert on /admin/settings.
+      await admin.page.goto(`${BASE_URL}/admin/settings`, { waitUntil: "networkidle" });
+      const settingsForm = admin.page.locator("main form").first();
+      await settingsForm.getByLabel("Config Key").fill("helpdesk.e2e_flag");
+      await settingsForm.locator("button[aria-expanded]").nth(1).click();
+      await admin.page.locator('[data-value="bool"], [role="option"]:has-text("Boolean")').first().click();
+      await settingsForm.getByLabel("Value (JSON literal)").fill("true");
+      await settingsForm.locator('input[type="checkbox"]').check();
+      await settingsForm.locator('button[type="submit"]').click();
+      await admin.page.locator("main").getByText("helpdesk.e2e_flag").first().waitFor({ state: "visible", timeout: 10000 });
+      admin.assertClean("step 12 (all 6 admin pages + zero Cedar assertion)");
+
+      // 13. Audited Impersonation flow + Audit Logs verification.
+      await admin.page.goto(`${BASE_URL}/admin/users`, { waitUntil: "networkidle" });
+      const impBtn = admin.page.locator('[data-testid="impersonate-user-01930000-0003-7000-8000-000000000302"]');
+      await impBtn.waitFor({ state: "visible", timeout: 15000 });
+      await impBtn.click();
+
+      const impDialog = admin.page.locator('[role="dialog"]');
+      await impDialog.waitFor({ state: "visible", timeout: 10000 });
+      await impDialog.locator("input").first().fill("E2E audited customer issue reproduction");
+      await impDialog.locator('button[type="submit"]').click();
+      await admin.page.locator('[data-testid="impersonation-banner"]').waitFor({ state: "visible", timeout: 15000 });
+
+      // Perform a ticket comment while impersonating.
+      await openTicketDetailByNo(admin.page, urgentTicketNo);
+      const impComment = `Impersonated audit proof ${Date.now()}`;
+      await admin.page.locator('[data-testid="ticket-comments"] #ticket-comment-input').fill(impComment);
+      await admin.page.locator('[data-testid="ticket-comments"] button[type="submit"]').click();
+      await admin.page.locator('[data-testid="ticket-comments"]').getByText(impComment).waitFor({ state: "visible", timeout: 10000 });
+
+      // Exit impersonation & verify dual audit entry on /admin/audit.
+      await admin.page.locator('[data-testid="exit-impersonation-button"]').click();
+      await admin.page.locator('[data-testid="impersonation-banner"]').waitFor({ state: "detached", timeout: 15000 });
+
+      await admin.page.goto(`${BASE_URL}/admin/audit`, { waitUntil: "networkidle" });
+      await admin.page.locator("main input[type='checkbox']").first().check();
+      await admin.page.locator("main form button[type='submit']").first().click();
+      await admin.page.locator("main").getByText(/Impersonated by/i).first().waitFor({ state: "visible", timeout: 15000 });
+      const auditText = await admin.page.locator("main").innerText();
+      assert(auditText.includes("admin@acme.test"), `expected actor admin@acme.test in impersonated audit log, got: ${auditText}`);
+      admin.assertClean("step 13 (audited impersonation + audit log)");
+    } finally {
+      await agent.context.close();
+      await sup.context.close();
+      await admin.context.close();
+    }
+
     console.log(
       JSON.stringify({
         status: "PASS",
         baseUrl: BASE_URL,
         createdTicketNo,
+        urgentTicketNo,
         mailpit: mailpitStatus,
       }),
     );

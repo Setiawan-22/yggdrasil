@@ -15,6 +15,11 @@ const REGISTERED_TOPICS = [
   "notification.created",
   "entity.changed",
   "workflow.updated",
+  "workflow.transitioned",
+  "workflow.approval.requested",
+  "workflow.approval.step_approved",
+  "workflow.approval.approved",
+  "workflow.approval.rejected",
   "config.updated",
 ];
 

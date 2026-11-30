@@ -82,11 +82,22 @@
 
     const unsub = realtimeStore.subscribe("notification.created", (ev) => {
       unreadCount = unreadCount + 1;
+      const nested =
+        ev.data.payload && typeof ev.data.payload === "object" && !Array.isArray(ev.data.payload)
+          ? (ev.data.payload as Record<string, unknown>)
+          : ev.data;
       const title =
-        typeof ev.data.title === "string" && ev.data.title
-          ? ev.data.title
-          : translate("notify.new_toast", {}, undefined, authStore.locale);
-      const body = typeof ev.data.body === "string" ? ev.data.body : undefined;
+        typeof nested.title === "string" && nested.title
+          ? nested.title
+          : typeof ev.data.title === "string" && ev.data.title
+            ? ev.data.title
+            : translate("notify.new_toast", {}, undefined, authStore.locale);
+      const body =
+        typeof nested.body === "string"
+          ? nested.body
+          : typeof ev.data.body === "string"
+            ? ev.data.body
+            : undefined;
       toastStore.info(title, body);
       void refreshNotifications();
     });

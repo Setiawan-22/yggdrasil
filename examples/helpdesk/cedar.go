@@ -201,6 +201,68 @@ permit (
     resource.tenant_id == principal.tenant_id
 };
 
+// Helpdesk P1b. Tenant Admins share full Helpdesk ticket and summary access within their tenant.
+permit (
+    principal is Ygg::User in Ygg::Role::"tenant_admin",
+    action in [
+        Ygg::Action::"helpdesk.ticket.list",
+        Ygg::Action::"helpdesk.ticket.list_all_branches",
+        Ygg::Action::"helpdesk.ticket.read",
+        Ygg::Action::"helpdesk.ticket.create",
+        Ygg::Action::"helpdesk.ticket.update",
+        Ygg::Action::"helpdesk.ticket.delete",
+        Ygg::Action::"helpdesk.ticket.comment",
+        Ygg::Action::"helpdesk.ticket.attach",
+        Ygg::Action::"helpdesk.summary.read"
+    ],
+    resource is Ygg::Tenant
+) when {
+    principal.active &&
+    principal has tenant_id &&
+    resource.tenant_id == principal.tenant_id &&
+    (if resource has status then resource.status == "active" else true)
+};
+
+permit (
+    principal is Ygg::User in Ygg::Role::"tenant_admin",
+    action in [
+        Ygg::Action::"helpdesk.ticket.list",
+        Ygg::Action::"helpdesk.ticket.list_all_branches",
+        Ygg::Action::"helpdesk.ticket.read",
+        Ygg::Action::"helpdesk.ticket.create",
+        Ygg::Action::"helpdesk.ticket.update",
+        Ygg::Action::"helpdesk.ticket.delete",
+        Ygg::Action::"helpdesk.ticket.comment",
+        Ygg::Action::"helpdesk.ticket.attach",
+        Ygg::Action::"helpdesk.summary.read"
+    ],
+    resource is Ygg::OrgUnit
+) when {
+    principal.active &&
+    principal has tenant_id &&
+    resource.tenant_id == principal.tenant_id
+};
+
+permit (
+    principal is Ygg::User in Ygg::Role::"tenant_admin",
+    action in [
+        Ygg::Action::"helpdesk.ticket.list",
+        Ygg::Action::"helpdesk.ticket.list_all_branches",
+        Ygg::Action::"helpdesk.ticket.read",
+        Ygg::Action::"helpdesk.ticket.create",
+        Ygg::Action::"helpdesk.ticket.update",
+        Ygg::Action::"helpdesk.ticket.delete",
+        Ygg::Action::"helpdesk.ticket.comment",
+        Ygg::Action::"helpdesk.ticket.attach",
+        Ygg::Action::"helpdesk.summary.read"
+    ],
+    resource is Ygg::Ticket
+) when {
+    principal.active &&
+    principal has tenant_id &&
+    resource.tenant_id == principal.tenant_id
+};
+
 // Helpdesk P2. Branch Agents can list/summarize on their tenant and operate only on tickets in their active org_unit_id.
 // Agents cannot delete tickets or list across all branches.
 permit (

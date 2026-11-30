@@ -63,6 +63,14 @@ WHERE id = $1
   AND deleted_at IS NULL
 RETURNING *;
 
+-- name: UpdateTicketStatusInternal :one
+UPDATE app_helpdesk.tickets
+SET status = $2,
+    updated_by = $3
+WHERE id = $1
+  AND deleted_at IS NULL
+RETURNING *;
+
 -- name: SoftDeleteTicket :one
 UPDATE app_helpdesk.tickets
 SET deleted_at = now(),

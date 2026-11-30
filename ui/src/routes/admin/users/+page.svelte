@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { goto } from "$app/navigation";
   import type { MemberItem, OrgUnitItem, RoleItem } from "$gen/ygg/admin/v1/admin_pb";
   import { Badge, Button, Card, Dialog, Icon, Input, Select } from "$lib/components/ui";
   import { translate } from "$lib/locale/i18n";
@@ -66,7 +67,9 @@
   ]);
 
   async function loadData() {
-    if (!authStore.isAuthenticated || !authStore.principal?.activeTenantId) return;
+    if (!authStore.isAuthenticated || !authStore.principal?.activeTenantId || authStore.isImpersonating) {
+      return;
+    }
     loading = true;
     try {
       const [ouRes, memRes, roleRes] = await Promise.all([
@@ -228,6 +231,7 @@
           activeLocale,
         ),
       );
+      await goto("/");
     } catch (err) {
       handleRpcError(err);
     } finally {
