@@ -489,6 +489,7 @@ type CoreRole struct {
 	CreatedBy       uuid.NullUUID
 	UpdatedBy       uuid.NullUUID
 	DeletedAt       pgtype.Timestamptz
+	BranchScope     string
 }
 
 type CoreSeederHistory struct {

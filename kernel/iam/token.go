@@ -41,16 +41,20 @@ var (
 
 // JWTClaims represents the signed Yggdrasil short-lived access token claims.
 type JWTClaims struct {
-	Sub   string   `json:"sub"`
-	Tid   string   `json:"tid,omitempty"`
-	Oid   string   `json:"oid,omitempty"`
-	Mid   string   `json:"mid,omitempty"`
-	Sid   string   `json:"sid,omitempty"`
-	Pt    string   `json:"pt"`
-	Roles []string `json:"roles,omitempty"`
-	Jti   string   `json:"jti"`
-	Iat   int64    `json:"iat"`
-	Exp   int64    `json:"exp"`
+	Sub       string   `json:"sub"`
+	Tid       string   `json:"tid,omitempty"`
+	Oid       string   `json:"oid,omitempty"`
+	Mid       string   `json:"mid,omitempty"`
+	Sid       string   `json:"sid,omitempty"`
+	Pt        string   `json:"pt"`
+	Roles     []string `json:"roles,omitempty"`
+	Jti       string   `json:"jti"`
+	Iat       int64    `json:"iat"`
+	Exp       int64    `json:"exp"`
+	ImpBy     string   `json:"imp_by,omitempty"`
+	ImpEmail  string   `json:"imp_email,omitempty"`
+	ImpReason string   `json:"imp_reason,omitempty"`
+	ImpExp    int64    `json:"imp_exp,omitempty"`
 }
 
 type jwtHeader struct {

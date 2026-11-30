@@ -28,6 +28,7 @@
   } from "$gen/ygg/query/v1/query_pb";
   import type { GridRowAction } from "$lib/contracts";
   import { translate } from "$lib/locale/i18n";
+  import { realtimeStore } from "$lib/stores/realtime.svelte";
   import {
     buildPermittedRowMenuItems,
     buildQueryRequest,
@@ -54,6 +55,8 @@
     loading?: boolean;
     grantedPermissions?: string[];
     rowActions?: GridRowAction<T>[];
+    autoRefreshRealtime?: boolean;
+    realtimeTopics?: string[];
     getRowId?: (row: T) => string;
     getRowCode?: (row: T) => string;
     onQueryChange?: (req: QueryRequest) => Promise<void> | void;
@@ -70,6 +73,8 @@
     loading = false,
     grantedPermissions = [],
     rowActions = [],
+    autoRefreshRealtime = true,
+    realtimeTopics = ["entity.changed", "workflow.updated"],
     getRowId,
     getRowCode,
     onQueryChange,
@@ -297,6 +302,29 @@
     });
     await onQueryChange(req);
   }
+
+  $effect(() => {
+    if (!autoRefreshRealtime || !onQueryChange || realtimeTopics.length === 0) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleReload = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        void emitQuery("");
+      }, 300);
+    };
+    const unsubs = realtimeTopics.map((topic) =>
+      realtimeStore.subscribe(topic, scheduleReload),
+    );
+    return () => {
+      if (timer) clearTimeout(timer);
+      for (const unsub of unsubs) {
+        unsub();
+      }
+    };
+  });
 
   function handleSearchChange(nextValue: string) {
     searchInput = nextValue;

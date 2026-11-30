@@ -24,10 +24,17 @@ import (
 var embeddedCoreSchema []byte
 
 const corePoliciesText = `
-// 1. Active users can inspect their own session profile and log out.
+// 1. Active users can inspect their own session profile, log out, manage own sessions,
+//    change their own password (unless impersonating), or stop impersonation.
 permit (
     principal is Ygg::User,
-    action in [Ygg::Action::"iam.me", Ygg::Action::"iam.logout"],
+    action in [
+        Ygg::Action::"iam.me",
+        Ygg::Action::"iam.logout",
+        Ygg::Action::"iam.sessions.self",
+        Ygg::Action::"iam.password.change",
+        Ygg::Action::"iam.impersonate.stop"
+    ],
     resource is Ygg::User
 ) when {
     principal.active &&
@@ -102,6 +109,72 @@ permit (
     (principal.tenant_scope == "*" || principal.tenant_scope == resource.tenant_id)
 };
 
+// 6. Active tenant administrators can manage Admin Console resources and start impersonation.
+permit (
+    principal is Ygg::User,
+    action in [
+        Ygg::Action::"core.iam.impersonate",
+        Ygg::Action::"core.iam.sessions.manage",
+        Ygg::Action::"core.admin.users.read",
+        Ygg::Action::"core.admin.users.manage",
+        Ygg::Action::"core.admin.roles.read",
+        Ygg::Action::"core.admin.roles.manage",
+        Ygg::Action::"core.admin.workflows.manage",
+        Ygg::Action::"core.admin.config.manage",
+        Ygg::Action::"core.admin.audit.read",
+        Ygg::Action::"core.admin.jobs.manage"
+    ],
+    resource is Ygg::Tenant
+) when {
+    principal.active &&
+    principal has tenant_id &&
+    resource.tenant_id == principal.tenant_id &&
+    principal has roles &&
+    (principal.roles.contains("admin") || principal.roles.contains("tenant_admin") || principal.roles.contains("super_admin"))
+};
+
+permit (
+    principal is Ygg::User,
+    action in [
+        Ygg::Action::"core.iam.impersonate",
+        Ygg::Action::"core.iam.sessions.manage",
+        Ygg::Action::"core.admin.users.read",
+        Ygg::Action::"core.admin.users.manage",
+        Ygg::Action::"core.admin.roles.read",
+        Ygg::Action::"core.admin.roles.manage",
+        Ygg::Action::"core.admin.workflows.manage",
+        Ygg::Action::"core.admin.config.manage",
+        Ygg::Action::"core.admin.audit.read",
+        Ygg::Action::"core.admin.jobs.manage"
+    ],
+    resource is Ygg::OrgUnit
+) when {
+    principal.active &&
+    principal has tenant_id &&
+    resource.tenant_id == principal.tenant_id &&
+    principal has roles &&
+    (principal.roles.contains("admin") || principal.roles.contains("tenant_admin") || principal.roles.contains("super_admin"))
+};
+
+permit (
+    principal is Ygg::System,
+    action in [
+        Ygg::Action::"core.iam.sessions.manage",
+        Ygg::Action::"core.admin.users.read",
+        Ygg::Action::"core.admin.users.manage",
+        Ygg::Action::"core.admin.roles.read",
+        Ygg::Action::"core.admin.roles.manage",
+        Ygg::Action::"core.admin.workflows.manage",
+        Ygg::Action::"core.admin.config.manage",
+        Ygg::Action::"core.admin.audit.read",
+        Ygg::Action::"core.admin.jobs.manage"
+    ],
+    resource is Ygg::Tenant
+) when {
+    principal.trusted &&
+    (principal.tenant_scope == "*" || principal.tenant_scope == resource.tenant_id)
+};
+
 // F1. Inactive User or ServiceAccount is always denied.
 forbid (
     principal,
@@ -118,6 +191,22 @@ forbid (
     action == Ygg::Action::"iam.switch_tenant",
     resource
 );
+
+// F4. Impersonating sessions cannot chain impersonation, change passwords, or mutate user/role privileges.
+forbid (
+    principal is Ygg::User,
+    action in [
+        Ygg::Action::"core.iam.impersonate",
+        Ygg::Action::"core.iam.sessions.manage",
+        Ygg::Action::"iam.password.change",
+        Ygg::Action::"core.admin.users.manage",
+        Ygg::Action::"core.admin.roles.manage"
+    ],
+    resource
+) when {
+    principal has impersonated &&
+    principal.impersonated
+};
 
 // F3. Cross-tenant shell manifest access is forbidden for Users and ServiceAccounts.
 forbid (
@@ -559,11 +648,12 @@ func newPrincipalEntityOverlay(p Principal, uid cedar.EntityUID, base cedar.Enti
 		}
 	}
 
-	attrs := make(cedar.RecordMap, 5)
+	attrs := make(cedar.RecordMap, 6)
 	switch p.PrincipalType {
 	case txmanager.PrincipalUser:
 		attrs["active"] = cedar.Boolean(true)
 		attrs["roles"] = cedar.NewSet(roleValues...)
+		attrs["impersonated"] = cedar.Boolean(p.IsImpersonating())
 		if p.TenantID != uuid.Nil {
 			attrs["tenant_id"] = cedar.String(p.TenantID.String())
 		}
@@ -634,6 +724,23 @@ func NewTenantEntity(tenantID uuid.UUID, status string) cedar.Entity {
 	return cedar.Entity{
 		UID:        cedar.NewEntityUID("Ygg::Tenant", cedar.String(tenantID.String())),
 		Parents:    cedar.NewEntityUIDSet(),
+		Attributes: cedar.NewRecord(attrs),
+		Tags:       cedar.NewRecord(nil),
+	}
+}
+
+// NewOrgUnitEntity constructs a Cedar Ygg::OrgUnit entity parented by Ygg::Tenant.
+func NewOrgUnitEntity(tenantID, orgUnitID uuid.UUID, kind string) cedar.Entity {
+	attrs := cedar.RecordMap{
+		"tenant_id":   cedar.String(tenantID.String()),
+		"org_unit_id": cedar.String(orgUnitID.String()),
+	}
+	if kind != "" {
+		attrs["kind"] = cedar.String(kind)
+	}
+	return cedar.Entity{
+		UID:        cedar.NewEntityUID("Ygg::OrgUnit", cedar.String(orgUnitID.String())),
+		Parents:    cedar.NewEntityUIDSet(cedar.NewEntityUID("Ygg::Tenant", cedar.String(tenantID.String()))),
 		Attributes: cedar.NewRecord(attrs),
 		Tags:       cedar.NewRecord(nil),
 	}

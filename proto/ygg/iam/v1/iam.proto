@@ -16,6 +16,10 @@ message PrincipalInfo {
   string active_org_unit_id = 8;
   string membership_id = 9;
   repeated string roles = 10;
+  string impersonated_by_user_id = 11;
+  string impersonated_by_email = 12;
+  string impersonation_reason = 13;
+  google.protobuf.Timestamp impersonation_expires_at = 14;
 }
 
 message MembershipSummary {
@@ -102,10 +106,110 @@ message MeResponse {
   repeated MembershipSummary memberships = 2;
 }
 
+message SessionSummary {
+  string session_id = 1;
+  string user_id = 2;
+  string user_email = 3;
+  string user_display_name = 4;
+  string active_tenant_id = 5;
+  string active_org_unit_id = 6;
+  string user_agent = 7;
+  string ip_address = 8;
+  google.protobuf.Timestamp last_seen_at = 9;
+  google.protobuf.Timestamp expires_at = 10;
+  google.protobuf.Timestamp created_at = 11;
+  bool is_current = 12;
+  string impersonated_by_user_id = 13;
+  string impersonated_by_email = 14;
+  string impersonation_reason = 15;
+  google.protobuf.Timestamp impersonation_expires_at = 16;
+}
+
+message ListSessionsRequest {
+  bool include_tenant_sessions = 1;
+  int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 100
+  }];
+}
+
+message ListSessionsResponse {
+  repeated SessionSummary items = 1;
+}
+
+message RevokeSessionRequest {
+  string session_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message RevokeSessionResponse {}
+
+message StartImpersonationRequest {
+  string target_user_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string reason = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 5
+      max_len: 256
+    }
+  ];
+  int32 duration_minutes = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 30
+  }];
+}
+
+message StartImpersonationResponse {
+  string access_token = 1;
+  string csrf_token = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  PrincipalInfo principal = 4;
+}
+
+message StopImpersonationRequest {}
+
+message StopImpersonationResponse {
+  string access_token = 1;
+  string csrf_token = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  PrincipalInfo principal = 4;
+}
+
+message ChangePasswordRequest {
+  string current_password = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string new_password = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 8
+      max_len: 128
+    }
+  ];
+}
+
+message ChangePasswordResponse {}
+
 service AuthService {
   rpc Login(LoginRequest) returns (LoginResponse);
   rpc Logout(LogoutRequest) returns (LogoutResponse);
   rpc Refresh(RefreshRequest) returns (RefreshResponse);
   rpc SwitchTenantBranch(SwitchTenantBranchRequest) returns (SwitchTenantBranchResponse);
   rpc Me(MeRequest) returns (MeResponse);
+  rpc ListSessions(ListSessionsRequest) returns (ListSessionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc RevokeSession(RevokeSessionRequest) returns (RevokeSessionResponse);
+  rpc StartImpersonation(StartImpersonationRequest) returns (StartImpersonationResponse);
+  rpc StopImpersonation(StopImpersonationRequest) returns (StopImpersonationResponse);
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
 }

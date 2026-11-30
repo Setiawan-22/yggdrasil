@@ -2,6 +2,7 @@ package iam
 
 import (
 	"context"
+	"time"
 
 	"github.com/Setiawan-22/yggdrasil/kernel/obs"
 	"github.com/Setiawan-22/yggdrasil/kernel/txmanager"
@@ -17,16 +18,37 @@ const (
 
 // Principal represents the verified caller identity bound to a request context.
 type Principal struct {
-	UserID        uuid.UUID
-	TenantID      uuid.UUID
-	OrgUnitID     uuid.UUID
-	MembershipID  uuid.UUID
-	SessionID     uuid.UUID
-	PrincipalType txmanager.PrincipalType
-	Roles         []string
-	Scopes        []string
-	Authenticated bool
-	AuthMethod    string
+	UserID                 uuid.UUID
+	TenantID               uuid.UUID
+	OrgUnitID              uuid.UUID
+	MembershipID           uuid.UUID
+	SessionID              uuid.UUID
+	PrincipalType          txmanager.PrincipalType
+	Roles                  []string
+	Scopes                 []string
+	Authenticated          bool
+	AuthMethod             string
+	ImpersonatedByUserID   uuid.UUID
+	ImpersonatedByEmail    string
+	ImpersonationReason    string
+	ImpersonationExpiresAt time.Time
+}
+
+// IsImpersonating reports whether this Principal is operating under an audited impersonation session.
+func (p Principal) IsImpersonating() bool {
+	return p.Authenticated && p.ImpersonatedByUserID != uuid.Nil
+}
+
+// ToTxContext converts p into a txmanager.TxContext carrying both effective UserID and
+// ActorUserID (set when impersonating) so PostgreSQL RLS and dual-trail audit logs agree.
+func (p Principal) ToTxContext(traceID string) txmanager.TxContext {
+	return txmanager.TxContext{
+		TenantID:      p.TenantID,
+		UserID:        p.UserID,
+		ActorUserID:   p.ImpersonatedByUserID,
+		TraceID:       traceID,
+		PrincipalType: p.PrincipalType,
+	}
 }
 
 type principalCtxKey struct{}

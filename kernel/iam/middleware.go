@@ -198,7 +198,7 @@ func authenticateCredentials(ctx context.Context, cfg AuthConfig, creds credenti
 		if strings.HasPrefix(bearer, APIKeyPrefix) {
 			return authenticateAPIKey(ctx, cfg, bearer)
 		}
-		return authenticateJWT(cfg, bearer)
+		return authenticateJWT(ctx, cfg, bearer)
 	}
 
 	sessionCookie := extractCookieValue(creds.cookieValues, SessionCookieName)
@@ -245,7 +245,7 @@ func extractCookieValue(cookieHeaders []string, name string) string {
 	return c.Value
 }
 
-func authenticateJWT(cfg AuthConfig, rawJWT string) (Principal, error) {
+func authenticateJWT(ctx context.Context, cfg AuthConfig, rawJWT string) (Principal, error) {
 	claims, err := VerifyJWT(rawJWT, cfg.JWTSecret, cfg.now())
 	if err != nil {
 		return Principal{}, errcontract.Unauthenticated("err.iam.unauthenticated").WithCause(err)
@@ -281,17 +281,56 @@ func authenticateJWT(cfg AuthConfig, rawJWT string) (Principal, error) {
 	if !ok {
 		return Principal{}, errcontract.Unauthenticated("err.iam.unauthenticated")
 	}
+	if cfg.TxManager != nil && sessionID != uuid.Nil {
+		traceID := resolveContextTraceID(ctx)
+		now := cfg.now()
+		if err := cfg.TxManager.WithinSystemTx(ctx, traceID, userID, func(tx pgx.Tx) error {
+			q := db.New(tx)
+			sess, sErr := q.GetSessionByID(ctx, sessionID)
+			if sErr != nil {
+				if errors.Is(sErr, pgx.ErrNoRows) {
+					return errcontract.Unauthenticated("err.iam.session_revoked")
+				}
+				return sErr
+			}
+			if sess.RevokedAt.Valid || !sess.ExpiresAt.Valid || !sess.ExpiresAt.Time.After(now) {
+				return errcontract.Unauthenticated("err.iam.session_revoked")
+			}
+			if sess.ImpersonatedByUserID.Valid && (!sess.ImpersonationExpiresAt.Valid || !sess.ImpersonationExpiresAt.Time.After(now)) {
+				_ = q.RevokeSession(ctx, sess.ID)
+				return errcontract.Unauthenticated("err.iam.impersonation_expired")
+			}
+			return nil
+		}); err != nil {
+			return Principal{}, err
+		}
+	}
+	impersonatedBy, ok := parseOptionalUUID(claims.ImpBy)
+	if !ok {
+		return Principal{}, errcontract.Unauthenticated("err.iam.unauthenticated")
+	}
+	var impExpiresAt time.Time
+	if impersonatedBy != uuid.Nil {
+		if claims.ImpExp <= 0 || cfg.now().Unix() >= claims.ImpExp {
+			return Principal{}, errcontract.Unauthenticated("err.iam.impersonation_expired")
+		}
+		impExpiresAt = time.Unix(claims.ImpExp, 0).UTC()
+	}
 
 	return Principal{
-		UserID:        userID,
-		TenantID:      tenantID,
-		OrgUnitID:     orgUnitID,
-		MembershipID:  membershipID,
-		SessionID:     sessionID,
-		PrincipalType: pt,
-		Roles:         normalizeUniqueStrings(claims.Roles),
-		Authenticated: true,
-		AuthMethod:    AuthMethodJWT,
+		UserID:                 userID,
+		TenantID:               tenantID,
+		OrgUnitID:              orgUnitID,
+		MembershipID:           membershipID,
+		SessionID:              sessionID,
+		PrincipalType:          pt,
+		Roles:                  normalizeUniqueStrings(claims.Roles),
+		Authenticated:          true,
+		AuthMethod:             AuthMethodJWT,
+		ImpersonatedByUserID:   impersonatedBy,
+		ImpersonatedByEmail:    claims.ImpEmail,
+		ImpersonationReason:    claims.ImpReason,
+		ImpersonationExpiresAt: impExpiresAt,
 	}, nil
 }
 
@@ -326,6 +365,26 @@ func authenticateSession(ctx context.Context, cfg AuthConfig, rawSessionToken st
 				return errcontract.Unauthenticated("err.iam.unauthenticated")
 			}
 			return err
+		}
+
+		now := cfg.now()
+		var (
+			impByID    uuid.UUID
+			impByEmail string
+			impReason  string
+			impExpTime time.Time
+		)
+		if sess.ImpersonatedByUserID.Valid {
+			if !sess.ImpersonationExpiresAt.Valid || !sess.ImpersonationExpiresAt.Time.After(now) {
+				_ = q.RevokeSession(ctx, sess.ID)
+				return errcontract.Unauthenticated("err.iam.impersonation_expired")
+			}
+			impByID = sess.ImpersonatedByUserID.UUID
+			impReason = sess.ImpersonationReason.String
+			impExpTime = sess.ImpersonationExpiresAt.Time.UTC()
+			if actor, aErr := q.GetUserByID(ctx, impByID); aErr == nil {
+				impByEmail = actor.Email
+			}
 		}
 
 		user, err := q.GetUserByID(ctx, sess.UserID)
@@ -374,15 +433,19 @@ func authenticateSession(ctx context.Context, cfg AuthConfig, rawSessionToken st
 		}
 
 		principal = Principal{
-			UserID:        user.ID,
-			TenantID:      tenantID,
-			OrgUnitID:     orgUnitID,
-			MembershipID:  membershipID,
-			SessionID:     sess.ID,
-			PrincipalType: txmanager.PrincipalUser,
-			Roles:         normalizeUniqueStrings(roles),
-			Authenticated: true,
-			AuthMethod:    AuthMethodSession,
+			UserID:                 user.ID,
+			TenantID:               tenantID,
+			OrgUnitID:              orgUnitID,
+			MembershipID:           membershipID,
+			SessionID:              sess.ID,
+			PrincipalType:          txmanager.PrincipalUser,
+			Roles:                  normalizeUniqueStrings(roles),
+			Authenticated:          true,
+			AuthMethod:             AuthMethodSession,
+			ImpersonatedByUserID:   impByID,
+			ImpersonatedByEmail:    impByEmail,
+			ImpersonationReason:    impReason,
+			ImpersonationExpiresAt: impExpTime,
 		}
 		return nil
 	})

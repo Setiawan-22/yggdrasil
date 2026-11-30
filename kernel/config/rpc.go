@@ -332,13 +332,7 @@ func callerTxContext(ctx context.Context, requireTenant bool) (iam.Principal, tx
 	if requireTenant && p.TenantID == uuid.Nil {
 		return iam.Principal{}, txmanager.TxContext{}, errcontract.PermissionDenied("err.iam.tenant_required")
 	}
-	traceID := obs.ResolveTraceID(obs.TraceIDFromContext(ctx), "")
-	return p, txmanager.TxContext{
-		TenantID:      p.TenantID,
-		UserID:        p.UserID,
-		TraceID:       traceID,
-		PrincipalType: p.PrincipalType,
-	}, nil
+	return p, p.ToTxContext(obs.ResolveTraceID(obs.TraceIDFromContext(ctx), "")), nil
 }
 
 func isTenantAdmin(p iam.Principal) bool {

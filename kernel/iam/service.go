@@ -26,8 +26,10 @@ import (
 )
 
 const (
-	defaultAccessTokenTTL = 15 * time.Minute
-	defaultSessionTTL     = 7 * 24 * time.Hour
+	defaultAccessTokenTTL   = 15 * time.Minute
+	defaultSessionTTL       = 7 * 24 * time.Hour
+	defaultImpersonationTTL = 15 * time.Minute
+	maxImpersonationMinutes = 30
 )
 
 var dummyHashOnce = sync.OnceValue(func() string {
@@ -454,6 +456,9 @@ func (s *AuthService) SwitchTenantBranch(ctx context.Context, req *iamv1.SwitchT
 	if err != nil {
 		return nil, errcontract.ValidationFailed("err.validation.failed")
 	}
+	if p.IsImpersonating() && targetTenantID != p.TenantID {
+		return nil, errcontract.PermissionDenied("err.iam.impersonation_tenant_locked")
+	}
 
 	var requestedOrgUnitID uuid.UUID
 	if req.GetOrgUnitId() != "" {
@@ -556,7 +561,16 @@ func (s *AuthService) SwitchTenantBranch(ctx context.Context, req *iamv1.SwitchT
 	}
 
 	roles := normalizeUniqueStrings(matched.Roles)
-	accessToken, expiresAt, err := s.mintAccessToken(user.ID, targetTenantID, resolvedOrgUnitID, matched.MembershipID, p.SessionID, p.PrincipalType, roles, now)
+	var impMeta *impersonationMeta
+	if p.IsImpersonating() {
+		impMeta = &impersonationMeta{
+			ByUserID:  p.ImpersonatedByUserID,
+			ByEmail:   p.ImpersonatedByEmail,
+			Reason:    p.ImpersonationReason,
+			ExpiresAt: p.ImpersonationExpiresAt,
+		}
+	}
+	accessToken, expiresAt, err := s.mintAccessTokenWithImpersonation(user.ID, targetTenantID, resolvedOrgUnitID, matched.MembershipID, p.SessionID, p.PrincipalType, roles, impMeta, now)
 	if err != nil {
 		return nil, err
 	}
@@ -564,7 +578,7 @@ func (s *AuthService) SwitchTenantBranch(ctx context.Context, req *iamv1.SwitchT
 	return &iamv1.SwitchTenantBranchResponse{
 		AccessToken: accessToken,
 		ExpiresAt:   timestamppb.New(expiresAt),
-		Principal:   buildPrincipalInfo(user, p.PrincipalType, targetTenantID, resolvedOrgUnitID, matched.MembershipID, roles),
+		Principal:   buildPrincipalInfoWithImpersonation(user, p.PrincipalType, targetTenantID, resolvedOrgUnitID, matched.MembershipID, roles, impMeta),
 	}, nil
 }
 
@@ -629,16 +643,562 @@ func (s *AuthService) Me(ctx context.Context, req *iamv1.MeRequest) (*iamv1.MeRe
 		return nil, err
 	}
 
+	var impMeta *impersonationMeta
+	if p.IsImpersonating() {
+		impMeta = &impersonationMeta{
+			ByUserID:  p.ImpersonatedByUserID,
+			ByEmail:   p.ImpersonatedByEmail,
+			Reason:    p.ImpersonationReason,
+			ExpiresAt: p.ImpersonationExpiresAt,
+		}
+	}
+
 	return &iamv1.MeResponse{
-		Principal:   buildPrincipalInfo(user, p.PrincipalType, p.TenantID, p.OrgUnitID, p.MembershipID, p.Roles),
+		Principal:   buildPrincipalInfoWithImpersonation(user, p.PrincipalType, p.TenantID, p.OrgUnitID, p.MembershipID, p.Roles, impMeta),
 		Memberships: toMembershipSummaries(memberships),
 	}, nil
+}
+
+// ListSessions returns active sessions for the caller or, with core.iam.sessions.manage,
+// all active sessions inside the caller's active tenant.
+func (s *AuthService) ListSessions(ctx context.Context, req *iamv1.ListSessionsRequest) (*iamv1.ListSessionsResponse, error) {
+	if req == nil {
+		return nil, errcontract.ValidationFailed("err.validation.failed")
+	}
+	if err := s.validator.Validate(req); err != nil {
+		return nil, err
+	}
+
+	p := PrincipalFromContext(ctx)
+	if !p.Authenticated {
+		return nil, errcontract.Unauthenticated("err.iam.unauthenticated")
+	}
+
+	limit := req.GetLimit()
+	if limit <= 0 || limit > 100 {
+		limit = 50
+	}
+
+	traceID := resolveContextTraceID(ctx)
+	var items []*iamv1.SessionSummary
+
+	if req.GetIncludeTenantSessions() {
+		if p.TenantID == uuid.Nil {
+			return nil, errcontract.PermissionDenied("err.iam.tenant_required")
+		}
+		tenantUID := cedar.NewEntityUID("Ygg::Tenant", cedar.String(p.TenantID.String()))
+		ents := cedar.EntityMap{tenantUID: NewTenantEntity(p.TenantID, "active")}
+		if err := Authorize(ctx, s.cedar, "core.iam.sessions.manage", tenantUID, ents); err != nil {
+			return nil, err
+		}
+
+		err := s.txManager.WithinSystemTx(ctx, traceID, p.UserID, func(tx pgx.Tx) error {
+			rows, qErr := db.New(tx).ListActiveSessionsByTenant(ctx, db.ListActiveSessionsByTenantParams{
+				ActiveTenantID: uuid.NullUUID{UUID: p.TenantID, Valid: true},
+				Limit:          limit,
+			})
+			if qErr != nil {
+				return qErr
+			}
+			items = make([]*iamv1.SessionSummary, 0, len(rows))
+			for _, r := range rows {
+				items = append(items, tenantSessionRowToProto(r, p.SessionID))
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+		return &iamv1.ListSessionsResponse{Items: items}, nil
+	}
+
+	resUID, ents := principalSelfResource(p)
+	if err := Authorize(ctx, s.cedar, "iam.sessions.self", resUID, ents); err != nil {
+		return nil, err
+	}
+	err := s.txManager.WithinSystemTx(ctx, traceID, p.UserID, func(tx pgx.Tx) error {
+		rows, qErr := db.New(tx).ListActiveSessionsByUser(ctx, db.ListActiveSessionsByUserParams{
+			UserID: p.UserID,
+			Limit:  limit,
+		})
+		if qErr != nil {
+			return qErr
+		}
+		items = make([]*iamv1.SessionSummary, 0, len(rows))
+		for _, r := range rows {
+			items = append(items, userSessionRowToProto(r, p.SessionID))
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &iamv1.ListSessionsResponse{Items: items}, nil
+}
+
+// RevokeSession revokes either the caller's own session or, for tenant admins with
+// core.iam.sessions.manage, an active session inside the caller's active tenant.
+func (s *AuthService) RevokeSession(ctx context.Context, req *iamv1.RevokeSessionRequest) (*iamv1.RevokeSessionResponse, error) {
+	if req == nil {
+		return nil, errcontract.ValidationFailed("err.validation.failed")
+	}
+	if err := s.validator.Validate(req); err != nil {
+		return nil, err
+	}
+
+	p := PrincipalFromContext(ctx)
+	if !p.Authenticated {
+		return nil, errcontract.Unauthenticated("err.iam.unauthenticated")
+	}
+
+	targetSessID, err := uuid.Parse(strings.TrimSpace(req.GetSessionId()))
+	if err != nil {
+		return nil, errcontract.ValidationFailed("err.validation.failed")
+	}
+
+	traceID := resolveContextTraceID(ctx)
+	var targetSess db.CoreSession
+	if err := s.txManager.WithinSystemTx(ctx, traceID, p.UserID, func(tx pgx.Tx) error {
+		var qErr error
+		targetSess, qErr = db.New(tx).GetSessionByID(ctx, targetSessID)
+		return qErr
+	}); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, errcontract.NotFound("err.iam.session_not_found")
+		}
+		return nil, err
+	}
+
+	if targetSess.UserID == p.UserID {
+		resUID, ents := principalSelfResource(p)
+		if err := Authorize(ctx, s.cedar, "iam.sessions.self", resUID, ents); err != nil {
+			return nil, err
+		}
+	} else {
+		if p.IsImpersonating() {
+			return nil, errcontract.PermissionDenied("err.iam.impersonation_forbidden_action")
+		}
+		if p.TenantID == uuid.Nil || !targetSess.ActiveTenantID.Valid || targetSess.ActiveTenantID.UUID != p.TenantID {
+			return nil, errcontract.NotFound("err.iam.session_not_found")
+		}
+		tenantUID := cedar.NewEntityUID("Ygg::Tenant", cedar.String(p.TenantID.String()))
+		ents := cedar.EntityMap{tenantUID: NewTenantEntity(p.TenantID, "active")}
+		if err := Authorize(ctx, s.cedar, "core.iam.sessions.manage", tenantUID, ents); err != nil {
+			return nil, err
+		}
+	}
+
+	txCtx := p.ToTxContext(traceID)
+	txCtx.TenantID = targetSess.ActiveTenantID.UUID
+	if txCtx.TenantID != uuid.Nil {
+		err = s.txManager.WithinTx(ctx, txCtx, func(tx pgx.Tx) error {
+			return db.New(tx).RevokeSession(ctx, targetSessID)
+		})
+	} else {
+		err = s.txManager.WithinSystemTx(ctx, traceID, p.UserID, func(tx pgx.Tx) error {
+			return db.New(tx).RevokeSession(ctx, targetSessID)
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	if p.SessionID == targetSessID {
+		s.clearSessionCookieHeaders(ctx)
+	}
+	return &iamv1.RevokeSessionResponse{}, nil
+}
+
+// StartImpersonation initiates a time-bounded (<= 30m), reason-audited impersonation
+// session under the target user's exact tenant permissions (zero admin escalation).
+func (s *AuthService) StartImpersonation(ctx context.Context, req *iamv1.StartImpersonationRequest) (*iamv1.StartImpersonationResponse, error) {
+	if req == nil {
+		return nil, errcontract.ValidationFailed("err.validation.failed")
+	}
+	if err := s.validator.Validate(req); err != nil {
+		return nil, err
+	}
+
+	p := PrincipalFromContext(ctx)
+	if !p.Authenticated {
+		return nil, errcontract.Unauthenticated("err.iam.unauthenticated")
+	}
+	if p.PrincipalType != txmanager.PrincipalUser || p.TenantID == uuid.Nil {
+		return nil, errcontract.PermissionDenied("err.iam.permission_denied")
+	}
+	if p.IsImpersonating() {
+		return nil, errcontract.PermissionDenied("err.iam.impersonation_chained_forbidden")
+	}
+
+	tenantUID := cedar.NewEntityUID("Ygg::Tenant", cedar.String(p.TenantID.String()))
+	ents := cedar.EntityMap{tenantUID: NewTenantEntity(p.TenantID, "active")}
+	if err := Authorize(ctx, s.cedar, "core.iam.impersonate", tenantUID, ents); err != nil {
+		return nil, err
+	}
+
+	targetUserID, err := uuid.Parse(strings.TrimSpace(req.GetTargetUserId()))
+	if err != nil {
+		return nil, errcontract.ValidationFailed("err.validation.failed")
+	}
+	if targetUserID == p.UserID {
+		return nil, errcontract.ValidationFailed("err.iam.impersonate_self_forbidden")
+	}
+
+	reason := strings.TrimSpace(req.GetReason())
+	if len(reason) < 5 {
+		return nil, errcontract.ValidationFailed("err.validation.failed")
+	}
+
+	ttl := defaultImpersonationTTL
+	if req.GetDurationMinutes() > 0 {
+		mins := min(req.GetDurationMinutes(), maxImpersonationMinutes)
+		ttl = time.Duration(mins) * time.Minute
+	}
+
+	now := s.nowFn().UTC()
+	impExp := now.Add(ttl)
+	traceID := resolveContextTraceID(ctx)
+	userAgent, clientIP := extractClientMeta(ctx)
+
+	var (
+		targetUser    db.CoreUser
+		actorUser     db.CoreUser
+		targetMatched userMembership
+		impSessionID  uuid.UUID
+		rawSessTok    string
+		rawCSRFTok    string
+	)
+
+	err = s.txManager.WithinSystemTx(ctx, traceID, p.UserID, func(tx pgx.Tx) error {
+		q := db.New(tx)
+		u, uErr := q.GetUserByID(ctx, targetUserID)
+		if uErr != nil {
+			if errors.Is(uErr, pgx.ErrNoRows) {
+				return errcontract.NotFound("err.user.not_found")
+			}
+			return uErr
+		}
+		if !u.IsActive {
+			return errcontract.PermissionDenied("err.iam.account_inactive")
+		}
+		act, aErr := q.GetUserByID(ctx, p.UserID)
+		if aErr != nil {
+			return aErr
+		}
+
+		memberships, mErr := queryUserMemberships(ctx, tx, targetUserID)
+		if mErr != nil {
+			return mErr
+		}
+		matched, ok := findActiveMembershipByTenant(memberships, p.TenantID)
+		if !ok {
+			return errcontract.NotFound("err.membership.not_found")
+		}
+		targetUser = u
+		actorUser = act
+		targetMatched = matched
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	impSessionID, err = uuid.NewV7()
+	if err != nil {
+		return nil, err
+	}
+	rawSessTok, err = NewSessionToken()
+	if err != nil {
+		return nil, err
+	}
+	rawCSRFTok, err = NewCSRFToken()
+	if err != nil {
+		return nil, err
+	}
+
+	var targetOrgUnitID uuid.UUID
+	if targetMatched.DefaultOrgUnitID.Valid {
+		targetOrgUnitID = targetMatched.DefaultOrgUnitID.UUID
+	}
+
+	// Persist session with TxContext carrying BOTH target UserID and original admin ActorUserID
+	// so audit_core_sessions records the dual trail atomically in core.audit_logs.
+	err = s.txManager.WithinTx(ctx, txmanager.TxContext{
+		TenantID:      p.TenantID,
+		UserID:        targetUser.ID,
+		ActorUserID:   p.UserID,
+		TraceID:       traceID,
+		PrincipalType: txmanager.PrincipalUser,
+	}, func(tx pgx.Tx) error {
+		_, qErr := db.New(tx).CreateImpersonationSession(ctx, db.CreateImpersonationSessionParams{
+			ID:                     impSessionID,
+			UserID:                 targetUser.ID,
+			ActiveTenantID:         uuid.NullUUID{UUID: p.TenantID, Valid: true},
+			ActiveOrgUnitID:        uuid.NullUUID{UUID: targetOrgUnitID, Valid: targetOrgUnitID != uuid.Nil},
+			TokenHash:              HashToken(rawSessTok),
+			CsrfTokenHash:          pgtype.Text{String: HashToken(rawCSRFTok), Valid: true},
+			UserAgent:              pgtype.Text{String: userAgent, Valid: userAgent != ""},
+			IpAddress:              clientIP,
+			ExpiresAt:              pgtype.Timestamptz{Time: impExp, Valid: true},
+			ImpersonatedByUserID:   uuid.NullUUID{UUID: p.UserID, Valid: true},
+			ImpersonationReason:    pgtype.Text{String: reason, Valid: true},
+			ImpersonationExpiresAt: pgtype.Timestamptz{Time: impExp, Valid: true},
+		})
+		return qErr
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	impMeta := &impersonationMeta{
+		ByUserID:  p.UserID,
+		ByEmail:   actorUser.Email,
+		Reason:    reason,
+		ExpiresAt: impExp,
+	}
+	targetRoles := normalizeUniqueStrings(targetMatched.Roles)
+	accessToken, expiresAt, err := s.mintAccessTokenWithImpersonation(
+		targetUser.ID,
+		p.TenantID,
+		targetOrgUnitID,
+		targetMatched.MembershipID,
+		impSessionID,
+		txmanager.PrincipalUser,
+		targetRoles,
+		impMeta,
+		now,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	s.setSessionCookieHeadersWithMaxAge(ctx, rawSessTok, rawCSRFTok, int(ttl.Seconds()))
+
+	return &iamv1.StartImpersonationResponse{
+		AccessToken: accessToken,
+		CsrfToken:   rawCSRFTok,
+		ExpiresAt:   timestamppb.New(expiresAt),
+		Principal: buildPrincipalInfoWithImpersonation(
+			targetUser,
+			txmanager.PrincipalUser,
+			p.TenantID,
+			targetOrgUnitID,
+			targetMatched.MembershipID,
+			targetRoles,
+			impMeta,
+		),
+	}, nil
+}
+
+// StopImpersonation terminates the active impersonation session and restores a clean
+// session and access token for the original administrator.
+func (s *AuthService) StopImpersonation(ctx context.Context, req *iamv1.StopImpersonationRequest) (*iamv1.StopImpersonationResponse, error) {
+	if req == nil {
+		return nil, errcontract.ValidationFailed("err.validation.failed")
+	}
+	if err := s.validator.Validate(req); err != nil {
+		return nil, err
+	}
+
+	p := PrincipalFromContext(ctx)
+	if !p.Authenticated {
+		return nil, errcontract.Unauthenticated("err.iam.unauthenticated")
+	}
+	if !p.IsImpersonating() {
+		return nil, errcontract.InvalidStateTransition("err.iam.not_impersonating")
+	}
+
+	resUID, ents := principalSelfResource(p)
+	if err := Authorize(ctx, s.cedar, "iam.impersonate.stop", resUID, ents); err != nil {
+		return nil, err
+	}
+
+	now := s.nowFn().UTC()
+	traceID := resolveContextTraceID(ctx)
+	userAgent, clientIP := extractClientMeta(ctx)
+
+	var (
+		adminUser    db.CoreUser
+		adminMatched userMembership
+		newSessID    uuid.UUID
+		rawSessTok   string
+		rawRefresh   string
+		rawCSRFTok   string
+	)
+
+	newSessID, err := uuid.NewV7()
+	if err != nil {
+		return nil, err
+	}
+	rawSessTok, err = NewSessionToken()
+	if err != nil {
+		return nil, err
+	}
+	rawRefresh, err = NewRefreshToken()
+	if err != nil {
+		return nil, err
+	}
+	rawCSRFTok, err = NewCSRFToken()
+	if err != nil {
+		return nil, err
+	}
+
+	err = s.txManager.WithinSystemTx(ctx, traceID, p.ImpersonatedByUserID, func(tx pgx.Tx) error {
+		q := db.New(tx)
+		if p.SessionID != uuid.Nil {
+			if rErr := q.RevokeSession(ctx, p.SessionID); rErr != nil {
+				return rErr
+			}
+		}
+
+		u, uErr := q.GetUserByID(ctx, p.ImpersonatedByUserID)
+		if uErr != nil {
+			return uErr
+		}
+		if !u.IsActive {
+			return errcontract.Unauthenticated("err.iam.account_inactive")
+		}
+		memberships, mErr := queryUserMemberships(ctx, tx, u.ID)
+		if mErr != nil {
+			return mErr
+		}
+		matched, ok := findActiveMembershipByTenant(memberships, p.TenantID)
+		if !ok {
+			return errcontract.PermissionDenied("err.iam.tenant_access_denied")
+		}
+
+		if _, cErr := q.CreateSession(ctx, db.CreateSessionParams{
+			ID:               newSessID,
+			UserID:           u.ID,
+			ActiveTenantID:   uuid.NullUUID{UUID: matched.TenantID, Valid: true},
+			ActiveOrgUnitID:  matched.DefaultOrgUnitID,
+			TokenHash:        HashToken(rawSessTok),
+			RefreshTokenHash: pgtype.Text{String: HashToken(rawRefresh), Valid: true},
+			CsrfTokenHash:    pgtype.Text{String: HashToken(rawCSRFTok), Valid: true},
+			UserAgent:        pgtype.Text{String: userAgent, Valid: userAgent != ""},
+			IpAddress:        clientIP,
+			ExpiresAt:        pgtype.Timestamptz{Time: now.Add(s.sessionTTL), Valid: true},
+		}); cErr != nil {
+			return cErr
+		}
+		adminUser = u
+		adminMatched = matched
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var orgUnitID uuid.UUID
+	if adminMatched.DefaultOrgUnitID.Valid {
+		orgUnitID = adminMatched.DefaultOrgUnitID.UUID
+	}
+	adminRoles := normalizeUniqueStrings(adminMatched.Roles)
+	accessToken, expiresAt, err := s.mintAccessToken(
+		adminUser.ID,
+		adminMatched.TenantID,
+		orgUnitID,
+		adminMatched.MembershipID,
+		newSessID,
+		txmanager.PrincipalUser,
+		adminRoles,
+		now,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	s.setSessionCookieHeaders(ctx, rawSessTok, rawCSRFTok)
+
+	return &iamv1.StopImpersonationResponse{
+		AccessToken: accessToken,
+		CsrfToken:   rawCSRFTok,
+		ExpiresAt:   timestamppb.New(expiresAt),
+		Principal: buildPrincipalInfo(
+			adminUser,
+			txmanager.PrincipalUser,
+			adminMatched.TenantID,
+			orgUnitID,
+			adminMatched.MembershipID,
+			adminRoles,
+		),
+	}, nil
+}
+
+// ChangePassword rotates the authenticated caller's own password, strictly blocked during impersonation.
+func (s *AuthService) ChangePassword(ctx context.Context, req *iamv1.ChangePasswordRequest) (*iamv1.ChangePasswordResponse, error) {
+	if req == nil {
+		return nil, errcontract.ValidationFailed("err.validation.failed")
+	}
+	if err := s.validator.Validate(req); err != nil {
+		return nil, err
+	}
+
+	p := PrincipalFromContext(ctx)
+	if !p.Authenticated {
+		return nil, errcontract.Unauthenticated("err.iam.unauthenticated")
+	}
+	if p.IsImpersonating() {
+		return nil, errcontract.PermissionDenied("err.iam.impersonation_forbidden_action")
+	}
+	resUID, ents := principalSelfResource(p)
+	if err := Authorize(ctx, s.cedar, "iam.password.change", resUID, ents); err != nil {
+		return nil, err
+	}
+
+	traceID := resolveContextTraceID(ctx)
+	newHash, err := HashPassword(req.GetNewPassword())
+	if err != nil {
+		return nil, err
+	}
+
+	err = s.txManager.WithinSystemTx(ctx, traceID, p.UserID, func(tx pgx.Tx) error {
+		q := db.New(tx)
+		u, uErr := q.GetUserByID(ctx, p.UserID)
+		if uErr != nil {
+			return uErr
+		}
+		ok, vErr := VerifyPassword(req.GetCurrentPassword(), u.PasswordHash)
+		if vErr != nil || !ok {
+			return errcontract.Unauthenticated("err.iam.invalid_credentials")
+		}
+		_, upErr := q.UpdateUserPasswordHash(ctx, db.UpdateUserPasswordHashParams{
+			ID:           u.ID,
+			PasswordHash: newHash,
+			Version:      u.Version,
+		})
+		if errors.Is(upErr, pgx.ErrNoRows) {
+			return errcontract.VersionConflict("err.concurrency.version_conflict")
+		}
+		return upErr
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &iamv1.ChangePasswordResponse{}, nil
+}
+
+type impersonationMeta struct {
+	ByUserID  uuid.UUID
+	ByEmail   string
+	Reason    string
+	ExpiresAt time.Time
 }
 
 func (s *AuthService) mintAccessToken(
 	userID, tenantID, orgUnitID, membershipID, sessionID uuid.UUID,
 	pt txmanager.PrincipalType,
 	roles []string,
+	now time.Time,
+) (string, time.Time, error) {
+	return s.mintAccessTokenWithImpersonation(userID, tenantID, orgUnitID, membershipID, sessionID, pt, roles, nil, now)
+}
+
+func (s *AuthService) mintAccessTokenWithImpersonation(
+	userID, tenantID, orgUnitID, membershipID, sessionID uuid.UUID,
+	pt txmanager.PrincipalType,
+	roles []string,
+	imp *impersonationMeta,
 	now time.Time,
 ) (string, time.Time, error) {
 	jti, err := uuid.NewV7()
@@ -658,6 +1218,16 @@ func (s *AuthService) mintAccessToken(
 		Iat:   now.Unix(),
 		Exp:   expiresAt.Unix(),
 	}
+	if imp != nil && imp.ByUserID != uuid.Nil {
+		if imp.ExpiresAt.Before(expiresAt) {
+			expiresAt = imp.ExpiresAt
+			claims.Exp = expiresAt.Unix()
+		}
+		claims.ImpBy = imp.ByUserID.String()
+		claims.ImpEmail = imp.ByEmail
+		claims.ImpReason = imp.Reason
+		claims.ImpExp = imp.ExpiresAt.Unix()
+	}
 	tok, err := SignJWT(claims, s.jwtSecret)
 	if err != nil {
 		return "", time.Time{}, err
@@ -666,13 +1236,17 @@ func (s *AuthService) mintAccessToken(
 }
 
 func (s *AuthService) setSessionCookieHeaders(ctx context.Context, sessionToken, csrfToken string) {
-	callInfo, ok := connect.CallInfoForServerContext(ctx)
-	if !ok {
-		return
-	}
 	maxAge := int(s.sessionTTL.Seconds())
 	if maxAge <= 0 {
 		maxAge = int(defaultSessionTTL.Seconds())
+	}
+	s.setSessionCookieHeadersWithMaxAge(ctx, sessionToken, csrfToken, maxAge)
+}
+
+func (s *AuthService) setSessionCookieHeadersWithMaxAge(ctx context.Context, sessionToken, csrfToken string, maxAge int) {
+	callInfo, ok := connect.CallInfoForServerContext(ctx)
+	if !ok {
+		return
 	}
 	respHdr := callInfo.ResponseHeader()
 	respHdr.Add("Set-Cookie", NewSessionCookie(sessionToken, maxAge, s.secureCookies).String())
@@ -771,7 +1345,17 @@ func buildPrincipalInfo(
 	tenantID, orgUnitID, membershipID uuid.UUID,
 	roles []string,
 ) *iamv1.PrincipalInfo {
-	return &iamv1.PrincipalInfo{
+	return buildPrincipalInfoWithImpersonation(u, pt, tenantID, orgUnitID, membershipID, roles, nil)
+}
+
+func buildPrincipalInfoWithImpersonation(
+	u db.CoreUser,
+	pt txmanager.PrincipalType,
+	tenantID, orgUnitID, membershipID uuid.UUID,
+	roles []string,
+	imp *impersonationMeta,
+) *iamv1.PrincipalInfo {
+	info := &iamv1.PrincipalInfo{
 		UserId:          u.ID.String(),
 		Email:           u.Email,
 		DisplayName:     u.DisplayName,
@@ -783,6 +1367,77 @@ func buildPrincipalInfo(
 		MembershipId:    uuidOrEmpty(membershipID),
 		Roles:           normalizeUniqueStrings(roles),
 	}
+	if imp != nil && imp.ByUserID != uuid.Nil {
+		info.ImpersonatedByUserId = imp.ByUserID.String()
+		info.ImpersonatedByEmail = imp.ByEmail
+		info.ImpersonationReason = imp.Reason
+		info.ImpersonationExpiresAt = timestamppb.New(imp.ExpiresAt)
+	}
+	return info
+}
+
+func tenantSessionRowToProto(r db.ListActiveSessionsByTenantRow, currentSessionID uuid.UUID) *iamv1.SessionSummary {
+	var ipStr string
+	if r.IpAddress != nil {
+		ipStr = r.IpAddress.String()
+	}
+	s := &iamv1.SessionSummary{
+		SessionId:           r.ID.String(),
+		UserId:              r.UserID.String(),
+		UserEmail:           r.UserEmail,
+		UserDisplayName:     r.UserDisplayName,
+		ActiveTenantId:      nullUUIDOrEmpty(r.ActiveTenantID),
+		ActiveOrgUnitId:     nullUUIDOrEmpty(r.ActiveOrgUnitID),
+		UserAgent:           r.UserAgent.String,
+		IpAddress:           ipStr,
+		ExpiresAt:           timestamppb.New(r.ExpiresAt.Time),
+		CreatedAt:           timestamppb.New(r.CreatedAt.Time),
+		IsCurrent:           r.ID == currentSessionID,
+		ImpersonatedByEmail: r.ImpersonatedByEmail,
+		ImpersonationReason: r.ImpersonationReason.String,
+	}
+	if r.LastSeenAt.Valid {
+		s.LastSeenAt = timestamppb.New(r.LastSeenAt.Time)
+	}
+	if r.ImpersonatedByUserID.Valid {
+		s.ImpersonatedByUserId = r.ImpersonatedByUserID.UUID.String()
+	}
+	if r.ImpersonationExpiresAt.Valid {
+		s.ImpersonationExpiresAt = timestamppb.New(r.ImpersonationExpiresAt.Time)
+	}
+	return s
+}
+
+func userSessionRowToProto(r db.ListActiveSessionsByUserRow, currentSessionID uuid.UUID) *iamv1.SessionSummary {
+	var ipStr string
+	if r.IpAddress != nil {
+		ipStr = r.IpAddress.String()
+	}
+	s := &iamv1.SessionSummary{
+		SessionId:           r.ID.String(),
+		UserId:              r.UserID.String(),
+		UserEmail:           r.UserEmail,
+		UserDisplayName:     r.UserDisplayName,
+		ActiveTenantId:      nullUUIDOrEmpty(r.ActiveTenantID),
+		ActiveOrgUnitId:     nullUUIDOrEmpty(r.ActiveOrgUnitID),
+		UserAgent:           r.UserAgent.String,
+		IpAddress:           ipStr,
+		ExpiresAt:           timestamppb.New(r.ExpiresAt.Time),
+		CreatedAt:           timestamppb.New(r.CreatedAt.Time),
+		IsCurrent:           r.ID == currentSessionID,
+		ImpersonatedByEmail: r.ImpersonatedByEmail,
+		ImpersonationReason: r.ImpersonationReason.String,
+	}
+	if r.LastSeenAt.Valid {
+		s.LastSeenAt = timestamppb.New(r.LastSeenAt.Time)
+	}
+	if r.ImpersonatedByUserID.Valid {
+		s.ImpersonatedByUserId = r.ImpersonatedByUserID.UUID.String()
+	}
+	if r.ImpersonationExpiresAt.Valid {
+		s.ImpersonationExpiresAt = timestamppb.New(r.ImpersonationExpiresAt.Time)
+	}
+	return s
 }
 
 func principalSelfResource(p Principal) (cedar.EntityUID, cedar.EntityGetter) {
