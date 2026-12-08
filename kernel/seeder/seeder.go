@@ -113,6 +113,38 @@ func (r *Runner) RunForTenant(ctx context.Context, tc txmanager.TxContext, seeds
 	return nil
 }
 
+// RunForTenantInTx executes tenant-scoped seeds atomically inside the caller's active tx
+// so tenant provisioning and seed history commit or roll back together.
+func (r *Runner) RunForTenantInTx(ctx context.Context, tx pgx.Tx, tc txmanager.TxContext, seeds ...Seed) error {
+	if r == nil {
+		return errors.New("seeder: runner is not initialized")
+	}
+	if ctx == nil {
+		return errors.New("seeder: nil context")
+	}
+	if tx == nil {
+		return errors.New("seeder: tx is required")
+	}
+	if tc.TenantID == uuid.Nil {
+		return errors.New("seeder: tenant_id is required")
+	}
+	if err := txmanager.ValidateTraceID(tc.TraceID); err != nil {
+		return err
+	}
+	if err := validateSeeds(seeds, true); err != nil {
+		return err
+	}
+
+	tenantScope := uuid.NullUUID{UUID: tc.TenantID, Valid: true}
+	logCtx := obs.WithTenantID(obs.WithTraceID(ctx, tc.TraceID), tc.TenantID.String())
+	for _, seed := range seeds {
+		if err := r.applySeedInTx(logCtx, tx, tenantScope, seed); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (r *Runner) applySeedInTx(logCtx context.Context, tx pgx.Tx, tenantID uuid.NullUUID, seed Seed) error {
 	scopeTag := "global"
 	if tenantID.Valid {

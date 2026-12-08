@@ -14,6 +14,8 @@ import (
 const (
 	// AuthServiceName is the fully-qualified name of the AuthService service.
 	AuthServiceName = "ygg.iam.v1.AuthService"
+	// IAMServiceName is the fully-qualified name of the IAMService service.
+	IAMServiceName = "ygg.iam.v1.IAMService"
 )
 
 // These constants are the procedure names of the RPCs defined in this package. They're exposed at
@@ -47,6 +49,18 @@ const (
 	AuthServiceStopImpersonationProcedure = "/ygg.iam.v1.AuthService/StopImpersonation"
 	// AuthServiceChangePasswordProcedure is the procedure name of the AuthService's ChangePassword RPC.
 	AuthServiceChangePasswordProcedure = "/ygg.iam.v1.AuthService/ChangePassword"
+	// IAMServiceCreateServiceAccountProcedure is the procedure name of the IAMService's
+	// CreateServiceAccount RPC.
+	IAMServiceCreateServiceAccountProcedure = "/ygg.iam.v1.IAMService/CreateServiceAccount"
+	// IAMServiceListServiceAccountsProcedure is the procedure name of the IAMService's
+	// ListServiceAccounts RPC.
+	IAMServiceListServiceAccountsProcedure = "/ygg.iam.v1.IAMService/ListServiceAccounts"
+	// IAMServiceCreateAPIKeyProcedure is the procedure name of the IAMService's CreateAPIKey RPC.
+	IAMServiceCreateAPIKeyProcedure = "/ygg.iam.v1.IAMService/CreateAPIKey"
+	// IAMServiceListAPIKeysProcedure is the procedure name of the IAMService's ListAPIKeys RPC.
+	IAMServiceListAPIKeysProcedure = "/ygg.iam.v1.IAMService/ListAPIKeys"
+	// IAMServiceRevokeAPIKeyProcedure is the procedure name of the IAMService's RevokeAPIKey RPC.
+	IAMServiceRevokeAPIKeyProcedure = "/ygg.iam.v1.IAMService/RevokeAPIKey"
 )
 
 var (
@@ -417,6 +431,211 @@ func (h authServiceHandler) changePassword(ctx context.Context, _ connect.Spec, 
 		return err
 	}
 	res, err := h.svc.ChangePassword(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	iAMServiceCreateServiceAccountSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_ygg_iam_v1_iam_proto.Services().ByName("IAMService").Methods().ByName("CreateServiceAccount"),
+			Procedure:  IAMServiceCreateServiceAccountProcedure,
+		}
+	})
+	iAMServiceListServiceAccountsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_ygg_iam_v1_iam_proto.Services().ByName("IAMService").Methods().ByName("ListServiceAccounts"),
+			Procedure:        IAMServiceListServiceAccountsProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	iAMServiceCreateAPIKeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_ygg_iam_v1_iam_proto.Services().ByName("IAMService").Methods().ByName("CreateAPIKey"),
+			Procedure:  IAMServiceCreateAPIKeyProcedure,
+		}
+	})
+	iAMServiceListAPIKeysSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_ygg_iam_v1_iam_proto.Services().ByName("IAMService").Methods().ByName("ListAPIKeys"),
+			Procedure:        IAMServiceListAPIKeysProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
+	iAMServiceRevokeAPIKeySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_ygg_iam_v1_iam_proto.Services().ByName("IAMService").Methods().ByName("RevokeAPIKey"),
+			Procedure:  IAMServiceRevokeAPIKeyProcedure,
+		}
+	})
+)
+
+// IAMServiceClient is a client for the ygg.iam.v1.IAMService service.
+type IAMServiceClient interface {
+	CreateServiceAccount(context.Context, *v1.CreateServiceAccountRequest) (*v1.CreateServiceAccountResponse, error)
+	ListServiceAccounts(context.Context, *v1.ListServiceAccountsRequest) (*v1.ListServiceAccountsResponse, error)
+	CreateAPIKey(context.Context, *v1.CreateAPIKeyRequest) (*v1.CreateAPIKeyResponse, error)
+	ListAPIKeys(context.Context, *v1.ListAPIKeysRequest) (*v1.ListAPIKeysResponse, error)
+	RevokeAPIKey(context.Context, *v1.RevokeAPIKeyRequest) (*v1.RevokeAPIKeyResponse, error)
+}
+
+// NewIAMServiceClient constructs a client for the ygg.iam.v1.IAMService service. Multiple service
+// clients may share a single connect.Client.
+func NewIAMServiceClient(client *connect.Client) IAMServiceClient {
+	return &iAMServiceClient{client: client}
+}
+
+// IAMServiceHandler is an implementation of the ygg.iam.v1.IAMService service.
+type IAMServiceHandler interface {
+	CreateServiceAccount(context.Context, *v1.CreateServiceAccountRequest) (*v1.CreateServiceAccountResponse, error)
+	ListServiceAccounts(context.Context, *v1.ListServiceAccountsRequest) (*v1.ListServiceAccountsResponse, error)
+	CreateAPIKey(context.Context, *v1.CreateAPIKeyRequest) (*v1.CreateAPIKeyResponse, error)
+	ListAPIKeys(context.Context, *v1.ListAPIKeysRequest) (*v1.ListAPIKeysResponse, error)
+	RevokeAPIKey(context.Context, *v1.RevokeAPIKeyRequest) (*v1.RevokeAPIKeyResponse, error)
+}
+
+// RegisterIAMServiceHandler registers svc as the ygg.iam.v1.IAMService implementation on server.
+func RegisterIAMServiceHandler(server *connect.Server, svc IAMServiceHandler) {
+	adapter := iAMServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: iAMServiceCreateServiceAccountSpec(), Handler: adapter.createServiceAccount},
+		connect.Method{Spec: iAMServiceListServiceAccountsSpec(), Handler: adapter.listServiceAccounts},
+		connect.Method{Spec: iAMServiceCreateAPIKeySpec(), Handler: adapter.createAPIKey},
+		connect.Method{Spec: iAMServiceListAPIKeysSpec(), Handler: adapter.listAPIKeys},
+		connect.Method{Spec: iAMServiceRevokeAPIKeySpec(), Handler: adapter.revokeAPIKey},
+	)
+}
+
+// UnimplementedIAMServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedIAMServiceHandler struct{}
+
+func (UnimplementedIAMServiceHandler) CreateServiceAccount(context.Context, *v1.CreateServiceAccountRequest) (*v1.CreateServiceAccountResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.IAMService.CreateServiceAccount is not implemented")
+}
+
+func (UnimplementedIAMServiceHandler) ListServiceAccounts(context.Context, *v1.ListServiceAccountsRequest) (*v1.ListServiceAccountsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.IAMService.ListServiceAccounts is not implemented")
+}
+
+func (UnimplementedIAMServiceHandler) CreateAPIKey(context.Context, *v1.CreateAPIKeyRequest) (*v1.CreateAPIKeyResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.IAMService.CreateAPIKey is not implemented")
+}
+
+func (UnimplementedIAMServiceHandler) ListAPIKeys(context.Context, *v1.ListAPIKeysRequest) (*v1.ListAPIKeysResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.IAMService.ListAPIKeys is not implemented")
+}
+
+func (UnimplementedIAMServiceHandler) RevokeAPIKey(context.Context, *v1.RevokeAPIKeyRequest) (*v1.RevokeAPIKeyResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.iam.v1.IAMService.RevokeAPIKey is not implemented")
+}
+
+type iAMServiceClient struct {
+	client *connect.Client
+}
+
+func (c *iAMServiceClient) CreateServiceAccount(ctx context.Context, req *v1.CreateServiceAccountRequest) (*v1.CreateServiceAccountResponse, error) {
+	var res v1.CreateServiceAccountResponse
+	if err := c.client.CallUnary(ctx, iAMServiceCreateServiceAccountSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *iAMServiceClient) ListServiceAccounts(ctx context.Context, req *v1.ListServiceAccountsRequest) (*v1.ListServiceAccountsResponse, error) {
+	var res v1.ListServiceAccountsResponse
+	if err := c.client.CallUnary(ctx, iAMServiceListServiceAccountsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *iAMServiceClient) CreateAPIKey(ctx context.Context, req *v1.CreateAPIKeyRequest) (*v1.CreateAPIKeyResponse, error) {
+	var res v1.CreateAPIKeyResponse
+	if err := c.client.CallUnary(ctx, iAMServiceCreateAPIKeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *iAMServiceClient) ListAPIKeys(ctx context.Context, req *v1.ListAPIKeysRequest) (*v1.ListAPIKeysResponse, error) {
+	var res v1.ListAPIKeysResponse
+	if err := c.client.CallUnary(ctx, iAMServiceListAPIKeysSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *iAMServiceClient) RevokeAPIKey(ctx context.Context, req *v1.RevokeAPIKeyRequest) (*v1.RevokeAPIKeyResponse, error) {
+	var res v1.RevokeAPIKeyResponse
+	if err := c.client.CallUnary(ctx, iAMServiceRevokeAPIKeySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type iAMServiceHandler struct{ svc IAMServiceHandler }
+
+func (h iAMServiceHandler) createServiceAccount(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateServiceAccountRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateServiceAccount(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h iAMServiceHandler) listServiceAccounts(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListServiceAccountsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListServiceAccounts(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h iAMServiceHandler) createAPIKey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.CreateAPIKeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.CreateAPIKey(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h iAMServiceHandler) listAPIKeys(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListAPIKeysRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListAPIKeys(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h iAMServiceHandler) revokeAPIKey(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.RevokeAPIKeyRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.RevokeAPIKey(ctx, &req)
 	if err != nil {
 		return err
 	}

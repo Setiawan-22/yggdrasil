@@ -169,7 +169,7 @@ INSERT INTO core.tenants (
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7
 )
-RETURNING id, slug, name, status, theme_tokens, version, created_at, updated_at, created_by, updated_by, deleted_at
+RETURNING id, slug, name, status, theme_tokens, version, created_at, updated_at, created_by, updated_by, deleted_at, suspended_at, suspension_reason, purge_scheduled_at
 `
 
 type CreateTenantParams struct {
@@ -205,6 +205,9 @@ func (q *Queries) CreateTenant(ctx context.Context, arg CreateTenantParams) (Cor
 		&i.CreatedBy,
 		&i.UpdatedBy,
 		&i.DeletedAt,
+		&i.SuspendedAt,
+		&i.SuspensionReason,
+		&i.PurgeScheduledAt,
 	)
 	return i, err
 }
@@ -292,7 +295,7 @@ func (q *Queries) GetOrgUnitByID(ctx context.Context, id uuid.UUID) (CoreOrgUnit
 }
 
 const getTenantByID = `-- name: GetTenantByID :one
-SELECT id, slug, name, status, theme_tokens, version, created_at, updated_at, created_by, updated_by, deleted_at FROM core.tenants
+SELECT id, slug, name, status, theme_tokens, version, created_at, updated_at, created_by, updated_by, deleted_at, suspended_at, suspension_reason, purge_scheduled_at FROM core.tenants
 WHERE id = $1 AND deleted_at IS NULL
 `
 
@@ -311,12 +314,15 @@ func (q *Queries) GetTenantByID(ctx context.Context, id uuid.UUID) (CoreTenant, 
 		&i.CreatedBy,
 		&i.UpdatedBy,
 		&i.DeletedAt,
+		&i.SuspendedAt,
+		&i.SuspensionReason,
+		&i.PurgeScheduledAt,
 	)
 	return i, err
 }
 
 const getTenantBySlug = `-- name: GetTenantBySlug :one
-SELECT id, slug, name, status, theme_tokens, version, created_at, updated_at, created_by, updated_by, deleted_at FROM core.tenants
+SELECT id, slug, name, status, theme_tokens, version, created_at, updated_at, created_by, updated_by, deleted_at, suspended_at, suspension_reason, purge_scheduled_at FROM core.tenants
 WHERE lower(slug) = lower($1) AND deleted_at IS NULL
 `
 
@@ -335,6 +341,9 @@ func (q *Queries) GetTenantBySlug(ctx context.Context, lower string) (CoreTenant
 		&i.CreatedBy,
 		&i.UpdatedBy,
 		&i.DeletedAt,
+		&i.SuspendedAt,
+		&i.SuspensionReason,
+		&i.PurgeScheduledAt,
 	)
 	return i, err
 }

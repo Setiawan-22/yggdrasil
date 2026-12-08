@@ -213,3 +213,112 @@ service AuthService {
   rpc StopImpersonation(StopImpersonationRequest) returns (StopImpersonationResponse);
   rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordResponse);
 }
+
+message ServiceAccountInfo {
+  string id = 1;
+  string tenant_id = 2;
+  string name = 3;
+  string description = 4;
+  repeated string roles = 5;
+  bool is_active = 6;
+  int64 version = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message APIKeyInfo {
+  string id = 1;
+  string tenant_id = 2;
+  string service_account_id = 3;
+  string service_account_name = 4;
+  string name = 5;
+  string key_prefix = 6;
+  repeated string scopes = 7;
+  google.protobuf.Timestamp expires_at = 8;
+  google.protobuf.Timestamp last_used_at = 9;
+  google.protobuf.Timestamp revoked_at = 10;
+  google.protobuf.Timestamp created_at = 11;
+}
+
+message CreateServiceAccountRequest {
+  string name = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string description = 2 [(buf.validate.field).string.max_len = 512];
+  repeated string roles = 3 [(buf.validate.field).repeated.max_items = 20];
+}
+
+message CreateServiceAccountResponse {
+  ServiceAccountInfo service_account = 1;
+}
+
+message ListServiceAccountsRequest {}
+
+message ListServiceAccountsResponse {
+  repeated ServiceAccountInfo items = 1;
+}
+
+message CreateAPIKeyRequest {
+  string service_account_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string name = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  repeated string scopes = 3 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 100
+  }];
+  int32 expires_in_days = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 3650
+  }];
+}
+
+message CreateAPIKeyResponse {
+  APIKeyInfo api_key = 1;
+  string plaintext_key = 2;
+}
+
+message ListAPIKeysRequest {
+  string service_account_id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message ListAPIKeysResponse {
+  repeated APIKeyInfo items = 1;
+}
+
+message RevokeAPIKeyRequest {
+  string api_key_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message RevokeAPIKeyResponse {
+  APIKeyInfo api_key = 1;
+}
+
+service IAMService {
+  rpc CreateServiceAccount(CreateServiceAccountRequest) returns (CreateServiceAccountResponse);
+  rpc ListServiceAccounts(ListServiceAccountsRequest) returns (ListServiceAccountsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc CreateAPIKey(CreateAPIKeyRequest) returns (CreateAPIKeyResponse);
+  rpc ListAPIKeys(ListAPIKeysRequest) returns (ListAPIKeysResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc RevokeAPIKey(RevokeAPIKeyRequest) returns (RevokeAPIKeyResponse);
+}

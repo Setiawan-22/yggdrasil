@@ -27,12 +27,13 @@ import (
 
 // AuthConfig configures ConnectRPC and HTTP authentication middleware.
 type AuthConfig struct {
-	TxManager     *txmanager.TxManager
-	JWTSecret     []byte
-	Logger        *slog.Logger
-	PublicPaths   map[string]bool
-	CSRFSafePaths map[string]bool
-	Now           func() time.Time
+	TxManager           *txmanager.TxManager
+	JWTSecret           []byte
+	Logger              *slog.Logger
+	PublicPaths         map[string]bool
+	CSRFSafePaths       map[string]bool
+	TenantStatusChecker func(ctx context.Context, tenantID uuid.UUID) (status string, reason string, err error)
+	Now                 func() time.Time
 }
 
 func (c AuthConfig) now() time.Time {
@@ -190,15 +191,27 @@ type credentialInput struct {
 }
 
 func authenticateCredentials(ctx context.Context, cfg AuthConfig, creds credentialInput) (Principal, error) {
+	var (
+		p   Principal
+		err error
+	)
 	if rawAuth := strings.TrimSpace(creds.authHeader); rawAuth != "" {
 		bearer, ok := parseBearerToken(rawAuth)
 		if !ok {
 			return Principal{}, errcontract.Unauthenticated("err.iam.unauthenticated")
 		}
 		if strings.HasPrefix(bearer, APIKeyPrefix) {
-			return authenticateAPIKey(ctx, cfg, bearer)
+			p, err = authenticateAPIKey(ctx, cfg, bearer)
+		} else {
+			p, err = authenticateJWT(ctx, cfg, bearer)
 		}
-		return authenticateJWT(ctx, cfg, bearer)
+		if err != nil {
+			return Principal{}, err
+		}
+		if err := enforceActiveTenantStatus(ctx, cfg, p); err != nil {
+			return Principal{}, err
+		}
+		return p, nil
 	}
 
 	sessionCookie := extractCookieValue(creds.cookieValues, SessionCookieName)
@@ -207,7 +220,8 @@ func authenticateCredentials(ctx context.Context, cfg AuthConfig, creds credenti
 	}
 	csrfCookie := extractCookieValue(creds.cookieValues, CSRFCookieName)
 
-	p, expectedCSRFHash, err := authenticateSession(ctx, cfg, sessionCookie)
+	var expectedCSRFHash string
+	p, expectedCSRFHash, err = authenticateSession(ctx, cfg, sessionCookie)
 	if err != nil {
 		return Principal{}, err
 	}
@@ -217,8 +231,32 @@ func authenticateCredentials(ctx context.Context, cfg AuthConfig, creds credenti
 			return Principal{}, err
 		}
 	}
+	if err := enforceActiveTenantStatus(ctx, cfg, p); err != nil {
+		return Principal{}, err
+	}
 
 	return p, nil
+}
+
+func enforceActiveTenantStatus(ctx context.Context, cfg AuthConfig, p Principal) error {
+	if cfg.TenantStatusChecker == nil || !p.Authenticated || p.TenantID == uuid.Nil || p.PrincipalType == txmanager.PrincipalSystem {
+		return nil
+	}
+	status, reason, err := cfg.TenantStatusChecker(ctx, p.TenantID)
+	if err != nil {
+		return err
+	}
+	if status == "suspended" {
+		out := errcontract.TenantSuspended("err.tenant.suspended")
+		if strings.TrimSpace(reason) != "" {
+			out = out.WithParams(map[string]string{"reason": strings.TrimSpace(reason)})
+		}
+		return out
+	}
+	if status != "active" {
+		return errcontract.Unauthenticated("err.iam.tenant_access_denied")
+	}
+	return nil
 }
 
 func parseBearerToken(header string) (string, bool) {
@@ -520,6 +558,9 @@ func authenticateAPIKey(ctx context.Context, cfg AuthConfig, rawKey string) (Pri
 				return errcontract.Unauthenticated("err.iam.tenant_access_denied")
 			}
 			return err
+		}
+		if tenant.Status == "suspended" {
+			return errcontract.TenantSuspended("err.tenant.suspended")
 		}
 		if tenant.Status != "active" {
 			return errcontract.Unauthenticated("err.iam.tenant_access_denied")

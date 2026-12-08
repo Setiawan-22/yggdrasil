@@ -1,0 +1,210 @@
+syntax = "proto3";
+
+package ygg.tenant.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message TenantInfo {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  string status = 4;
+  google.protobuf.Timestamp suspended_at = 5;
+  string suspension_reason = 6;
+  google.protobuf.Timestamp purge_scheduled_at = 7;
+  int64 version = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message QuotaRule {
+  string id = 1;
+  string tenant_id = 2;
+  string metric_key = 3;
+  int64 soft_limit = 4;
+  int64 hard_limit = 5;
+  string period = 6;
+  int64 version = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message UsageMetricSummary {
+  string metric_key = 1;
+  string period_key = 2;
+  int64 current_value = 3;
+  int64 soft_limit = 4;
+  int64 hard_limit = 5;
+  bool soft_limit_exceeded = 6;
+  bool hard_limit_exceeded = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message ProvisionTenantRequest {
+  string slug = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 64
+      pattern: "^[a-z0-9][a-z0-9-]{1,62}$"
+    }
+  ];
+  string name = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string root_org_unit_code = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 32
+      pattern: "^[A-Za-z0-9_]+$"
+    }
+  ];
+  string root_org_unit_name = 4 [(buf.validate.field).string.max_len = 128];
+  string admin_email = 5 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      email: true
+      max_len: 254
+    }
+  ];
+  string admin_display_name = 6 [(buf.validate.field).string.max_len = 128];
+  string admin_password = 7 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      min_len: 8
+      max_len: 128
+    }
+  ];
+  string theme_tokens_json = 8 [(buf.validate.field).string.max_len = 16384];
+}
+
+message ProvisionTenantResponse {
+  TenantInfo tenant = 1;
+  string root_org_unit_id = 2;
+  string admin_user_id = 3;
+  string admin_membership_id = 4;
+}
+
+message SuspendTenantRequest {
+  string tenant_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string reason = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 3
+      max_len: 512
+    }
+  ];
+}
+
+message SuspendTenantResponse {
+  TenantInfo tenant = 1;
+}
+
+message ResumeTenantRequest {
+  string tenant_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message ResumeTenantResponse {
+  TenantInfo tenant = 1;
+}
+
+message ExportTenantArchiveRequest {
+  string tenant_id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message ExportTenantArchiveResponse {
+  int64 job_id = 1;
+  string status = 2;
+}
+
+message PurgeTenantRequest {
+  string tenant_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string confirmation_slug = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 64
+    }
+  ];
+  int32 delay_hours = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 8760
+  }];
+}
+
+message PurgeTenantResponse {
+  TenantInfo tenant = 1;
+}
+
+message GetUsageSummaryRequest {
+  string period_key = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.pattern = "^(total|[0-9]{4}-[0-9]{2})$"
+  ];
+}
+
+message GetUsageSummaryResponse {
+  string tenant_id = 1;
+  string period_key = 2;
+  repeated QuotaRule quotas = 3;
+  repeated UsageMetricSummary metrics = 4;
+}
+
+message UpsertTenantQuotaRequest {
+  string metric_key = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "api_requests",
+        "storage_bytes",
+        "active_users",
+        "jobs_enqueued",
+        "webhook_deliveries"
+      ]
+    }
+  ];
+  int64 soft_limit = 2 [(buf.validate.field).int64.gte = 0];
+  int64 hard_limit = 3 [(buf.validate.field).int64.gte = 0];
+  string period = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "monthly",
+        "total"
+      ]
+    }
+  ];
+}
+
+message UpsertTenantQuotaResponse {
+  QuotaRule quota = 1;
+}
+
+service TenantService {
+  rpc ProvisionTenant(ProvisionTenantRequest) returns (ProvisionTenantResponse);
+  rpc SuspendTenant(SuspendTenantRequest) returns (SuspendTenantResponse);
+  rpc ResumeTenant(ResumeTenantRequest) returns (ResumeTenantResponse);
+  rpc ExportTenantArchive(ExportTenantArchiveRequest) returns (ExportTenantArchiveResponse);
+  rpc PurgeTenant(PurgeTenantRequest) returns (PurgeTenantResponse);
+  rpc GetUsageSummary(GetUsageSummaryRequest) returns (GetUsageSummaryResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc UpsertTenantQuota(UpsertTenantQuotaRequest) returns (UpsertTenantQuotaResponse);
+}

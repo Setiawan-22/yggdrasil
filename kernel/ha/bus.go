@@ -33,6 +33,8 @@ const (
 	TopicIAMInvalidate = "invalidate.iam"
 	// TopicApprovalPolicyInvalidate invalidates cached approval policies across instances.
 	TopicApprovalPolicyInvalidate = "invalidate.approval_policies"
+	// TopicTenantStatusInvalidate invalidates cached tenant lifecycle status across instances.
+	TopicTenantStatusInvalidate = "invalidate.tenant_status"
 	// TopicSSEEvent relays scoped realtime SSE events across instances (K1 + K4).
 	TopicSSEEvent = "sse.event"
 

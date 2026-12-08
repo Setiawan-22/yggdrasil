@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file ygg/iam/v1/iam.proto.
  */
 export const file_ygg_iam_v1_iam: GenFile = /*@__PURE__*/
-  fileDesc("ChR5Z2cvaWFtL3YxL2lhbS5wcm90bxIKeWdnLmlhbS52MSL3AgoNUHJpbmNpcGFsSW5mbxIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEhQKDGRpc3BsYXlfbmFtZRgDIAEoCRIOCgZsb2NhbGUYBCABKAkSEAoIdGltZXpvbmUYBSABKAkSFgoOcHJpbmNpcGFsX3R5cGUYBiABKAkSGAoQYWN0aXZlX3RlbmFudF9pZBgHIAEoCRIaChJhY3RpdmVfb3JnX3VuaXRfaWQYCCABKAkSFQoNbWVtYmVyc2hpcF9pZBgJIAEoCRINCgVyb2xlcxgKIAMoCRIfChdpbXBlcnNvbmF0ZWRfYnlfdXNlcl9pZBgLIAEoCRIdChVpbXBlcnNvbmF0ZWRfYnlfZW1haWwYDCABKAkSHAoUaW1wZXJzb25hdGlvbl9yZWFzb24YDSABKAkSPAoYaW1wZXJzb25hdGlvbl9leHBpcmVzX2F0GA4gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKjAQoRTWVtYmVyc2hpcFN1bW1hcnkSFQoNbWVtYmVyc2hpcF9pZBgBIAEoCRIRCgl0ZW5hbnRfaWQYAiABKAkSEwoLdGVuYW50X3NsdWcYAyABKAkSEwoLdGVuYW50X25hbWUYBCABKAkSGwoTZGVmYXVsdF9vcmdfdW5pdF9pZBgFIAEoCRINCgVyb2xlcxgGIAMoCRIOCgZzdGF0dXMYByABKAkiiwEKDExvZ2luUmVxdWVzdBIcCgVlbWFpbBgBIAEoCUINukgKyAEBcgUY/gFgARIfCghwYXNzd29yZBgCIAEoCUINukgKyAEBcgUQCBiAARI8Cgt0ZW5hbnRfc2x1ZxgDIAEoCUInukgk2AEBch8QAhhAMhleW2EtejAtOV1bYS16MC05LV17MSw2Mn0kIuIBCg1Mb2dpblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEi4KCmV4cGlyZXNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCmNzcmZfdG9rZW4YBCABKAkSLAoJcHJpbmNpcGFsGAUgASgLMhkueWdnLmlhbS52MS5QcmluY2lwYWxJbmZvEjIKC21lbWJlcnNoaXBzGAYgAygLMh0ueWdnLmlhbS52MS5NZW1iZXJzaGlwU3VtbWFyeSIPCg1Mb2dvdXRSZXF1ZXN0IhAKDkxvZ291dFJlc3BvbnNlIjEKDlJlZnJlc2hSZXF1ZXN0Eh8KDXJlZnJlc2hfdG9rZW4YASABKAlCCLpIBXIDGIAEIrABCg9SZWZyZXNoUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEhUKDXJlZnJlc2hfdG9rZW4YAiABKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKY3NyZl90b2tlbhgEIAEoCRIsCglwcmluY2lwYWwYBSABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8iXQoZU3dpdGNoVGVuYW50QnJhbmNoUmVxdWVzdBIeCgl0ZW5hbnRfaWQYASABKAlCC7pICMgBAXIDsAEBEiAKC29yZ191bml0X2lkGAIgASgJQgu6SAjYAQFyA7ABASKQAQoaU3dpdGNoVGVuYW50QnJhbmNoUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCXByaW5jaXBhbBgDIAEoCzIZLnlnZy5pYW0udjEuUHJpbmNpcGFsSW5mbyILCglNZVJlcXVlc3QibgoKTWVSZXNwb25zZRIsCglwcmluY2lwYWwYASABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8SMgoLbWVtYmVyc2hpcHMYAiADKAsyHS55Z2cuaWFtLnYxLk1lbWJlcnNoaXBTdW1tYXJ5IoQECg5TZXNzaW9uU3VtbWFyeRISCgpzZXNzaW9uX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSEgoKdXNlcl9lbWFpbBgDIAEoCRIZChF1c2VyX2Rpc3BsYXlfbmFtZRgEIAEoCRIYChBhY3RpdmVfdGVuYW50X2lkGAUgASgJEhoKEmFjdGl2ZV9vcmdfdW5pdF9pZBgGIAEoCRISCgp1c2VyX2FnZW50GAcgASgJEhIKCmlwX2FkZHJlc3MYCCABKAkSMAoMbGFzdF9zZWVuX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgppc19jdXJyZW50GAwgASgIEh8KF2ltcGVyc29uYXRlZF9ieV91c2VyX2lkGA0gASgJEh0KFWltcGVyc29uYXRlZF9ieV9lbWFpbBgOIAEoCRIcChRpbXBlcnNvbmF0aW9uX3JlYXNvbhgPIAEoCRI8ChhpbXBlcnNvbmF0aW9uX2V4cGlyZXNfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlAKE0xpc3RTZXNzaW9uc1JlcXVlc3QSHwoXaW5jbHVkZV90ZW5hbnRfc2Vzc2lvbnMYASABKAgSGAoFbGltaXQYAiABKAVCCbpIBhoEGGQoACJBChRMaXN0U2Vzc2lvbnNSZXNwb25zZRIpCgVpdGVtcxgBIAMoCzIaLnlnZy5pYW0udjEuU2Vzc2lvblN1bW1hcnkiNwoUUmV2b2tlU2Vzc2lvblJlcXVlc3QSHwoKc2Vzc2lvbl9pZBgBIAEoCUILukgIyAEBcgOwAQEiFwoVUmV2b2tlU2Vzc2lvblJlc3BvbnNlIoQBChlTdGFydEltcGVyc29uYXRpb25SZXF1ZXN0EiMKDnRhcmdldF91c2VyX2lkGAEgASgJQgu6SAjIAQFyA7ABARIdCgZyZWFzb24YAiABKAlCDbpICsgBAXIFEAUYgAISIwoQZHVyYXRpb25fbWludXRlcxgDIAEoBUIJukgGGgQYHigAIqQBChpTdGFydEltcGVyc29uYXRpb25SZXNwb25zZRIUCgxhY2Nlc3NfdG9rZW4YASABKAkSEgoKY3NyZl90b2tlbhgCIAEoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCglwcmluY2lwYWwYBCABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8iGgoYU3RvcEltcGVyc29uYXRpb25SZXF1ZXN0IqMBChlTdG9wSW1wZXJzb25hdGlvblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRISCgpjc3JmX3Rva2VuGAIgASgJEi4KCmV4cGlyZXNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCXByaW5jaXBhbBgEIAEoCzIZLnlnZy5pYW0udjEuUHJpbmNpcGFsSW5mbyJlChVDaGFuZ2VQYXNzd29yZFJlcXVlc3QSJwoQY3VycmVudF9wYXNzd29yZBgBIAEoCUINukgKyAEBcgUQARiAARIjCgxuZXdfcGFzc3dvcmQYAiABKAlCDbpICsgBAXIFEAgYgAEiGAoWQ2hhbmdlUGFzc3dvcmRSZXNwb25zZTK4BgoLQXV0aFNlcnZpY2USPAoFTG9naW4SGC55Z2cuaWFtLnYxLkxvZ2luUmVxdWVzdBoZLnlnZy5pYW0udjEuTG9naW5SZXNwb25zZRI/CgZMb2dvdXQSGS55Z2cuaWFtLnYxLkxvZ291dFJlcXVlc3QaGi55Z2cuaWFtLnYxLkxvZ291dFJlc3BvbnNlEkIKB1JlZnJlc2gSGi55Z2cuaWFtLnYxLlJlZnJlc2hSZXF1ZXN0GhsueWdnLmlhbS52MS5SZWZyZXNoUmVzcG9uc2USYwoSU3dpdGNoVGVuYW50QnJhbmNoEiUueWdnLmlhbS52MS5Td2l0Y2hUZW5hbnRCcmFuY2hSZXF1ZXN0GiYueWdnLmlhbS52MS5Td2l0Y2hUZW5hbnRCcmFuY2hSZXNwb25zZRIzCgJNZRIVLnlnZy5pYW0udjEuTWVSZXF1ZXN0GhYueWdnLmlhbS52MS5NZVJlc3BvbnNlElYKDExpc3RTZXNzaW9ucxIfLnlnZy5pYW0udjEuTGlzdFNlc3Npb25zUmVxdWVzdBogLnlnZy5pYW0udjEuTGlzdFNlc3Npb25zUmVzcG9uc2UiA5ACARJUCg1SZXZva2VTZXNzaW9uEiAueWdnLmlhbS52MS5SZXZva2VTZXNzaW9uUmVxdWVzdBohLnlnZy5pYW0udjEuUmV2b2tlU2Vzc2lvblJlc3BvbnNlEmMKElN0YXJ0SW1wZXJzb25hdGlvbhIlLnlnZy5pYW0udjEuU3RhcnRJbXBlcnNvbmF0aW9uUmVxdWVzdBomLnlnZy5pYW0udjEuU3RhcnRJbXBlcnNvbmF0aW9uUmVzcG9uc2USYAoRU3RvcEltcGVyc29uYXRpb24SJC55Z2cuaWFtLnYxLlN0b3BJbXBlcnNvbmF0aW9uUmVxdWVzdBolLnlnZy5pYW0udjEuU3RvcEltcGVyc29uYXRpb25SZXNwb25zZRJXCg5DaGFuZ2VQYXNzd29yZBIhLnlnZy5pYW0udjEuQ2hhbmdlUGFzc3dvcmRSZXF1ZXN0GiIueWdnLmlhbS52MS5DaGFuZ2VQYXNzd29yZFJlc3BvbnNlQp4BCg5jb20ueWdnLmlhbS52MUIISWFtUHJvdG9QAVo4Z2l0aHViLmNvbS9TZXRpYXdhbi0yMi95Z2dkcmFzaWwvZ2VuL2dvL3lnZy9pYW0vdjE7aWFtdjGiAgNZSViqAgpZZ2cuSWFtLlYxygIKWWdnXElhbVxWMeICFllnZ1xJYW1cVjFcR1BCTWV0YWRhdGHqAgxZZ2c6OklhbTo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_google_protobuf_timestamp]);
+  fileDesc("ChR5Z2cvaWFtL3YxL2lhbS5wcm90bxIKeWdnLmlhbS52MSL3AgoNUHJpbmNpcGFsSW5mbxIPCgd1c2VyX2lkGAEgASgJEg0KBWVtYWlsGAIgASgJEhQKDGRpc3BsYXlfbmFtZRgDIAEoCRIOCgZsb2NhbGUYBCABKAkSEAoIdGltZXpvbmUYBSABKAkSFgoOcHJpbmNpcGFsX3R5cGUYBiABKAkSGAoQYWN0aXZlX3RlbmFudF9pZBgHIAEoCRIaChJhY3RpdmVfb3JnX3VuaXRfaWQYCCABKAkSFQoNbWVtYmVyc2hpcF9pZBgJIAEoCRINCgVyb2xlcxgKIAMoCRIfChdpbXBlcnNvbmF0ZWRfYnlfdXNlcl9pZBgLIAEoCRIdChVpbXBlcnNvbmF0ZWRfYnlfZW1haWwYDCABKAkSHAoUaW1wZXJzb25hdGlvbl9yZWFzb24YDSABKAkSPAoYaW1wZXJzb25hdGlvbl9leHBpcmVzX2F0GA4gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKjAQoRTWVtYmVyc2hpcFN1bW1hcnkSFQoNbWVtYmVyc2hpcF9pZBgBIAEoCRIRCgl0ZW5hbnRfaWQYAiABKAkSEwoLdGVuYW50X3NsdWcYAyABKAkSEwoLdGVuYW50X25hbWUYBCABKAkSGwoTZGVmYXVsdF9vcmdfdW5pdF9pZBgFIAEoCRINCgVyb2xlcxgGIAMoCRIOCgZzdGF0dXMYByABKAkiiwEKDExvZ2luUmVxdWVzdBIcCgVlbWFpbBgBIAEoCUINukgKyAEBcgUY/gFgARIfCghwYXNzd29yZBgCIAEoCUINukgKyAEBcgUQCBiAARI8Cgt0ZW5hbnRfc2x1ZxgDIAEoCUInukgk2AEBch8QAhhAMhleW2EtejAtOV1bYS16MC05LV17MSw2Mn0kIuIBCg1Mb2dpblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEi4KCmV4cGlyZXNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCmNzcmZfdG9rZW4YBCABKAkSLAoJcHJpbmNpcGFsGAUgASgLMhkueWdnLmlhbS52MS5QcmluY2lwYWxJbmZvEjIKC21lbWJlcnNoaXBzGAYgAygLMh0ueWdnLmlhbS52MS5NZW1iZXJzaGlwU3VtbWFyeSIPCg1Mb2dvdXRSZXF1ZXN0IhAKDkxvZ291dFJlc3BvbnNlIjEKDlJlZnJlc2hSZXF1ZXN0Eh8KDXJlZnJlc2hfdG9rZW4YASABKAlCCLpIBXIDGIAEIrABCg9SZWZyZXNoUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEhUKDXJlZnJlc2hfdG9rZW4YAiABKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKY3NyZl90b2tlbhgEIAEoCRIsCglwcmluY2lwYWwYBSABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8iXQoZU3dpdGNoVGVuYW50QnJhbmNoUmVxdWVzdBIeCgl0ZW5hbnRfaWQYASABKAlCC7pICMgBAXIDsAEBEiAKC29yZ191bml0X2lkGAIgASgJQgu6SAjYAQFyA7ABASKQAQoaU3dpdGNoVGVuYW50QnJhbmNoUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEi4KCmV4cGlyZXNfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCXByaW5jaXBhbBgDIAEoCzIZLnlnZy5pYW0udjEuUHJpbmNpcGFsSW5mbyILCglNZVJlcXVlc3QibgoKTWVSZXNwb25zZRIsCglwcmluY2lwYWwYASABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8SMgoLbWVtYmVyc2hpcHMYAiADKAsyHS55Z2cuaWFtLnYxLk1lbWJlcnNoaXBTdW1tYXJ5IoQECg5TZXNzaW9uU3VtbWFyeRISCgpzZXNzaW9uX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSEgoKdXNlcl9lbWFpbBgDIAEoCRIZChF1c2VyX2Rpc3BsYXlfbmFtZRgEIAEoCRIYChBhY3RpdmVfdGVuYW50X2lkGAUgASgJEhoKEmFjdGl2ZV9vcmdfdW5pdF9pZBgGIAEoCRISCgp1c2VyX2FnZW50GAcgASgJEhIKCmlwX2FkZHJlc3MYCCABKAkSMAoMbGFzdF9zZWVuX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpjcmVhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgppc19jdXJyZW50GAwgASgIEh8KF2ltcGVyc29uYXRlZF9ieV91c2VyX2lkGA0gASgJEh0KFWltcGVyc29uYXRlZF9ieV9lbWFpbBgOIAEoCRIcChRpbXBlcnNvbmF0aW9uX3JlYXNvbhgPIAEoCRI8ChhpbXBlcnNvbmF0aW9uX2V4cGlyZXNfYXQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlAKE0xpc3RTZXNzaW9uc1JlcXVlc3QSHwoXaW5jbHVkZV90ZW5hbnRfc2Vzc2lvbnMYASABKAgSGAoFbGltaXQYAiABKAVCCbpIBhoEGGQoACJBChRMaXN0U2Vzc2lvbnNSZXNwb25zZRIpCgVpdGVtcxgBIAMoCzIaLnlnZy5pYW0udjEuU2Vzc2lvblN1bW1hcnkiNwoUUmV2b2tlU2Vzc2lvblJlcXVlc3QSHwoKc2Vzc2lvbl9pZBgBIAEoCUILukgIyAEBcgOwAQEiFwoVUmV2b2tlU2Vzc2lvblJlc3BvbnNlIoQBChlTdGFydEltcGVyc29uYXRpb25SZXF1ZXN0EiMKDnRhcmdldF91c2VyX2lkGAEgASgJQgu6SAjIAQFyA7ABARIdCgZyZWFzb24YAiABKAlCDbpICsgBAXIFEAUYgAISIwoQZHVyYXRpb25fbWludXRlcxgDIAEoBUIJukgGGgQYHigAIqQBChpTdGFydEltcGVyc29uYXRpb25SZXNwb25zZRIUCgxhY2Nlc3NfdG9rZW4YASABKAkSEgoKY3NyZl90b2tlbhgCIAEoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCglwcmluY2lwYWwYBCABKAsyGS55Z2cuaWFtLnYxLlByaW5jaXBhbEluZm8iGgoYU3RvcEltcGVyc29uYXRpb25SZXF1ZXN0IqMBChlTdG9wSW1wZXJzb25hdGlvblJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRISCgpjc3JmX3Rva2VuGAIgASgJEi4KCmV4cGlyZXNfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCXByaW5jaXBhbBgEIAEoCzIZLnlnZy5pYW0udjEuUHJpbmNpcGFsSW5mbyJlChVDaGFuZ2VQYXNzd29yZFJlcXVlc3QSJwoQY3VycmVudF9wYXNzd29yZBgBIAEoCUINukgKyAEBcgUQARiAARIjCgxuZXdfcGFzc3dvcmQYAiABKAlCDbpICsgBAXIFEAgYgAEiGAoWQ2hhbmdlUGFzc3dvcmRSZXNwb25zZSLpAQoSU2VydmljZUFjY291bnRJbmZvEgoKAmlkGAEgASgJEhEKCXRlbmFudF9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEg0KBXJvbGVzGAUgAygJEhEKCWlzX2FjdGl2ZRgGIAEoCBIPCgd2ZXJzaW9uGAcgASgDEi4KCmNyZWF0ZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wItkCCgpBUElLZXlJbmZvEgoKAmlkGAEgASgJEhEKCXRlbmFudF9pZBgCIAEoCRIaChJzZXJ2aWNlX2FjY291bnRfaWQYAyABKAkSHAoUc2VydmljZV9hY2NvdW50X25hbWUYBCABKAkSDAoEbmFtZRgFIAEoCRISCgprZXlfcHJlZml4GAYgASgJEg4KBnNjb3BlcxgHIAMoCRIuCgpleHBpcmVzX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3VzZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnJldm9rZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wInIKG0NyZWF0ZVNlcnZpY2VBY2NvdW50UmVxdWVzdBIbCgRuYW1lGAEgASgJQg26SArIAQFyBRACGIABEh0KC2Rlc2NyaXB0aW9uGAIgASgJQgi6SAVyAxiABBIXCgVyb2xlcxgDIAMoCUIIukgFkgECEBQiVwocQ3JlYXRlU2VydmljZUFjY291bnRSZXNwb25zZRI3Cg9zZXJ2aWNlX2FjY291bnQYASABKAsyHi55Z2cuaWFtLnYxLlNlcnZpY2VBY2NvdW50SW5mbyIcChpMaXN0U2VydmljZUFjY291bnRzUmVxdWVzdCJMChtMaXN0U2VydmljZUFjY291bnRzUmVzcG9uc2USLQoFaXRlbXMYASADKAsyHi55Z2cuaWFtLnYxLlNlcnZpY2VBY2NvdW50SW5mbyKcAQoTQ3JlYXRlQVBJS2V5UmVxdWVzdBInChJzZXJ2aWNlX2FjY291bnRfaWQYASABKAlCC7pICMgBAXIDsAEBEhsKBG5hbWUYAiABKAlCDbpICsgBAXIFEAIYgAESGgoGc2NvcGVzGAMgAygJQgq6SAeSAQQIARBkEiMKD2V4cGlyZXNfaW5fZGF5cxgEIAEoBUIKukgHGgUYwhwoACJWChRDcmVhdGVBUElLZXlSZXNwb25zZRInCgdhcGlfa2V5GAEgASgLMhYueWdnLmlhbS52MS5BUElLZXlJbmZvEhUKDXBsYWludGV4dF9rZXkYAiABKAkiPQoSTGlzdEFQSUtleXNSZXF1ZXN0EicKEnNlcnZpY2VfYWNjb3VudF9pZBgBIAEoCUILukgI2AEBcgOwAQEiPAoTTGlzdEFQSUtleXNSZXNwb25zZRIlCgVpdGVtcxgBIAMoCzIWLnlnZy5pYW0udjEuQVBJS2V5SW5mbyI2ChNSZXZva2VBUElLZXlSZXF1ZXN0Eh8KCmFwaV9rZXlfaWQYASABKAlCC7pICMgBAXIDsAEBIj8KFFJldm9rZUFQSUtleVJlc3BvbnNlEicKB2FwaV9rZXkYASABKAsyFi55Z2cuaWFtLnYxLkFQSUtleUluZm8yuAYKC0F1dGhTZXJ2aWNlEjwKBUxvZ2luEhgueWdnLmlhbS52MS5Mb2dpblJlcXVlc3QaGS55Z2cuaWFtLnYxLkxvZ2luUmVzcG9uc2USPwoGTG9nb3V0EhkueWdnLmlhbS52MS5Mb2dvdXRSZXF1ZXN0GhoueWdnLmlhbS52MS5Mb2dvdXRSZXNwb25zZRJCCgdSZWZyZXNoEhoueWdnLmlhbS52MS5SZWZyZXNoUmVxdWVzdBobLnlnZy5pYW0udjEuUmVmcmVzaFJlc3BvbnNlEmMKElN3aXRjaFRlbmFudEJyYW5jaBIlLnlnZy5pYW0udjEuU3dpdGNoVGVuYW50QnJhbmNoUmVxdWVzdBomLnlnZy5pYW0udjEuU3dpdGNoVGVuYW50QnJhbmNoUmVzcG9uc2USMwoCTWUSFS55Z2cuaWFtLnYxLk1lUmVxdWVzdBoWLnlnZy5pYW0udjEuTWVSZXNwb25zZRJWCgxMaXN0U2Vzc2lvbnMSHy55Z2cuaWFtLnYxLkxpc3RTZXNzaW9uc1JlcXVlc3QaIC55Z2cuaWFtLnYxLkxpc3RTZXNzaW9uc1Jlc3BvbnNlIgOQAgESVAoNUmV2b2tlU2Vzc2lvbhIgLnlnZy5pYW0udjEuUmV2b2tlU2Vzc2lvblJlcXVlc3QaIS55Z2cuaWFtLnYxLlJldm9rZVNlc3Npb25SZXNwb25zZRJjChJTdGFydEltcGVyc29uYXRpb24SJS55Z2cuaWFtLnYxLlN0YXJ0SW1wZXJzb25hdGlvblJlcXVlc3QaJi55Z2cuaWFtLnYxLlN0YXJ0SW1wZXJzb25hdGlvblJlc3BvbnNlEmAKEVN0b3BJbXBlcnNvbmF0aW9uEiQueWdnLmlhbS52MS5TdG9wSW1wZXJzb25hdGlvblJlcXVlc3QaJS55Z2cuaWFtLnYxLlN0b3BJbXBlcnNvbmF0aW9uUmVzcG9uc2USVwoOQ2hhbmdlUGFzc3dvcmQSIS55Z2cuaWFtLnYxLkNoYW5nZVBhc3N3b3JkUmVxdWVzdBoiLnlnZy5pYW0udjEuQ2hhbmdlUGFzc3dvcmRSZXNwb25zZTLfAwoKSUFNU2VydmljZRJpChRDcmVhdGVTZXJ2aWNlQWNjb3VudBInLnlnZy5pYW0udjEuQ3JlYXRlU2VydmljZUFjY291bnRSZXF1ZXN0GigueWdnLmlhbS52MS5DcmVhdGVTZXJ2aWNlQWNjb3VudFJlc3BvbnNlEmsKE0xpc3RTZXJ2aWNlQWNjb3VudHMSJi55Z2cuaWFtLnYxLkxpc3RTZXJ2aWNlQWNjb3VudHNSZXF1ZXN0GicueWdnLmlhbS52MS5MaXN0U2VydmljZUFjY291bnRzUmVzcG9uc2UiA5ACARJRCgxDcmVhdGVBUElLZXkSHy55Z2cuaWFtLnYxLkNyZWF0ZUFQSUtleVJlcXVlc3QaIC55Z2cuaWFtLnYxLkNyZWF0ZUFQSUtleVJlc3BvbnNlElMKC0xpc3RBUElLZXlzEh4ueWdnLmlhbS52MS5MaXN0QVBJS2V5c1JlcXVlc3QaHy55Z2cuaWFtLnYxLkxpc3RBUElLZXlzUmVzcG9uc2UiA5ACARJRCgxSZXZva2VBUElLZXkSHy55Z2cuaWFtLnYxLlJldm9rZUFQSUtleVJlcXVlc3QaIC55Z2cuaWFtLnYxLlJldm9rZUFQSUtleVJlc3BvbnNlQp4BCg5jb20ueWdnLmlhbS52MUIISWFtUHJvdG9QAVo4Z2l0aHViLmNvbS9TZXRpYXdhbi0yMi95Z2dkcmFzaWwvZ2VuL2dvL3lnZy9pYW0vdjE7aWFtdjGiAgNZSViqAgpZZ2cuSWFtLlYxygIKWWdnXElhbVxWMeICFllnZ1xJYW1cVjFcR1BCTWV0YWRhdGHqAgxZZ2c6OklhbTo6VjFiBnByb3RvMw", [file_buf_validate_validate, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message ygg.iam.v1.PrincipalInfo
@@ -678,6 +678,326 @@ export const ChangePasswordResponseSchema: GenMessage<ChangePasswordResponse> = 
   messageDesc(file_ygg_iam_v1_iam, 22);
 
 /**
+ * @generated from message ygg.iam.v1.ServiceAccountInfo
+ */
+export type ServiceAccountInfo = Message<"ygg.iam.v1.ServiceAccountInfo"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string tenant_id = 2;
+   */
+  tenantId: string;
+
+  /**
+   * @generated from field: string name = 3;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string description = 4;
+   */
+  description: string;
+
+  /**
+   * @generated from field: repeated string roles = 5;
+   */
+  roles: string[];
+
+  /**
+   * @generated from field: bool is_active = 6;
+   */
+  isActive: boolean;
+
+  /**
+   * @generated from field: int64 version = 7;
+   */
+  version: bigint;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 8;
+   */
+  createdAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 9;
+   */
+  updatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message ygg.iam.v1.ServiceAccountInfo.
+ * Use `create(ServiceAccountInfoSchema)` to create a new message.
+ */
+export const ServiceAccountInfoSchema: GenMessage<ServiceAccountInfo> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 23);
+
+/**
+ * @generated from message ygg.iam.v1.APIKeyInfo
+ */
+export type APIKeyInfo = Message<"ygg.iam.v1.APIKeyInfo"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string tenant_id = 2;
+   */
+  tenantId: string;
+
+  /**
+   * @generated from field: string service_account_id = 3;
+   */
+  serviceAccountId: string;
+
+  /**
+   * @generated from field: string service_account_name = 4;
+   */
+  serviceAccountName: string;
+
+  /**
+   * @generated from field: string name = 5;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string key_prefix = 6;
+   */
+  keyPrefix: string;
+
+  /**
+   * @generated from field: repeated string scopes = 7;
+   */
+  scopes: string[];
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 8;
+   */
+  expiresAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp last_used_at = 9;
+   */
+  lastUsedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp revoked_at = 10;
+   */
+  revokedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 11;
+   */
+  createdAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message ygg.iam.v1.APIKeyInfo.
+ * Use `create(APIKeyInfoSchema)` to create a new message.
+ */
+export const APIKeyInfoSchema: GenMessage<APIKeyInfo> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 24);
+
+/**
+ * @generated from message ygg.iam.v1.CreateServiceAccountRequest
+ */
+export type CreateServiceAccountRequest = Message<"ygg.iam.v1.CreateServiceAccountRequest"> & {
+  /**
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string description = 2;
+   */
+  description: string;
+
+  /**
+   * @generated from field: repeated string roles = 3;
+   */
+  roles: string[];
+};
+
+/**
+ * Describes the message ygg.iam.v1.CreateServiceAccountRequest.
+ * Use `create(CreateServiceAccountRequestSchema)` to create a new message.
+ */
+export const CreateServiceAccountRequestSchema: GenMessage<CreateServiceAccountRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 25);
+
+/**
+ * @generated from message ygg.iam.v1.CreateServiceAccountResponse
+ */
+export type CreateServiceAccountResponse = Message<"ygg.iam.v1.CreateServiceAccountResponse"> & {
+  /**
+   * @generated from field: ygg.iam.v1.ServiceAccountInfo service_account = 1;
+   */
+  serviceAccount?: ServiceAccountInfo | undefined;
+};
+
+/**
+ * Describes the message ygg.iam.v1.CreateServiceAccountResponse.
+ * Use `create(CreateServiceAccountResponseSchema)` to create a new message.
+ */
+export const CreateServiceAccountResponseSchema: GenMessage<CreateServiceAccountResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 26);
+
+/**
+ * @generated from message ygg.iam.v1.ListServiceAccountsRequest
+ */
+export type ListServiceAccountsRequest = Message<"ygg.iam.v1.ListServiceAccountsRequest"> & {
+};
+
+/**
+ * Describes the message ygg.iam.v1.ListServiceAccountsRequest.
+ * Use `create(ListServiceAccountsRequestSchema)` to create a new message.
+ */
+export const ListServiceAccountsRequestSchema: GenMessage<ListServiceAccountsRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 27);
+
+/**
+ * @generated from message ygg.iam.v1.ListServiceAccountsResponse
+ */
+export type ListServiceAccountsResponse = Message<"ygg.iam.v1.ListServiceAccountsResponse"> & {
+  /**
+   * @generated from field: repeated ygg.iam.v1.ServiceAccountInfo items = 1;
+   */
+  items: ServiceAccountInfo[];
+};
+
+/**
+ * Describes the message ygg.iam.v1.ListServiceAccountsResponse.
+ * Use `create(ListServiceAccountsResponseSchema)` to create a new message.
+ */
+export const ListServiceAccountsResponseSchema: GenMessage<ListServiceAccountsResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 28);
+
+/**
+ * @generated from message ygg.iam.v1.CreateAPIKeyRequest
+ */
+export type CreateAPIKeyRequest = Message<"ygg.iam.v1.CreateAPIKeyRequest"> & {
+  /**
+   * @generated from field: string service_account_id = 1;
+   */
+  serviceAccountId: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: repeated string scopes = 3;
+   */
+  scopes: string[];
+
+  /**
+   * @generated from field: int32 expires_in_days = 4;
+   */
+  expiresInDays: number;
+};
+
+/**
+ * Describes the message ygg.iam.v1.CreateAPIKeyRequest.
+ * Use `create(CreateAPIKeyRequestSchema)` to create a new message.
+ */
+export const CreateAPIKeyRequestSchema: GenMessage<CreateAPIKeyRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 29);
+
+/**
+ * @generated from message ygg.iam.v1.CreateAPIKeyResponse
+ */
+export type CreateAPIKeyResponse = Message<"ygg.iam.v1.CreateAPIKeyResponse"> & {
+  /**
+   * @generated from field: ygg.iam.v1.APIKeyInfo api_key = 1;
+   */
+  apiKey?: APIKeyInfo | undefined;
+
+  /**
+   * @generated from field: string plaintext_key = 2;
+   */
+  plaintextKey: string;
+};
+
+/**
+ * Describes the message ygg.iam.v1.CreateAPIKeyResponse.
+ * Use `create(CreateAPIKeyResponseSchema)` to create a new message.
+ */
+export const CreateAPIKeyResponseSchema: GenMessage<CreateAPIKeyResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 30);
+
+/**
+ * @generated from message ygg.iam.v1.ListAPIKeysRequest
+ */
+export type ListAPIKeysRequest = Message<"ygg.iam.v1.ListAPIKeysRequest"> & {
+  /**
+   * @generated from field: string service_account_id = 1;
+   */
+  serviceAccountId: string;
+};
+
+/**
+ * Describes the message ygg.iam.v1.ListAPIKeysRequest.
+ * Use `create(ListAPIKeysRequestSchema)` to create a new message.
+ */
+export const ListAPIKeysRequestSchema: GenMessage<ListAPIKeysRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 31);
+
+/**
+ * @generated from message ygg.iam.v1.ListAPIKeysResponse
+ */
+export type ListAPIKeysResponse = Message<"ygg.iam.v1.ListAPIKeysResponse"> & {
+  /**
+   * @generated from field: repeated ygg.iam.v1.APIKeyInfo items = 1;
+   */
+  items: APIKeyInfo[];
+};
+
+/**
+ * Describes the message ygg.iam.v1.ListAPIKeysResponse.
+ * Use `create(ListAPIKeysResponseSchema)` to create a new message.
+ */
+export const ListAPIKeysResponseSchema: GenMessage<ListAPIKeysResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 32);
+
+/**
+ * @generated from message ygg.iam.v1.RevokeAPIKeyRequest
+ */
+export type RevokeAPIKeyRequest = Message<"ygg.iam.v1.RevokeAPIKeyRequest"> & {
+  /**
+   * @generated from field: string api_key_id = 1;
+   */
+  apiKeyId: string;
+};
+
+/**
+ * Describes the message ygg.iam.v1.RevokeAPIKeyRequest.
+ * Use `create(RevokeAPIKeyRequestSchema)` to create a new message.
+ */
+export const RevokeAPIKeyRequestSchema: GenMessage<RevokeAPIKeyRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 33);
+
+/**
+ * @generated from message ygg.iam.v1.RevokeAPIKeyResponse
+ */
+export type RevokeAPIKeyResponse = Message<"ygg.iam.v1.RevokeAPIKeyResponse"> & {
+  /**
+   * @generated from field: ygg.iam.v1.APIKeyInfo api_key = 1;
+   */
+  apiKey?: APIKeyInfo | undefined;
+};
+
+/**
+ * Describes the message ygg.iam.v1.RevokeAPIKeyResponse.
+ * Use `create(RevokeAPIKeyResponseSchema)` to create a new message.
+ */
+export const RevokeAPIKeyResponseSchema: GenMessage<RevokeAPIKeyResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_iam_v1_iam, 34);
+
+/**
  * @generated from service ygg.iam.v1.AuthService
  */
 export const AuthService: GenService<{
@@ -763,4 +1083,51 @@ export const AuthService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_ygg_iam_v1_iam, 0);
+
+/**
+ * @generated from service ygg.iam.v1.IAMService
+ */
+export const IAMService: GenService<{
+  /**
+   * @generated from rpc ygg.iam.v1.IAMService.CreateServiceAccount
+   */
+  createServiceAccount: {
+    methodKind: "unary";
+    input: typeof CreateServiceAccountRequestSchema;
+    output: typeof CreateServiceAccountResponseSchema;
+  },
+  /**
+   * @generated from rpc ygg.iam.v1.IAMService.ListServiceAccounts
+   */
+  listServiceAccounts: {
+    methodKind: "unary";
+    input: typeof ListServiceAccountsRequestSchema;
+    output: typeof ListServiceAccountsResponseSchema;
+  },
+  /**
+   * @generated from rpc ygg.iam.v1.IAMService.CreateAPIKey
+   */
+  createAPIKey: {
+    methodKind: "unary";
+    input: typeof CreateAPIKeyRequestSchema;
+    output: typeof CreateAPIKeyResponseSchema;
+  },
+  /**
+   * @generated from rpc ygg.iam.v1.IAMService.ListAPIKeys
+   */
+  listAPIKeys: {
+    methodKind: "unary";
+    input: typeof ListAPIKeysRequestSchema;
+    output: typeof ListAPIKeysResponseSchema;
+  },
+  /**
+   * @generated from rpc ygg.iam.v1.IAMService.RevokeAPIKey
+   */
+  revokeAPIKey: {
+    methodKind: "unary";
+    input: typeof RevokeAPIKeyRequestSchema;
+    output: typeof RevokeAPIKeyResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_ygg_iam_v1_iam, 1);
 

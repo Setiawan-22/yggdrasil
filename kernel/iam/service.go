@@ -177,24 +177,41 @@ func (s *AuthService) Login(ctx context.Context, req *iamv1.LoginRequest) (*iamv
 		}
 
 		var picked *userMembership
+		hasSuspendedMatch := false
 		if slug := req.GetTenantSlug(); slug != "" {
 			for i := range allMemberships {
 				m := &allMemberships[i]
-				if strings.EqualFold(m.TenantSlug, slug) && m.Status == "active" && m.TenantStatus == "active" {
-					picked = m
-					break
+				if strings.EqualFold(m.TenantSlug, slug) && m.Status == "active" {
+					if m.TenantStatus == "active" {
+						picked = m
+						break
+					}
+					if m.TenantStatus == "suspended" {
+						hasSuspendedMatch = true
+					}
 				}
 			}
 			if picked == nil {
+				if hasSuspendedMatch {
+					return errcontract.TenantSuspended("err.tenant.suspended")
+				}
 				return errcontract.PermissionDenied("err.iam.tenant_access_denied")
 			}
 		} else {
 			for i := range allMemberships {
 				m := &allMemberships[i]
-				if m.Status == "active" && m.TenantStatus == "active" {
-					picked = m
-					break
+				if m.Status == "active" {
+					if m.TenantStatus == "active" {
+						picked = m
+						break
+					}
+					if m.TenantStatus == "suspended" {
+						hasSuspendedMatch = true
+					}
 				}
+			}
+			if picked == nil && hasSuspendedMatch {
+				return errcontract.TenantSuspended("err.tenant.suspended")
 			}
 		}
 
