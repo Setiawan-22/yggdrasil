@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -471,6 +472,23 @@ func TestExportTenantArchiveRedactedZIP(t *testing.T) {
 	}
 }
 
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 func TestMeteringSoftAndHardQuotaEnforcement(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
@@ -479,7 +497,7 @@ func TestMeteringSoftAndHardQuotaEnforcement(t *testing.T) {
 	ten := testkit.CreateTenant(t, ctx, env)
 	userID := testkit.MustUUIDv7(t)
 
-	var logBuf bytes.Buffer
+	var logBuf syncBuffer
 	svc, err := tenant.NewService(tenant.ServiceConfig{
 		TxManager: env.TxManager,
 		Logger:    obs.NewLogger(&logBuf, 0),

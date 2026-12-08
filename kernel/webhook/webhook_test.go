@@ -32,6 +32,23 @@ func shortID(id uuid.UUID) string {
 	return s[len(s)-10:]
 }
 
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 func newTestVault(t *testing.T, env *testkit.Env, logOut io.Writer) *vault.Service {
 	t.Helper()
 	kek := []byte("01234567890123456789012345678901")
@@ -96,7 +113,7 @@ func TestWebhookRLSSecretRedactionAndDeliveryPipeline(t *testing.T) {
 	defer cancel()
 
 	env := testkit.NewEnv(t)
-	var logBuf bytes.Buffer
+	var logBuf syncBuffer
 	logger := obs.NewLogger(&logBuf, 0)
 	vaultSvc := newTestVault(t, env, &logBuf)
 

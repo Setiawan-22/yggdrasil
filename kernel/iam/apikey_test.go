@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -26,6 +27,23 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+type syncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *syncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *syncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 func TestAPIKeyLifecycleScopeEnforcementAndRedaction(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
 	defer cancel()
@@ -41,7 +59,7 @@ func TestAPIKeyLifecycleScopeEnforcementAndRedaction(t *testing.T) {
 		TenantID: tenA.ID, UserID: testkit.MustUUIDv7(t), TraceID: testkit.NewTraceID("mem-a"), PrincipalType: txmanager.PrincipalSystem,
 	}, adminUser.ID, uuid.NullUUID{UUID: orgA.ID, Valid: true}, "admin")
 
-	var logBuf bytes.Buffer
+	var logBuf syncBuffer
 	logger := obs.NewLogger(&logBuf, 0)
 	jwtSecret := []byte("yggdrasil-apikey-test-jwt-secret!!")
 
