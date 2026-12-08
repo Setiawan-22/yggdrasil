@@ -13,6 +13,7 @@ import {
   type SortClause,
 } from "$gen/ygg/query/v1/query_pb";
 import type { GridRowAction } from "$lib/contracts";
+import type { BadgeVariant } from "$lib/components/ui/Badge.svelte";
 import { formatMoney, parseDecimal } from "$lib/locale/decimal";
 import { translate } from "$lib/locale/i18n";
 
@@ -603,6 +604,106 @@ export function formatGridCellValue(
   }
 
   return String(value);
+}
+
+export interface GridCellPresentation {
+  kind: "badge" | "code" | "text";
+  text: string;
+  badgeVariant?: BadgeVariant;
+}
+
+/**
+ * Derives semantic cell highlighting (status/priority/bool pills, monospace codes)
+ * from column schema metadata and cell values, matching Yggdrasil design tokens.
+ */
+export function resolveGridCellPresentation(
+  value: unknown,
+  col: Pick<GridColumnSchema, "name" | "protoType" | "widget">,
+  formattedText: string,
+): GridCellPresentation {
+  if (value === null || value === undefined || value === "" || formattedText === "—") {
+    return { kind: "text", text: formattedText };
+  }
+
+  const colName = col.name.toLowerCase();
+  const widget = (col.widget ?? "").toLowerCase();
+  const normVal = String(value).trim().toLowerCase();
+
+  if (colName === "priority" || widget === "priority") {
+    switch (normVal) {
+      case "1":
+      case "urgent":
+        return { kind: "badge", text: formattedText === "1" ? "1 · Urgent" : formattedText, badgeVariant: "danger" };
+      case "2":
+      case "high":
+        return { kind: "badge", text: formattedText === "2" ? "2 · High" : formattedText, badgeVariant: "warning" };
+      case "3":
+      case "medium":
+        return { kind: "badge", text: formattedText === "3" ? "3 · Medium" : formattedText, badgeVariant: "primary" };
+      case "4":
+      case "low":
+        return { kind: "badge", text: formattedText === "4" ? "4 · Low" : formattedText, badgeVariant: "muted" };
+      default:
+        return { kind: "badge", text: formattedText, badgeVariant: "default" };
+    }
+  }
+
+  if (colName === "status" || colName.endsWith("_status") || widget === "badge" || widget === "status") {
+    const clean = normVal.replace(/[\s-]+/g, "_");
+    switch (clean) {
+      case "open":
+      case "active":
+      case "published":
+        return { kind: "badge", text: formattedText, badgeVariant: "primary" };
+      case "pending_approval":
+      case "pending":
+      case "in_progress":
+      case "running":
+      case "retryable":
+      case "invited":
+        return { kind: "badge", text: formattedText, badgeVariant: "warning" };
+      case "resolved":
+      case "approved":
+      case "completed":
+      case "sent":
+      case "success":
+      case "read":
+        return { kind: "badge", text: formattedText, badgeVariant: "success" };
+      case "rejected":
+      case "failed":
+      case "discarded":
+      case "error":
+      case "suspended":
+        return { kind: "badge", text: formattedText, badgeVariant: "danger" };
+      case "closed":
+      case "cancelled":
+      case "disabled":
+      case "inactive":
+        return { kind: "badge", text: formattedText, badgeVariant: "muted" };
+      default:
+        return { kind: "badge", text: formattedText, badgeVariant: "default" };
+    }
+  }
+
+  if (col.protoType === "bool") {
+    const boolVal = typeof value === "string" ? normVal === "true" : Boolean(value);
+    return {
+      kind: "badge",
+      text: formattedText,
+      badgeVariant: boolVal ? "success" : "muted",
+    };
+  }
+
+  if (
+    colName === "code" ||
+    colName.endsWith("_no") ||
+    colName.endsWith("_code") ||
+    widget === "code"
+  ) {
+    return { kind: "code", text: formattedText };
+  }
+
+  return { kind: "text", text: formattedText };
 }
 
 /**

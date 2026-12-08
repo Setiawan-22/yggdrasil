@@ -19,6 +19,7 @@
     type VirtualItem,
   } from "@tanstack/virtual-core";
   import { ContextMenu, DropdownMenu } from "bits-ui";
+  import { Badge } from "$lib/components/ui";
   import type { GridColumnSchema, GridSchema } from "$gen/ygg/ui/v1/schema_pb";
   import {
     FilterOperator,
@@ -39,6 +40,7 @@
     getColumnLabel,
     getSortedGridColumns,
     isNumericColumn,
+    resolveGridCellPresentation,
     resolveInitialColumnVisibility,
     resolveRowValue,
     safeObserveElementRect,
@@ -893,13 +895,24 @@
                     {#each visibleCells as cell (cell.id)}
                       {@const schemaCol = sortedColumns.find((c) => c.name === cell.column.id)}
                       {@const numeric = schemaCol ? isNumericColumn(schemaCol) : false}
+                      {@const rawVal = cell.getValue()}
+                      {@const formatted = schemaCol ? formatGridCellValue(rawVal, schemaCol) : String(rawVal ?? "—")}
+                      {@const pres = schemaCol ? resolveGridCellPresentation(rawVal, schemaCol, formatted) : { kind: "text" as const, text: formatted }}
                       <td
                         style={getStickyColumnStyle(cell.column.id, false)}
                         class="border-b border-ygg-border bg-ygg-surface px-3 py-2.5 align-middle {numeric ? 'tabular-nums text-right' : 'text-left'}"
                       >
-                        <span class="block truncate">
-                          {schemaCol ? formatGridCellValue(cell.getValue(), schemaCol) : String(cell.getValue() ?? "—")}
-                        </span>
+                        {#if pres.kind === "badge"}
+                          <Badge variant={pres.badgeVariant ?? "default"} label={pres.text} />
+                        {:else if pres.kind === "code"}
+                          <span class="block truncate font-mono text-xs font-medium text-ygg-text">
+                            {pres.text}
+                          </span>
+                        {:else}
+                          <span class="block truncate">
+                            {pres.text}
+                          </span>
+                        {/if}
                       </td>
                     {/each}
                     {#if hasAnyRowActionPossibility}
