@@ -110,6 +110,9 @@
   --spacing-6: 24px;
   --spacing-8: 32px;
   --spacing-12: 48px;
+
+  --shadow-ygg-sm: var(--ygg-shadow-sm);
+  --shadow-ygg-modal: var(--ygg-shadow-modal);
 }
 
 .tabular-nums {
