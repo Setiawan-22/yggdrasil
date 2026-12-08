@@ -830,6 +830,27 @@ func (e *Engine) resolveDefAndTransition(workflowKey string, defVersion int32, t
 	return def, tr, nil
 }
 
+// MatchesApprovalPolicyTx reports whether payload matches an active approval policy
+// for (workflowKey, transitionKey) within tenantID/orgUnitID inside tx.
+func (e *Engine) MatchesApprovalPolicyTx(
+	ctx context.Context,
+	tx pgx.Tx,
+	tenantID uuid.UUID,
+	orgUnitID uuid.NullUUID,
+	workflowKey string,
+	transitionKey string,
+	payload map[string]any,
+) (bool, error) {
+	if e == nil || e.policies == nil {
+		return false, nil
+	}
+	if tx == nil || tenantID == uuid.Nil {
+		return false, errors.New("workflow: tx and tenant_id are required")
+	}
+	_, _, matched, err := e.matchApprovalPolicy(ctx, tx, tenantID, orgUnitID, strings.TrimSpace(workflowKey), strings.TrimSpace(transitionKey), payload)
+	return matched, err
+}
+
 func (e *Engine) matchApprovalPolicy(
 	ctx context.Context,
 	tx pgx.Tx,

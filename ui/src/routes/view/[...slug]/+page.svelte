@@ -6,6 +6,11 @@
   import type { BranchSummary, TicketAttachment, TicketComment } from "$gen/helpdesk/v1/ticket_pb";
   import { FilterOperator, type PageInfo, type QueryRequest } from "$gen/ygg/query/v1/query_pb";
   import { RenderMode, type NavItem } from "$gen/ygg/shell/v1/shell_pb";
+  import type {
+    ApprovalTask,
+    WorkflowDefinitionGraph,
+    WorkflowInstance,
+  } from "$gen/ygg/workflow/v1/workflow_pb";
   import {
     FormSchemaSchema,
     GridSchemaSchema,
@@ -14,6 +19,7 @@
   } from "$gen/ygg/ui/v1/schema_pb";
   import { DynamicDetail, DynamicForm, DynamicGrid } from "$lib/components/dynamic";
   import { buildQueryRequest, DEFAULT_PAGE_SIZE } from "$lib/components/dynamic/grid-utils";
+  import WorkflowDiagram from "$lib/components/workflow/WorkflowDiagram.svelte";
   import {
     Badge,
     Button,
@@ -39,8 +45,9 @@
     timestampToIso,
   } from "$lib/helpdesk/client";
   import { translate } from "$lib/locale/i18n";
-  import { fetchSchemaBundle, handleRpcError, parseConnectError } from "$lib/rpc";
+  import { fetchSchemaBundle, handleRpcError, parseConnectError, workflowClient } from "$lib/rpc";
   import { authStore } from "$lib/stores/auth.svelte";
+  import { realtimeStore } from "$lib/stores/realtime.svelte";
   import { shellStore } from "$lib/stores/shell.svelte";
   import { toastStore } from "$lib/stores/toast.svelte";
 
@@ -146,6 +153,14 @@
   let branchCatalog = $state<BranchSummary[]>([]);
   let branchCatalogTenantId = "";
 
+  let workflowGraph = $state<WorkflowDefinitionGraph | null>(null);
+  let workflowInstance = $state<WorkflowInstance | null>(null);
+  let workflowTasks = $state<ApprovalTask[]>([]);
+  let workflowLoading = $state(false);
+  let approvalComment = $state("");
+  let approvalSubmitting = $state(false);
+  let transitionSubmitting = $state(false);
+
   const isHelpdeskTicket = $derived(schemaBundle?.name === "helpdesk.v1.Ticket");
   const canCreateTicket = $derived(
     !isHelpdeskTicket || shellStore.hasPermission("helpdesk.ticket.create"),
@@ -156,6 +171,30 @@
   const canAttachTicket = $derived(
     !isHelpdeskTicket || shellStore.hasPermission("helpdesk.ticket.attach"),
   );
+  const currentTicketState = $derived(
+    workflowInstance?.currentState || String(selectedRecord?.status ?? "open"),
+  );
+  const activePendingTask = $derived.by((): ApprovalTask | null => {
+    const pending = [...workflowTasks]
+      .filter((t) => t.decision === "pending")
+      .sort((a, b) => a.stepOrder - b.stepOrder);
+    return pending[0] ?? null;
+  });
+  const canDecideActiveTask = $derived.by((): boolean => {
+    if (!activePendingTask || !authStore.principal) return false;
+    if (
+      activePendingTask.assigneeMembershipId &&
+      activePendingTask.assigneeMembershipId === authStore.principal.membershipId
+    ) {
+      return true;
+    }
+    const roles = authStore.principal.roles ?? [];
+    return roles.includes("super_admin") || roles.includes(activePendingTask.requiredRole);
+  });
+  const availableTransitions = $derived.by(() => {
+    if (!workflowGraph || !currentTicketState) return [];
+    return workflowGraph.transitions.filter((t) => t.fromState === currentTicketState);
+  });
 
   const formInitialValues = $derived.by((): Record<string, unknown> => {
     if (!isHelpdeskTicket) {
@@ -275,6 +314,36 @@
     }
   }
 
+  async function loadWorkflowDetail(ticketId: string, seq: number) {
+    workflowLoading = true;
+    try {
+      const [graphRes, progRes] = await Promise.all([
+        workflowClient.getDefinitionGraph({ workflowKey: "helpdesk.ticket" }),
+        workflowClient
+          .getInstanceProgress({ entityType: "helpdesk.ticket", entityId: ticketId })
+          .catch((err) => {
+            const norm = parseConnectError(err);
+            if (norm.code === "NOT_FOUND") {
+              return null;
+            }
+            throw err;
+          }),
+      ]);
+      if (seq !== detailFetchSeq) return;
+      workflowGraph = progRes?.graph ?? graphRes.graph ?? null;
+      workflowInstance = progRes?.instance ?? null;
+      workflowTasks = progRes?.tasks ?? [];
+    } catch {
+      if (seq !== detailFetchSeq) return;
+      workflowInstance = null;
+      workflowTasks = [];
+    } finally {
+      if (seq === detailFetchSeq) {
+        workflowLoading = false;
+      }
+    }
+  }
+
   async function loadTicketDetail(ticketId: string) {
     const seq = ++detailFetchSeq;
     detailLoading = true;
@@ -286,6 +355,7 @@
       }
       selectedTicketComments = resp.comments;
       selectedTicketAttachments = resp.attachments;
+      await loadWorkflowDetail(ticketId, seq);
     } catch (err) {
       if (seq !== detailFetchSeq) return;
       handleRpcError(err, {
@@ -325,6 +395,10 @@
     formFieldErrors = {};
     selectedTicketComments = [];
     selectedTicketAttachments = [];
+    workflowGraph = null;
+    workflowInstance = null;
+    workflowTasks = [];
+    approvalComment = "";
     commentBody = "";
     printRecord = null;
     lastQuery = buildQueryRequest({ pageSize: DEFAULT_PAGE_SIZE });
@@ -380,6 +454,10 @@
       formFieldErrors = {};
       selectedTicketComments = [];
       selectedTicketAttachments = [];
+      workflowGraph = null;
+      workflowInstance = null;
+      workflowTasks = [];
+      approvalComment = "";
       printRecord = null;
       void fetchHelpdeskTickets(nextReq);
     });
@@ -406,6 +484,10 @@
     selectedRecord = row;
     selectedTicketComments = [];
     selectedTicketAttachments = [];
+    workflowGraph = null;
+    workflowInstance = null;
+    workflowTasks = [];
+    approvalComment = "";
     commentBody = "";
     viewMode = "detail";
     if (!isHelpdeskTicket) {
@@ -568,6 +650,105 @@
     }
   }
 
+  async function handleDecideApproval(approve: boolean) {
+    if (!isHelpdeskTicket || !selectedRecord || !activePendingTask || approvalSubmitting) return;
+    const ticketId = String(selectedRecord.id ?? "");
+    if (!ticketId) return;
+
+    approvalSubmitting = true;
+    try {
+      await workflowClient.decideApproval({
+        taskId: activePendingTask.id,
+        approve,
+        comment: approvalComment.trim(),
+        expectedVersion: activePendingTask.version,
+      });
+      approvalComment = "";
+      toastStore.success(
+        approve ? "Persetujuan berhasil dikirim" : "Tiket ditolak dan dikembalikan ke Open",
+      );
+      await loadTicketDetail(ticketId);
+      await fetchHelpdeskTickets(lastQuery);
+    } catch (err) {
+      handleRpcError(err);
+    } finally {
+      approvalSubmitting = false;
+    }
+  }
+
+  async function handleTransition(transitionKey: string) {
+    if (!isHelpdeskTicket || !selectedRecord || transitionSubmitting) return;
+    const ticketId = String(selectedRecord.id ?? "");
+    if (!ticketId) return;
+
+    transitionSubmitting = true;
+    try {
+      const priorityNum = Number(selectedRecord.priority ?? 3);
+      const priorityLabels: Record<number, string> = {
+        1: "URGENT",
+        2: "HIGH",
+        3: "MEDIUM",
+        4: "LOW",
+      };
+      const payloadJson = JSON.stringify({
+        priority: priorityLabels[priorityNum] ?? "MEDIUM",
+        priority_num: priorityNum,
+        estimated_cost: String(selectedRecord.estimated_cost ?? selectedRecord.estimatedCost ?? "0.00"),
+        title: String(selectedRecord.title ?? ""),
+        ticket_no: String(selectedRecord.ticket_no ?? selectedRecord.ticketNo ?? ""),
+      });
+
+      await workflowClient.transitionEntity({
+        workflowKey: "helpdesk.ticket",
+        entityType: "helpdesk.ticket",
+        entityId: ticketId,
+        orgUnitId: String(selectedRecord.org_unit_id ?? selectedRecord.orgUnitId ?? ""),
+        transitionKey,
+        payloadJson,
+        expectedVersion: workflowInstance?.version ?? 0n,
+      });
+      toastStore.success("Status workflow diperbarui");
+      await loadTicketDetail(ticketId);
+      await fetchHelpdeskTickets(lastQuery);
+    } catch (err) {
+      handleRpcError(err);
+    } finally {
+      transitionSubmitting = false;
+    }
+  }
+
+  $effect(() => {
+    if (!isHelpdeskTicket || viewMode !== "detail" || !selectedRecord?.id) {
+      return;
+    }
+    const openTicketId = String(selectedRecord.id);
+    const topics = [
+      "entity.changed",
+      "workflow.transitioned",
+      "workflow.approval.requested",
+      "workflow.approval.step_approved",
+      "workflow.approval.approved",
+      "workflow.approval.rejected",
+    ];
+    const unsubs = topics.map((topic) =>
+      realtimeStore.subscribe(topic, (ev) => {
+        const nested =
+          ev.data.payload && typeof ev.data.payload === "object" && !Array.isArray(ev.data.payload)
+            ? (ev.data.payload as Record<string, unknown>)
+            : ev.data;
+        const targetId = String(nested.entity_id ?? ev.data.entity_id ?? "");
+        if (!targetId || targetId === openTicketId) {
+          void loadTicketDetail(openTicketId);
+        }
+      }),
+    );
+    return () => {
+      for (const unsub of unsubs) {
+        unsub();
+      }
+    };
+  });
+
   function resolveTicketCode(record: Record<string, unknown> | null): string | undefined {
     if (!record) return undefined;
     if (typeof record.ticketNo === "string" && record.ticketNo) return record.ticketNo;
@@ -706,6 +887,93 @@
           />
 
           {#if isHelpdeskTicket}
+            <div data-testid="ticket-workflow-panel" class="flex flex-col gap-4">
+              {#if workflowLoading && !workflowGraph}
+                <Skeleton variant="text" rows={3} />
+              {:else if workflowGraph}
+                <WorkflowDiagram
+                  graph={workflowGraph}
+                  currentState={currentTicketState}
+                  approvalTasks={workflowTasks}
+                  locale={activeLocale}
+                />
+              {/if}
+
+              {#if activePendingTask && canDecideActiveTask}
+                <div
+                  data-testid="ticket-approval-actions"
+                  class="ygg-no-print flex flex-col gap-3 rounded-xl border border-ygg-warning/40 bg-ygg-warning-bg/30 p-4"
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <Badge variant="warning" size="sm">
+                        Step {activePendingTask.stepOrder}
+                      </Badge>
+                      <span class="text-sm font-semibold text-ygg-text">
+                        Persetujuan Diperlukan ({activePendingTask.requiredRole})
+                      </span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <label for="approval-comment-input" class="text-xs font-medium text-ygg-text">
+                      Catatan Persetujuan / Penolakan
+                    </label>
+                    <input
+                      id="approval-comment-input"
+                      data-testid="approval-comment-input"
+                      type="text"
+                      bind:value={approvalComment}
+                      disabled={approvalSubmitting}
+                      placeholder="Tambahkan alasan atau catatan keputusan..."
+                      class="w-full rounded-md border border-ygg-border bg-ygg-surface px-3 py-2 text-sm text-ygg-text placeholder:text-ygg-text-muted focus:border-ygg-border-focus focus:outline-none focus:ring-2 focus:ring-ygg-border-focus disabled:cursor-not-allowed disabled:opacity-60"
+                    />
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      loading={approvalSubmitting}
+                      data-testid="approve-ticket-btn"
+                      onclick={() => void handleDecideApproval(true)}
+                    >
+                      <Icon name="check" size={14} />
+                      <span>Setujui</span>
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      disabled={approvalSubmitting}
+                      data-testid="reject-ticket-btn"
+                      onclick={() => void handleDecideApproval(false)}
+                    >
+                      <Icon name="x" size={14} />
+                      <span>Tolak</span>
+                    </Button>
+                  </div>
+                </div>
+              {/if}
+
+              {#if availableTransitions.length > 0 && currentTicketState !== "pending_approval"}
+                <div
+                  data-testid="ticket-workflow-transitions"
+                  class="ygg-no-print flex flex-wrap items-center gap-2 rounded-lg border border-ygg-border bg-ygg-surface p-3"
+                >
+                  <span class="mr-2 text-xs font-medium text-ygg-text-muted">Transisi Status:</span>
+                  {#each availableTransitions as tr (tr.key)}
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={transitionSubmitting}
+                      data-testid={`workflow-transition-${tr.key}`}
+                      onclick={() => void handleTransition(tr.key)}
+                    >
+                      {tr.label || tr.key}
+                    </Button>
+                  {/each}
+                </div>
+              {/if}
+            </div>
+
             <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <div data-testid="ticket-comments">
                 <Card title="Comments" subtitle={`${selectedTicketComments.length} comment(s)`}>

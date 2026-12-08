@@ -35,11 +35,14 @@ type DemoFixtures struct {
 	AgentJakartaUserID    uuid.UUID
 	AgentBandungUserID    uuid.UUID
 	AgentSurabayaUserID   uuid.UUID
+	AdminUserID           uuid.UUID
 	SupervisorAcmeMemID   uuid.UUID
 	SupervisorGlobexMemID uuid.UUID
 	AgentJakartaMemID     uuid.UUID
 	AgentBandungMemID     uuid.UUID
 	AgentSurabayaMemID    uuid.UUID
+	AdminAcmeMemID        uuid.UUID
+	AdminGlobexMemID      uuid.UUID
 	TicketIDs             []uuid.UUID
 }
 
@@ -57,11 +60,14 @@ func GetDemoFixtures() DemoFixtures {
 		AgentJakartaUserID:    uuid.MustParse("01930000-0003-7000-8000-000000000302"),
 		AgentBandungUserID:    uuid.MustParse("01930000-0003-7000-8000-000000000303"),
 		AgentSurabayaUserID:   uuid.MustParse("01930000-0003-7000-8000-000000000304"),
+		AdminUserID:           uuid.MustParse("01930000-0003-7000-8000-000000000305"),
 		SupervisorAcmeMemID:   uuid.MustParse("01930000-0004-7000-8000-000000000401"),
 		SupervisorGlobexMemID: uuid.MustParse("01930000-0004-7000-8000-000000000402"),
 		AgentJakartaMemID:     uuid.MustParse("01930000-0004-7000-8000-000000000403"),
 		AgentBandungMemID:     uuid.MustParse("01930000-0004-7000-8000-000000000404"),
 		AgentSurabayaMemID:    uuid.MustParse("01930000-0004-7000-8000-000000000405"),
+		AdminAcmeMemID:        uuid.MustParse("01930000-0004-7000-8000-000000000406"),
+		AdminGlobexMemID:      uuid.MustParse("01930000-0004-7000-8000-000000000407"),
 		TicketIDs: []uuid.UUID{
 			uuid.MustParse("01930000-0005-7000-8000-000000000501"),
 			uuid.MustParse("01930000-0005-7000-8000-000000000502"),
@@ -143,6 +149,9 @@ func SeedDemoData(ctx context.Context, txm *txmanager.TxManager, logger *slog.Lo
 	if err := seedGlobexTenant(ctx, runner, traceID, fx, resolvedUsers); err != nil {
 		return err
 	}
+	if err := seedV2OperationalData(ctx, runner, traceID, fx, resolvedUsers); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -152,6 +161,7 @@ func seedDemoUsers(ctx context.Context, txm *txmanager.TxManager, traceID string
 		{id: fx.AgentJakartaUserID, email: "agent.jkt@acme.test", displayName: "Joko Jakarta"},
 		{id: fx.AgentBandungUserID, email: "agent.bdg@acme.test", displayName: "Budi Bandung"},
 		{id: fx.AgentSurabayaUserID, email: "agent.sby@globex.test", displayName: "Sinta Surabaya"},
+		{id: fx.AdminUserID, email: "admin@acme.test", displayName: "Andi Admin"},
 	}
 
 	resolved := make(map[string]uuid.UUID, len(specs))
@@ -581,6 +591,218 @@ INSERT INTO app_helpdesk.ticket_comments (
 		); err != nil {
 			return fmt.Errorf("helpdesk: insert demo comment for %s: %w", tk.ticketNo, err)
 		}
+	}
+	return nil
+}
+
+func seedV2OperationalData(
+	ctx context.Context,
+	runner *seeder.Runner,
+	traceID string,
+	fx DemoFixtures,
+	users map[string]uuid.UUID,
+) error {
+	if err := runner.RunGlobal(ctx, traceID, seeder.Seed{
+		Key:          "helpdesk.permissions.catalog.v1",
+		TenantScoped: false,
+		Checksum:     seeder.ChecksumBytes([]byte("helpdesk-permissions-catalog-v1")),
+		Run:          ensureHelpdeskPermissionCatalog,
+	}); err != nil {
+		return err
+	}
+
+	adminUserID := users["admin@acme.test"]
+	if adminUserID == uuid.Nil {
+		adminUserID = fx.AdminUserID
+	}
+
+	acmeTC := txmanager.TxContext{
+		TenantID:      fx.AcmeTenantID,
+		UserID:        adminUserID,
+		TraceID:       traceID,
+		PrincipalType: txmanager.PrincipalSystem,
+	}
+	acmeChecksum := seeder.ChecksumBytes([]byte("helpdesk-v2-acme-v1"), []byte(fx.AcmeTenantID.String()))
+	if err := runner.RunForTenant(ctx, acmeTC, seeder.Seed{
+		Key:          "helpdesk.v2.acme.v1",
+		TenantScoped: true,
+		Checksum:     acmeChecksum,
+		Run: func(ctx context.Context, tx pgx.Tx) error {
+			if _, err := ensureMembership(ctx, tx, fx.AdminAcmeMemID, fx.AcmeTenantID, adminUserID, fx.JakartaBranchID, "Tenant Administrator", []string{"admin", "tenant_admin"}); err != nil {
+				return err
+			}
+			if err := ensureDemoRoles(ctx, tx, fx.AcmeTenantID, adminUserID); err != nil {
+				return err
+			}
+			return ensureDefaultApprovalPolicy(ctx, tx, fx.AcmeTenantID, adminUserID)
+		},
+	}); err != nil {
+		return err
+	}
+
+	globexTC := txmanager.TxContext{
+		TenantID:      fx.GlobexTenantID,
+		UserID:        adminUserID,
+		TraceID:       traceID,
+		PrincipalType: txmanager.PrincipalSystem,
+	}
+	globexChecksum := seeder.ChecksumBytes([]byte("helpdesk-v2-globex-v1"), []byte(fx.GlobexTenantID.String()))
+	return runner.RunForTenant(ctx, globexTC, seeder.Seed{
+		Key:          "helpdesk.v2.globex.v1",
+		TenantScoped: true,
+		Checksum:     globexChecksum,
+		Run: func(ctx context.Context, tx pgx.Tx) error {
+			if _, err := ensureMembership(ctx, tx, fx.AdminGlobexMemID, fx.GlobexTenantID, adminUserID, fx.SurabayaBranchID, "Globex Administrator", []string{"admin", "tenant_admin"}); err != nil {
+				return err
+			}
+			if err := ensureDemoRoles(ctx, tx, fx.GlobexTenantID, adminUserID); err != nil {
+				return err
+			}
+			return ensureDefaultApprovalPolicy(ctx, tx, fx.GlobexTenantID, adminUserID)
+		},
+	})
+}
+
+func ensureHelpdeskPermissionCatalog(ctx context.Context, tx pgx.Tx) error {
+	_, err := tx.Exec(ctx, `
+INSERT INTO core.permissions (code, module, resource, action, description)
+VALUES
+  ('helpdesk.ticket.list', 'helpdesk', 'ticket', 'list', 'List helpdesk tickets within authorized branch scope'),
+  ('helpdesk.ticket.list_all_branches', 'helpdesk', 'ticket', 'list_all_branches', 'List helpdesk tickets across all tenant branches'),
+  ('helpdesk.ticket.read', 'helpdesk', 'ticket', 'read', 'Read helpdesk ticket details, comments, and attachments'),
+  ('helpdesk.ticket.create', 'helpdesk', 'ticket', 'create', 'Create new helpdesk tickets'),
+  ('helpdesk.ticket.update', 'helpdesk', 'ticket', 'update', 'Update helpdesk ticket metadata and fields'),
+  ('helpdesk.ticket.delete', 'helpdesk', 'ticket', 'delete', 'Soft-delete helpdesk tickets'),
+  ('helpdesk.ticket.comment', 'helpdesk', 'ticket', 'comment', 'Post comments on helpdesk tickets'),
+  ('helpdesk.ticket.attach', 'helpdesk', 'ticket', 'attach', 'Upload file attachments onto helpdesk tickets'),
+  ('helpdesk.summary.read', 'helpdesk', 'summary', 'read', 'Read branch helpdesk queue summary metrics')
+ON CONFLICT (code) DO NOTHING`)
+	return err
+}
+
+func ensureDemoRoles(ctx context.Context, tx pgx.Tx, tenantID, actorUserID uuid.UUID) error {
+	actor := uuid.NullUUID{UUID: actorUserID, Valid: actorUserID != uuid.Nil}
+	roles := []struct {
+		code  string
+		name  string
+		desc  string
+		perms []string
+	}{
+		{
+			code: "admin",
+			name: "Administrator",
+			desc: "Full operational and administration permissions across the tenant",
+			perms: []string{
+				"shell.manifest.read", "shell.nav.view",
+				"core.admin.users.read", "core.admin.users.manage",
+				"core.admin.roles.read", "core.admin.roles.manage",
+				"core.admin.workflows.manage", "core.admin.config.manage",
+				"core.admin.audit.read", "core.admin.jobs.manage",
+				"core.iam.sessions.manage", "core.iam.impersonate",
+				"helpdesk.ticket.list", "helpdesk.ticket.list_all_branches", "helpdesk.ticket.read",
+				"helpdesk.ticket.create", "helpdesk.ticket.update", "helpdesk.ticket.delete",
+				"helpdesk.ticket.comment", "helpdesk.ticket.attach", "helpdesk.summary.read",
+			},
+		},
+		{
+			code: "tenant_admin",
+			name: "Tenant Administrator",
+			desc: "Tenant-wide administration and escalation approval",
+			perms: []string{
+				"shell.manifest.read", "shell.nav.view",
+				"core.admin.users.read", "core.admin.users.manage",
+				"core.admin.roles.read", "core.admin.roles.manage",
+				"core.admin.workflows.manage", "core.admin.config.manage",
+				"core.admin.audit.read", "core.admin.jobs.manage",
+				"core.iam.sessions.manage", "core.iam.impersonate",
+				"helpdesk.ticket.list", "helpdesk.ticket.list_all_branches", "helpdesk.ticket.read",
+				"helpdesk.ticket.create", "helpdesk.ticket.update", "helpdesk.ticket.delete",
+				"helpdesk.ticket.comment", "helpdesk.ticket.attach", "helpdesk.summary.read",
+			},
+		},
+		{
+			code: "supervisor",
+			name: "Supervisor",
+			desc: "Multi-branch oversight and Level 1 approval authority",
+			perms: []string{
+				"shell.manifest.read", "shell.nav.view",
+				"helpdesk.ticket.list", "helpdesk.ticket.list_all_branches", "helpdesk.ticket.read",
+				"helpdesk.ticket.create", "helpdesk.ticket.update",
+				"helpdesk.ticket.comment", "helpdesk.ticket.attach", "helpdesk.summary.read",
+			},
+		},
+		{
+			code: "agent",
+			name: "Branch Agent",
+			desc: "Branch-scoped ticket execution and customer support",
+			perms: []string{
+				"shell.manifest.read", "shell.nav.view",
+				"helpdesk.ticket.list", "helpdesk.ticket.read",
+				"helpdesk.ticket.create", "helpdesk.ticket.update",
+				"helpdesk.ticket.comment", "helpdesk.ticket.attach", "helpdesk.summary.read",
+			},
+		},
+	}
+
+	for _, r := range roles {
+		roleID, err := uuid.NewV7()
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `
+INSERT INTO core.roles (id, tenant_id, code, name, description, is_system, permission_codes, created_by, updated_by)
+VALUES ($1, $2, $3, $4, $5, true, $6, $7, $8)
+ON CONFLICT DO NOTHING`,
+			roleID, tenantID, r.code, r.name, r.desc, r.perms, actor, actor,
+		); err != nil {
+			return fmt.Errorf("helpdesk: seed role %s: %w", r.code, err)
+		}
+	}
+	return nil
+}
+
+func ensureDefaultApprovalPolicy(ctx context.Context, tx pgx.Tx, tenantID, actorUserID uuid.UUID) error {
+	var existingID uuid.UUID
+	err := tx.QueryRow(ctx, `
+SELECT id FROM core.approval_policies
+WHERE tenant_id = $1
+  AND workflow_key = $2
+  AND transition_key = $3
+  AND deleted_at IS NULL
+LIMIT 1`, tenantID, WorkflowKeyTicket, TransitionStartWork).Scan(&existingID)
+	if err == nil {
+		return nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return fmt.Errorf("helpdesk: lookup approval policy: %w", err)
+	}
+
+	policyID, err := uuid.NewV7()
+	if err != nil {
+		return err
+	}
+	conditionJSON := fmt.Sprintf(`{"any":[{"field":"priority","op":"eq","value":"URGENT"},{"field":"estimated_cost_minor","op":"gte","value":%d}]}`, DefaultApprovalCostThresholdMinor)
+	stepsJSON := `[{"step_order":1,"required_role":"supervisor","label":"Level 1 Supervisor"},{"step_order":2,"required_role":"admin","label":"Level 2 Admin"}]`
+	actor := uuid.NullUUID{UUID: actorUserID, Valid: actorUserID != uuid.Nil}
+	if _, err := tx.Exec(ctx, `
+INSERT INTO core.approval_policies (
+  id, tenant_id, org_unit_id, workflow_key, transition_key, name,
+  condition_json, steps_json, is_active, created_by, updated_by
+) VALUES (
+  $1, $2, NULL, $3, $4, $5,
+  $6::jsonb, $7::jsonb, true, $8, $9
+)`,
+		policyID,
+		tenantID,
+		WorkflowKeyTicket,
+		TransitionStartWork,
+		"URGENT or High-Cost Ticket Two-Level Approval",
+		conditionJSON,
+		stepsJSON,
+		actor,
+		actor,
+	); err != nil {
+		return fmt.Errorf("helpdesk: insert default approval policy: %w", err)
 	}
 	return nil
 }

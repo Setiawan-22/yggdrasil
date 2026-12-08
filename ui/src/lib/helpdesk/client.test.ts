@@ -20,13 +20,17 @@ import {
 describe("helpdesk client helpers & builtin registry", () => {
   it("converts TicketStatus enums and slugs symmetrically", () => {
     expect(ticketStatusToSlug(TicketStatus.OPEN)).toBe("open");
+    expect(ticketStatusToSlug(TicketStatus.PENDING_APPROVAL)).toBe("pending_approval");
     expect(ticketStatusToSlug(TicketStatus.IN_PROGRESS)).toBe("in_progress");
     expect(ticketStatusToSlug(TicketStatus.RESOLVED)).toBe("resolved");
     expect(ticketStatusToSlug(TicketStatus.CLOSED)).toBe("closed");
     expect(ticketStatusToSlug("TICKET_STATUS_IN_PROGRESS")).toBe("in_progress");
+    expect(ticketStatusToSlug("TICKET_STATUS_PENDING_APPROVAL")).toBe("pending_approval");
     expect(ticketStatusToSlug(TicketStatus.UNSPECIFIED)).toBe("unspecified");
 
     expect(slugToTicketStatus("open")).toBe(TicketStatus.OPEN);
+    expect(slugToTicketStatus("pending_approval")).toBe(TicketStatus.PENDING_APPROVAL);
+    expect(slugToTicketStatus("5")).toBe(TicketStatus.PENDING_APPROVAL);
     expect(slugToTicketStatus("in_progress")).toBe(TicketStatus.IN_PROGRESS);
     expect(slugToTicketStatus("TICKET_STATUS_RESOLVED")).toBe(TicketStatus.RESOLVED);
     expect(slugToTicketStatus("4")).toBe(TicketStatus.CLOSED);

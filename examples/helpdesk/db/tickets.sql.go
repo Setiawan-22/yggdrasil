@@ -766,3 +766,45 @@ func (q *Queries) UpdateTicketOptimistic(ctx context.Context, arg UpdateTicketOp
 	)
 	return i, err
 }
+
+const updateTicketStatusInternal = `-- name: UpdateTicketStatusInternal :one
+UPDATE app_helpdesk.tickets
+SET status = $2,
+    updated_by = $3
+WHERE id = $1
+  AND deleted_at IS NULL
+RETURNING id, tenant_id, org_unit_id, ticket_no, title, description, status, priority, estimated_cost_minor, currency_code, requester_membership_id, assignee_membership_id, attachment_file_id, version, created_at, updated_at, created_by, updated_by, deleted_at
+`
+
+type UpdateTicketStatusInternalParams struct {
+	ID        uuid.UUID
+	Status    string
+	UpdatedBy uuid.NullUUID
+}
+
+func (q *Queries) UpdateTicketStatusInternal(ctx context.Context, arg UpdateTicketStatusInternalParams) (AppHelpdeskTicket, error) {
+	row := q.db.QueryRow(ctx, updateTicketStatusInternal, arg.ID, arg.Status, arg.UpdatedBy)
+	var i AppHelpdeskTicket
+	err := row.Scan(
+		&i.ID,
+		&i.TenantID,
+		&i.OrgUnitID,
+		&i.TicketNo,
+		&i.Title,
+		&i.Description,
+		&i.Status,
+		&i.Priority,
+		&i.EstimatedCostMinor,
+		&i.CurrencyCode,
+		&i.RequesterMembershipID,
+		&i.AssigneeMembershipID,
+		&i.AttachmentFileID,
+		&i.Version,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.CreatedBy,
+		&i.UpdatedBy,
+		&i.DeletedAt,
+	)
+	return i, err
+}

@@ -36,19 +36,21 @@ var reservedSystemRoleCodes = map[string]struct{}{
 
 // Config configures the AdminService domain layer.
 type Config struct {
-	TxManager *txmanager.TxManager
-	Cedar     *iam.CedarEngine
-	Bus       *ha.Bus
-	Logger    *slog.Logger
+	TxManager    *txmanager.TxManager
+	Cedar        *iam.CedarEngine
+	Bus          *ha.Bus
+	BasePolicies []byte
+	Logger       *slog.Logger
 }
 
 // Service implements tenant-scoped administration of OrgUnits, Members, Roles & Permissions,
 // branch-scoped access diagnostics, Audit Logs, and River background jobs.
 type Service struct {
-	txManager *txmanager.TxManager
-	cedar     *iam.CedarEngine
-	bus       *ha.Bus
-	logger    *slog.Logger
+	txManager    *txmanager.TxManager
+	cedar        *iam.CedarEngine
+	bus          *ha.Bus
+	basePolicies []byte
+	logger       *slog.Logger
 
 	policyMu       sync.Mutex
 	tenantPolicies map[uuid.UUID]string
@@ -64,10 +66,15 @@ func NewService(cfg Config) (*Service, error) {
 	if logger == nil {
 		logger = obs.NewLogger(nil, slog.LevelInfo)
 	}
+	basePolicies := slices.Clone(cfg.BasePolicies)
+	if len(basePolicies) == 0 {
+		basePolicies = iam.DefaultCorePolicies()
+	}
 	svc := &Service{
 		txManager:      cfg.TxManager,
 		cedar:          cfg.Cedar,
 		bus:            cfg.Bus,
+		basePolicies:   basePolicies,
 		logger:         logger,
 		tenantPolicies: make(map[uuid.UUID]string),
 	}
@@ -145,7 +152,7 @@ func (s *Service) ReloadTenantPolicies(ctx context.Context, tenantID uuid.UUID, 
 	}
 
 	var combined strings.Builder
-	combined.Write(iam.DefaultCorePolicies())
+	combined.Write(s.basePolicies)
 	combined.WriteString("\n\n")
 
 	keys := make([]uuid.UUID, 0, len(s.tenantPolicies))

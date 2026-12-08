@@ -16,7 +16,7 @@
   let loading = $state(false);
   let saving = $state(false);
 
-  let workflowKey = $state("helpdesk.ticket.v1");
+  let workflowKey = $state("helpdesk.ticket");
   let graph = $state<WorkflowDefinitionGraph | null>(null);
   let policies = $state<ApprovalPolicy[]>([]);
   let pendingTasks = $state<ApprovalTask[]>([]);

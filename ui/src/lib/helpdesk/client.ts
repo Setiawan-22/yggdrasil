@@ -16,6 +16,7 @@ export const ticketClient = createClient(TicketService, transport);
 
 const STATUS_TO_SLUG: Record<number, string> = {
   [TicketStatus.OPEN]: "open",
+  [TicketStatus.PENDING_APPROVAL]: "pending_approval",
   [TicketStatus.IN_PROGRESS]: "in_progress",
   [TicketStatus.RESOLVED]: "resolved",
   [TicketStatus.CLOSED]: "closed",
@@ -23,6 +24,7 @@ const STATUS_TO_SLUG: Record<number, string> = {
 
 const STATUS_TO_ENUM_NAME: Record<number, string> = {
   [TicketStatus.OPEN]: "TICKET_STATUS_OPEN",
+  [TicketStatus.PENDING_APPROVAL]: "TICKET_STATUS_PENDING_APPROVAL",
   [TicketStatus.IN_PROGRESS]: "TICKET_STATUS_IN_PROGRESS",
   [TicketStatus.RESOLVED]: "TICKET_STATUS_RESOLVED",
   [TicketStatus.CLOSED]: "TICKET_STATUS_CLOSED",
@@ -30,6 +32,7 @@ const STATUS_TO_ENUM_NAME: Record<number, string> = {
 
 const STATUS_TO_LABEL: Record<number, string> = {
   [TicketStatus.OPEN]: "Open",
+  [TicketStatus.PENDING_APPROVAL]: "Pending Approval",
   [TicketStatus.IN_PROGRESS]: "In Progress",
   [TicketStatus.RESOLVED]: "Resolved",
   [TicketStatus.CLOSED]: "Closed",
@@ -41,7 +44,8 @@ export function slugToTicketStatus(raw: unknown): TicketStatus {
       raw === TicketStatus.OPEN ||
       raw === TicketStatus.IN_PROGRESS ||
       raw === TicketStatus.RESOLVED ||
-      raw === TicketStatus.CLOSED
+      raw === TicketStatus.CLOSED ||
+      raw === TicketStatus.PENDING_APPROVAL
     ) {
       return raw;
     }
@@ -70,6 +74,10 @@ export function slugToTicketStatus(raw: unknown): TicketStatus {
     case "closed":
     case "ticket_status_closed":
       return TicketStatus.CLOSED;
+    case "5":
+    case "pending_approval":
+    case "ticket_status_pending_approval":
+      return TicketStatus.PENDING_APPROVAL;
     default:
       return TicketStatus.UNSPECIFIED;
   }
@@ -95,6 +103,7 @@ export function ticketStatusDetailVariant(
 ): "default" | "primary" | "success" | "warning" | "danger" {
   switch (slugToTicketStatus(status)) {
     case TicketStatus.OPEN:
+    case TicketStatus.PENDING_APPROVAL:
       return "warning";
     case TicketStatus.IN_PROGRESS:
       return "primary";

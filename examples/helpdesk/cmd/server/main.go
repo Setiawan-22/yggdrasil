@@ -13,18 +13,8 @@ import (
 
 	"github.com/Setiawan-22/yggdrasil/examples/helpdesk"
 	"github.com/Setiawan-22/yggdrasil/kernel/app"
-	"github.com/Setiawan-22/yggdrasil/kernel/iam"
-	"github.com/Setiawan-22/yggdrasil/kernel/jobs"
 	"github.com/Setiawan-22/yggdrasil/kernel/obs"
-	"github.com/Setiawan-22/yggdrasil/kernel/outbox"
-	"github.com/Setiawan-22/yggdrasil/kernel/refregistry"
-	"github.com/Setiawan-22/yggdrasil/kernel/sequence"
-	"github.com/Setiawan-22/yggdrasil/kernel/storage"
-	"github.com/Setiawan-22/yggdrasil/kernel/txmanager"
-	"github.com/Setiawan-22/yggdrasil/kernel/uischema"
 	"github.com/Setiawan-22/yggdrasil/ui"
-	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/riverqueue/river"
 )
 
 const (
@@ -46,168 +36,39 @@ func main() {
 	smtpFrom := envOrDefault("YGG_SMTP_FROM", defaultSMTPFrom)
 	storageDir := envOrDefault("YGG_STORAGE_DIR", defaultStorageDir)
 
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		logger.Error("failed to connect postgres", "error", err)
-		os.Exit(1)
-	}
-	defer pool.Close()
-
-	if err := pool.Ping(ctx); err != nil {
-		logger.Error("failed to ping postgres", "error", err)
-		os.Exit(1)
-	}
-
-	tm, err := txmanager.New(pool, logger)
-	if err != nil {
-		logger.Error("failed to initialize txmanager", "error", err)
-		os.Exit(1)
-	}
-
 	jwtSecret, err := resolveJWTSecret(logger)
 	if err != nil {
 		logger.Error("failed to resolve jwt secret", "error", err)
 		os.Exit(1)
 	}
 
-	cedarEng, err := helpdesk.NewCedarEngine()
-	if err != nil {
-		logger.Error("failed to initialize helpdesk cedar engine", "error", err)
-		os.Exit(1)
-	}
-
-	authSvc, err := iam.NewAuthService(iam.AuthServiceConfig{
-		TxManager: tm,
-		Cedar:     cedarEng,
-		JWTSecret: jwtSecret,
-		Logger:    logger,
-	})
-	if err != nil {
-		logger.Error("failed to initialize auth service", "error", err)
-		os.Exit(1)
-	}
-
-	storageDriver, err := storage.NewLocalDriver(storageDir)
-	if err != nil {
-		logger.Error("failed to initialize local storage driver", "error", err)
-		os.Exit(1)
-	}
-	defer func() { _ = storageDriver.Close() }()
-
-	fileSvc, err := storage.NewFileService(tm, storageDriver, logger)
-	if err != nil {
-		logger.Error("failed to initialize file service", "error", err)
-		os.Exit(1)
-	}
-
-	seqSvc, err := sequence.New(tm)
-	if err != nil {
-		logger.Error("failed to initialize sequence service", "error", err)
-		os.Exit(1)
-	}
-
-	refSvc, err := refregistry.New(tm)
-	if err != nil {
-		logger.Error("failed to initialize reference registry", "error", err)
-		os.Exit(1)
-	}
-
-	dispatcher, err := outbox.NewDispatcher(outbox.DispatcherConfig{
-		TxManager:    tm,
-		ListenDSN:    dsn,
-		TopicPrefix:  "helpdesk.",
-		PollInterval: 2 * time.Second,
-		Logger:       logger,
-	})
-	if err != nil {
-		logger.Error("failed to initialize outbox dispatcher", "error", err)
-		os.Exit(1)
-	}
-	if err := helpdesk.RegisterOutboxHandlers(dispatcher, logger); err != nil {
-		logger.Error("failed to register outbox handlers", "error", err)
-		os.Exit(1)
-	}
-
-	jobSvc, err := jobs.New(jobs.Config{
-		Pool:              pool,
-		Schema:            "core",
-		Queues:            map[string]river.QueueConfig{helpdesk.QueueHelpdesk: {MaxWorkers: 4}},
-		Logger:            logger,
-		FetchCooldown:     50 * time.Millisecond,
-		FetchPollInterval: 250 * time.Millisecond,
-	})
-	if err != nil {
-		logger.Error("failed to initialize jobs service", "error", err)
-		os.Exit(1)
-	}
-	if err := jobs.RegisterWorker(jobSvc, helpdesk.NewTicketCreatedNotifyWorker(helpdesk.NotifierConfig{
-		SMTPAddr: smtpAddr,
-		FromAddr: smtpFrom,
-		Logger:   logger,
-	})); err != nil {
-		logger.Error("failed to register ticket notify worker", "error", err)
-		os.Exit(1)
-	}
-
-	if err := helpdesk.SeedDemoData(ctx, tm, logger); err != nil {
-		logger.Error("failed to seed demo data", "error", err)
-		os.Exit(1)
-	}
-
-	helpdeskSvc, err := helpdesk.NewService(helpdesk.ServiceConfig{
-		TxManager:   tm,
-		Cedar:       cedarEng,
-		Sequence:    seqSvc,
-		RefRegistry: refSvc,
-		FileService: fileSvc,
-		Jobs:        jobSvc,
-		Logger:      logger,
-	})
-	if err != nil {
-		logger.Error("failed to initialize helpdesk service", "error", err)
-		os.Exit(1)
-	}
-
-	schemas := uischema.NewRegistry()
-	helpdeskMod, err := helpdesk.NewModule(helpdeskSvc, schemas)
-	if err != nil {
-		logger.Error("failed to initialize helpdesk module", "error", err)
-		os.Exit(1)
-	}
-
-	application, err := app.New(app.Config{
-		AppName:        "Yggdrasil Helpdesk",
-		ServerVersion:  "0.1.0",
+	rt, err := helpdesk.BuildServerRuntime(ctx, helpdesk.ServerRuntimeConfig{
+		DSN:            dsn,
+		ServerVersion:  "0.2.0",
+		JWTSecret:      jwtSecret,
 		AllowedOrigins: parseAllowedOrigins(),
-		TxManager:      tm,
-		Cedar:          cedarEng,
-		AuthConfig: &iam.AuthConfig{
-			TxManager: tm,
-			JWTSecret: jwtSecret,
-			Logger:    logger,
-		},
-		AuthService:    authSvc,
-		NavItems:       helpdesk.DefaultNavItems(),
-		ActionProbes:   helpdesk.ActionProbes(),
-		SchemaRegistry: schemas,
+		SMTPAddr:       smtpAddr,
+		SMTPFrom:       smtpFrom,
+		StorageDir:     storageDir,
 		UIFS:           ui.FS(),
+		SeedDemo:       true,
+		EnableLease:    true,
 		Logger:         logger,
 	})
 	if err != nil {
-		logger.Error("failed to initialize app", "error", err)
+		logger.Error("failed to initialize helpdesk runtime", "error", err)
 		os.Exit(1)
 	}
-	if err := application.Register(dispatcher, jobSvc, helpdeskMod); err != nil {
-		logger.Error("failed to register app modules", "error", err)
-		os.Exit(1)
-	}
+	defer rt.Close()
+
+	rt.StartLeaderLoop(ctx, 9*time.Second)
 
 	if err := app.Run(ctx, app.RunConfig{
 		Addr:         listenAddr,
-		Version:      "0.1.0",
+		Version:      "0.2.0",
 		DrainTimeout: 15 * time.Second,
 		Logger:       logger,
-		App:          application,
+		App:          rt.App,
 	}); err != nil {
 		logger.Error("helpdesk server exited with error", "error", err)
 		os.Exit(1)

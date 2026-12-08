@@ -21,13 +21,16 @@ import (
 	"github.com/Setiawan-22/yggdrasil/kernel/errcontract"
 	"github.com/Setiawan-22/yggdrasil/kernel/iam"
 	"github.com/Setiawan-22/yggdrasil/kernel/jobs"
+	"github.com/Setiawan-22/yggdrasil/kernel/notify"
 	"github.com/Setiawan-22/yggdrasil/kernel/obs"
 	"github.com/Setiawan-22/yggdrasil/kernel/outbox"
 	"github.com/Setiawan-22/yggdrasil/kernel/query"
+	"github.com/Setiawan-22/yggdrasil/kernel/realtime"
 	"github.com/Setiawan-22/yggdrasil/kernel/refregistry"
 	"github.com/Setiawan-22/yggdrasil/kernel/sequence"
 	"github.com/Setiawan-22/yggdrasil/kernel/storage"
 	"github.com/Setiawan-22/yggdrasil/kernel/txmanager"
+	"github.com/Setiawan-22/yggdrasil/kernel/workflow"
 	"github.com/cedar-policy/cedar-go"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -69,6 +72,9 @@ type ServiceConfig struct {
 	RefRegistry *refregistry.Service
 	FileService *storage.FileService
 	Jobs        *jobs.Service
+	Workflow    *workflow.Engine
+	Notify      *notify.Service
+	Hub         *realtime.Hub
 	Logger      *slog.Logger
 	Now         func() time.Time
 }
@@ -82,6 +88,9 @@ type Service struct {
 	refRegistry *refregistry.Service
 	fileService *storage.FileService
 	jobs        *jobs.Service
+	workflow    *workflow.Engine
+	notify      *notify.Service
+	hub         *realtime.Hub
 	validator   protovalidate.Validator
 	logger      *slog.Logger
 	nowFn       func() time.Time
@@ -142,6 +151,9 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 		refRegistry: refSvc,
 		fileService: cfg.FileService,
 		jobs:        cfg.Jobs,
+		workflow:    cfg.Workflow,
+		notify:      cfg.Notify,
+		hub:         cfg.Hub,
 		validator:   validator,
 		logger:      logger,
 		nowFn:       nowFn,
@@ -501,11 +513,49 @@ func (s *Service) CreateTicket(ctx context.Context, req *helpdeskv1.CreateTicket
 			return err
 		}
 
+		if s.workflow != nil && created.Status == "open" {
+			wfPayload := map[string]any{
+				"priority":             PriorityLabel(created.Priority),
+				"priority_num":         int64(created.Priority),
+				"estimated_cost_minor": created.EstimatedCostMinor,
+				"currency_code":        created.CurrencyCode,
+				"org_unit_id":          created.OrgUnitID.String(),
+				"title":                created.Title,
+				"ticket_no":            created.TicketNo,
+			}
+			matched, wfErr := s.workflow.MatchesApprovalPolicyTx(
+				ctx, tx, tc.TenantID,
+				uuid.NullUUID{UUID: created.OrgUnitID, Valid: true},
+				WorkflowKeyTicket, TransitionStartWork, wfPayload,
+			)
+			if wfErr != nil {
+				return wfErr
+			}
+			if matched {
+				trRes, trErr := s.workflow.TransitionInTx(ctx, tx, tc, workflow.TransitionRequest{
+					WorkflowKey:   WorkflowKeyTicket,
+					DefVersion:    WorkflowVersionTicket,
+					EntityType:    EntityTypeTicket,
+					EntityID:      created.ID,
+					OrgUnitID:     uuid.NullUUID{UUID: created.OrgUnitID, Valid: true},
+					TransitionKey: TransitionStartWork,
+					Payload:       wfPayload,
+				})
+				if trErr != nil {
+					return trErr
+				}
+				if trRes.Instance.CurrentState != "" {
+					created.Status = trRes.Instance.CurrentState
+					created.Version++
+				}
+			}
+		}
+
 		recipientMemID := p.MembershipID
 		if assigneeID.Valid {
 			recipientMemID = assigneeID.UUID
 		}
-		recipientEmail := resolveMembershipEmail(ctx, tx, recipientMemID)
+		recipientUserID, recipientEmail := resolveMembershipRecipient(ctx, tx, recipientMemID)
 
 		notifyArgs := TicketCreatedNotifyArgs{
 			TenantID:       p.TenantID.String(),
@@ -532,10 +582,46 @@ func (s *Service) CreateTicket(ctx context.Context, req *helpdeskv1.CreateTicket
 			return err
 		}
 
-		if s.jobs != nil {
+		if s.notify != nil {
+			memNull := uuid.NullUUID{UUID: recipientMemID, Valid: recipientMemID != uuid.Nil}
+			userNull := uuid.NullUUID{UUID: recipientUserID, Valid: recipientUserID != uuid.Nil}
+			ouNull := uuid.NullUUID{UUID: created.OrgUnitID, Valid: created.OrgUnitID != uuid.Nil}
+			nTitle := fmt.Sprintf("Tiket Baru: %s", created.TicketNo)
+			nBody := fmt.Sprintf("Tiket %s (%s) dibuat pada cabang %s dengan status %s.", created.TicketNo, created.Title, branchName, created.Status)
+			if _, err := s.notify.EnqueueTx(ctx, tx, tc, notify.SendRequest{
+				Channel:               notify.ChannelInApp,
+				RecipientMembershipID: memNull,
+				RecipientAddress:      recipientEmail,
+				OrgUnitID:             ouNull,
+				UserID:                userNull,
+				TemplateKey:           "helpdesk.ticket.created",
+				Title:                 nTitle,
+				Body:                  nBody,
+				Payload:               payloadBytes,
+			}); err != nil {
+				return err
+			}
+			if _, err := s.notify.EnqueueTx(ctx, tx, tc, notify.SendRequest{
+				Channel:               notify.ChannelEmail,
+				RecipientMembershipID: memNull,
+				RecipientAddress:      recipientEmail,
+				OrgUnitID:             ouNull,
+				UserID:                userNull,
+				TemplateKey:           "helpdesk.ticket.created",
+				Title:                 nTitle,
+				Body:                  nBody,
+				Payload:               payloadBytes,
+			}); err != nil {
+				return err
+			}
+		} else if s.jobs != nil {
 			if _, err := s.jobs.EnqueueTx(ctx, tx, notifyArgs, &river.InsertOpts{Queue: QueueHelpdesk}); err != nil {
 				return err
 			}
+		}
+
+		if err := publishTicketRealtimeTx(ctx, tx, s.hub, tc, created.OrgUnitID, created.ID, "created", created.Status); err != nil {
+			return err
 		}
 		return nil
 	})
@@ -639,7 +725,7 @@ func (s *Service) UpdateTicket(ctx context.Context, req *helpdeskv1.UpdateTicket
 			UpdatedBy:            actor,
 		})
 		if err == nil {
-			return nil
+			return publishTicketRealtimeTx(ctx, tx, s.hub, tc, updated.OrgUnitID, updated.ID, "updated", updated.Status)
 		}
 		if !errors.Is(err, pgx.ErrNoRows) {
 			return err
@@ -713,7 +799,7 @@ func (s *Service) DeleteTicket(ctx context.Context, req *helpdeskv1.DeleteTicket
 			}
 			return err
 		}
-		return nil
+		return publishTicketRealtimeTx(ctx, tx, s.hub, tc, existing.OrgUnitID, existing.ID, "deleted", existing.Status)
 	})
 	if err != nil {
 		return nil, err
@@ -790,7 +876,7 @@ func (s *Service) AddComment(ctx context.Context, req *helpdeskv1.AddCommentRequ
 		}
 
 		authorName = resolveUserDisplayName(ctx, tx, p.UserID)
-		return nil
+		return publishTicketRealtimeTx(ctx, tx, s.hub, tc, existing.OrgUnitID, existing.ID, "commented", existing.Status)
 	})
 	if err != nil {
 		return nil, err
@@ -1201,6 +1287,8 @@ func ticketStatusToDB(status helpdeskv1.TicketStatus, allowUnspecified bool) (st
 		})
 	case helpdeskv1.TicketStatus_TICKET_STATUS_OPEN:
 		return "open", nil
+	case helpdeskv1.TicketStatus_TICKET_STATUS_PENDING_APPROVAL:
+		return "pending_approval", nil
 	case helpdeskv1.TicketStatus_TICKET_STATUS_IN_PROGRESS:
 		return "in_progress", nil
 	case helpdeskv1.TicketStatus_TICKET_STATUS_RESOLVED:
@@ -1220,6 +1308,8 @@ func dbStatusToProto(raw string) helpdeskv1.TicketStatus {
 	switch strings.ToLower(strings.TrimSpace(raw)) {
 	case "open":
 		return helpdeskv1.TicketStatus_TICKET_STATUS_OPEN
+	case "pending_approval":
+		return helpdeskv1.TicketStatus_TICKET_STATUS_PENDING_APPROVAL
 	case "in_progress":
 		return helpdeskv1.TicketStatus_TICKET_STATUS_IN_PROGRESS
 	case "resolved":
@@ -1284,6 +1374,8 @@ func normalizeStatusFilterValue(raw string) string {
 		return "resolved"
 	case "TICKET_STATUS_CLOSED", "CLOSED", "4":
 		return "closed"
+	case "TICKET_STATUS_PENDING_APPROVAL", "PENDING_APPROVAL", "5":
+		return "pending_approval"
 	default:
 		return strings.ToLower(trimmed)
 	}
@@ -1470,19 +1562,55 @@ func validateAttachmentMimeType(raw string) (string, error) {
 	return mt, nil
 }
 
-func resolveMembershipEmail(ctx context.Context, tx pgx.Tx, membershipID uuid.UUID) string {
+func resolveMembershipRecipient(ctx context.Context, tx pgx.Tx, membershipID uuid.UUID) (uuid.UUID, string) {
+	var userID uuid.UUID
 	var email string
 	err := tx.QueryRow(ctx, `
-SELECT u.email
+SELECT tm.user_id, u.email
 FROM core.tenant_memberships tm
 JOIN core.users u ON u.id = tm.user_id
 WHERE tm.id = $1
   AND tm.deleted_at IS NULL
-  AND u.deleted_at IS NULL`, membershipID).Scan(&email)
-	if err != nil || strings.TrimSpace(email) == "" {
-		return defaultRecipientAddr
+  AND u.deleted_at IS NULL`, membershipID).Scan(&userID, &email)
+	if err != nil {
+		return uuid.Nil, defaultRecipientAddr
 	}
-	return strings.TrimSpace(email)
+	trimmed := strings.TrimSpace(email)
+	if trimmed == "" {
+		return userID, defaultRecipientAddr
+	}
+	return userID, trimmed
+}
+
+func publishTicketRealtimeTx(
+	ctx context.Context,
+	tx pgx.Tx,
+	hub *realtime.Hub,
+	tc txmanager.TxContext,
+	orgUnitID uuid.UUID,
+	ticketID uuid.UUID,
+	action string,
+	status string,
+) error {
+	if hub == nil {
+		return nil
+	}
+	payloadBytes, err := json.Marshal(map[string]any{
+		"entity_type": EntityTypeTicket,
+		"entity_id":   ticketID.String(),
+		"action":      action,
+		"status":      status,
+	})
+	if err != nil {
+		return err
+	}
+	return hub.PublishTx(ctx, tx, realtime.Event{
+		Type:      "entity.changed",
+		TenantID:  tc.TenantID,
+		OrgUnitID: uuid.NullUUID{UUID: orgUnitID, Valid: orgUnitID != uuid.Nil},
+		TraceID:   tc.TraceID,
+		Payload:   payloadBytes,
+	})
 }
 
 func resolveUserDisplayName(ctx context.Context, tx pgx.Tx, userID uuid.UUID) string {
