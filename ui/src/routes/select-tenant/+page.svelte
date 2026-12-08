@@ -3,7 +3,7 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import type { BranchSummary } from "$gen/helpdesk/v1/ticket_pb";
-  import { Badge, Button, Card, EmptyState, Icon, Input, Skeleton } from "$lib/components/ui";
+  import { Badge, BrandLogo, Button, Card, EmptyState, Icon, Input, Skeleton } from "$lib/components/ui";
   import { ticketClient } from "$lib/helpdesk/client";
   import { translate } from "$lib/locale/i18n";
   import { handleRpcError, isSafeRedirectPath } from "$lib/rpc";
@@ -99,9 +99,7 @@
 <div class="flex min-h-screen flex-col bg-ygg-bg text-ygg-text">
   <header class="flex h-16 items-center justify-between border-b border-ygg-border bg-ygg-surface px-6">
     <div class="flex items-center gap-2.5">
-      <span class="flex h-7 w-7 items-center justify-center rounded-md bg-ygg-primary-subtle text-ygg-primary">
-        <Icon name="yggdrasil" size={16} />
-      </span>
+      <BrandLogo variant="mark" size={28} />
       <span class="text-sm font-semibold text-ygg-text">Yggdrasil Engine</span>
       <span class="text-ygg-text-muted" aria-hidden="true">·</span>
       <span class="text-xs text-ygg-text-muted">

@@ -8,7 +8,7 @@
   import type { NavItem } from "$gen/ygg/shell/v1/shell_pb";
   import NotificationBell from "$lib/components/notify/NotificationBell.svelte";
   import ImpersonationBanner from "$lib/components/shell/ImpersonationBanner.svelte";
-  import { Badge, Button, Dialog, Icon, ToastViewport } from "$lib/components/ui";
+  import { Badge, BrandLogo, Button, Dialog, Icon, ToastViewport } from "$lib/components/ui";
   import { ticketClient } from "$lib/helpdesk/client";
   import { translate } from "$lib/locale/i18n";
   import { configureRpcHandlers, handleRpcError, isSafeRedirectPath } from "$lib/rpc";
@@ -308,11 +308,7 @@
         </button>
 
         <a href="/" class="flex min-w-0 items-center gap-2.5">
-          <span
-            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-ygg-primary-subtle text-ygg-primary"
-          >
-            <Icon name="yggdrasil" size={16} />
-          </span>
+          <BrandLogo variant="mark" size={28} />
           <span class="flex min-w-0 flex-col">
             <span class="truncate text-sm font-semibold leading-4 text-ygg-text">
               {shellStore.manifest?.activeTenant?.tenantName ||
@@ -423,7 +419,7 @@
       <div class="flex items-center gap-2">
         <Badge variant={syncBadgeVariant} size="sm" class="hidden sm:inline-flex">
           <span
-            class="h-1.5 w-1.5 rounded-full bg-current {shellStore.syncState === 'syncing' ? 'animate-pulse' : ''}"
+            class="h-1.5 w-1.5 rounded-full bg-current"
             aria-hidden="true"
           ></span>
           <span>{translate(`shell.sync.${shellStore.syncState}`, {}, undefined, activeLocale)}</span>

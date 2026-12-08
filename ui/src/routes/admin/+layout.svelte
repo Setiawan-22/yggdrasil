@@ -31,14 +31,9 @@
       >
         <Icon name="shield" size={17} />
       </div>
-      <div>
-        <h1 class="text-base font-semibold text-ygg-text">
-          {translate("admin.title", {}, undefined, activeLocale)}
-        </h1>
-        <p class="text-xs text-ygg-text-muted">
-          {translate("shell.access_protection", {}, undefined, activeLocale)}
-        </p>
-      </div>
+      <h1 class="text-base font-semibold text-ygg-text">
+        {translate("admin.title", {}, undefined, activeLocale)}
+      </h1>
     </div>
 
     {#if authStore.isImpersonating}
@@ -55,14 +50,14 @@
 
   <nav
     aria-label={translate("admin.title", {}, undefined, activeLocale)}
-    class="flex flex-wrap gap-1.5"
+    class="flex flex-wrap gap-1 border-b border-ygg-border"
   >
     {#each tabs as tab (tab.href)}
       {@const active = page.url.pathname === tab.href || page.url.pathname.startsWith(`${tab.href}/`)}
       <a
         href={tab.href}
         aria-current={active ? "page" : undefined}
-        class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition {active ? 'border-ygg-primary bg-ygg-primary-subtle text-ygg-primary' : 'border-ygg-border bg-ygg-surface text-ygg-text-muted hover:bg-ygg-surface-muted hover:text-ygg-text'}"
+        class="inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-medium transition {active ? 'border-ygg-primary text-ygg-primary' : 'border-transparent text-ygg-text-muted hover:text-ygg-text'}"
       >
         <Icon name={tab.icon} size={14} />
         <span>{translate(tab.key, {}, undefined, activeLocale)}</span>
