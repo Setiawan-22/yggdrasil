@@ -17,6 +17,7 @@
   --ygg-warning: #B45309;
   --ygg-warning-bg: #FFFBEB;
   --ygg-danger: #DC2626;
+  --ygg-danger-fg: #FFFFFF;
   --ygg-danger-bg: #FEF2F2;
   --ygg-shadow-sm: 0 1px 2px rgba(17, 24, 20, 0.06), 0 1px 3px rgba(17, 24, 20, 0.04);
   --ygg-shadow-modal: 0 16px 40px rgba(11, 15, 13, 0.16), 0 4px 12px rgba(11, 15, 13, 0.08);
@@ -39,6 +40,7 @@
     --ygg-warning: #FBBF24;
     --ygg-warning-bg: #33240D;
     --ygg-danger: #F87171;
+    --ygg-danger-fg: #07140D;
     --ygg-danger-bg: #3B1518;
     --ygg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.25);
     --ygg-shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -63,6 +65,7 @@
   --ygg-warning: #FBBF24;
   --ygg-warning-bg: #33240D;
   --ygg-danger: #F87171;
+  --ygg-danger-fg: #07140D;
   --ygg-danger-bg: #3B1518;
   --ygg-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.25);
   --ygg-shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
@@ -89,6 +92,7 @@
   --color-ygg-warning: var(--ygg-warning);
   --color-ygg-warning-bg: var(--ygg-warning-bg);
   --color-ygg-danger: var(--ygg-danger);
+  --color-ygg-danger-fg: var(--ygg-danger-fg);
   --color-ygg-danger-bg: var(--ygg-danger-bg);
 
   --font-sans: "Rubik", ui-sans-serif, system-ui, -apple-system, sans-serif;

@@ -15,8 +15,8 @@
 
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
   {#each sections as sec (sec.href)}
-    <a href={sec.href} class="block transition hover:-translate-y-0.5">
-      <Card class="h-full hover:border-ygg-primary/40">
+    <a href={sec.href} class="block">
+      <Card class="h-full transition-colors hover:border-ygg-primary/40 hover:bg-ygg-surface-muted/40">
         <div class="flex items-start gap-3">
           <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ygg-primary-subtle text-ygg-primary">
             <Icon name={sec.icon} size={18} />

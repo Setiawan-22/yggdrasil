@@ -1,4 +1,5 @@
 export { default as Badge } from "./Badge.svelte";
+export { default as BrandLogo } from "./BrandLogo.svelte";
 export { default as Button } from "./Button.svelte";
 export { default as Card } from "./Card.svelte";
 export { default as ContextMenu, type ContextMenuItemDef } from "./ContextMenu.svelte";

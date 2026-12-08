@@ -1,0 +1,3944 @@
+{
+  "format": "vectorcraft",
+  "version": 4,
+  "generator": "VectorCraft 0.25.1",
+  "pdfCompatible": true,
+  "preview": {
+    "mime": "image/png",
+    "data": "iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAAsF0lEQVR4nO3dB3gU1doH8P+ZTaemF5IQICBNOgqKgEDAC4KiFJUAESRUqWIB9O53Ba6ICNiQcFWQIk1REK5KLwoiIKIgF0JLQhJIIZCEJJvsnO85A2jKLOwm25J5f8/DY9yZPXPmzO67Z04bCYQQzZIcnQFCiONQACBEwygAEKJhFAAI0TAKAIRoGAUAQjSMAgAhGkYBgBANowBAiIZRACBEwygAEKJhFAAI0TAKAIRoGAUAQjSMAgAhGkYBgBANowBAiIZRACBEwygAEKJhFAAI0TAKAIRoGAUAQjSMAgAhGkYBgBANowBAiIZRACBEwygAEKJhFAAI0TAKAIRoGAUAQjSMAgAhGkYBgBANowBAiIZRACBEwygAEKJhLo7OAHGMZvqB1bMKc/uLv2u7Vtt0Ur8hh66F9jBHZ4DYF+echc7qE804e4uDh4jXGFgyZ/zVpNlbVzHGOF0T7aAAoCGhr/d+EEYs5sCDatsZ8DN0mJT05raf7Z874ggUADQgTN8vhBcWvcU5os245pwxrGKuLq8m6jcn2ymLxEEoAFRhEfoYj8LCtKngeA3g1S17N8sBw79dXf3fvahfnm+rPBLHogBQRYXO7P00OJvPweupbe/euD0mdX9W+Xvxzi+w8/QvqukwsAtgfHrSnG1f2jbHxBEoAFQxoTP6tQCKFnHgUbXtDQPC8VJUNNpFNC3x+pGLp/DO9lU4ezVBNV0G7AZcJifN3XzCNjknjkABoIpopO/rl2swvglgFABd6e21vWpgbJcB6N/qUegk9eEfRlnGpuO7sWTvRmTdzFbdBcCyam6618/ot6Tb4DSInVEAqOTaLo11TU24PJ5x/gYHvEtvd5F0GNQuCqM69UdNz2pmpXkjLxfLDmzC+iPbUSSL73xJDLjGGftXUHidD4+Ojiu0zpkQR6AAUImFzur9GJfZQoA3Vtv+UIMWmNYjGhF+Sne/xS6mJ2PBjlX46ZypWj87zSQ+JWn2tu/KdQDicBQAKqH6+t6NCgzsXYD3Udte1ycYU6OGoFNkK6sc70D8cby7fTUuZaaY2INtdXfjU8/rt52xygGJ3VAAqETqvzWwVkF27huMYwIH3Epvr+7uhVGP9MfgdlFw1Vl3lHehsQjrjmzHsv2bkFNws8x2Bhg4wwfuNar96/yrG65b9eDEZigAVAID1w/UHTyRN4JzeTY4Akpv1zEJ/Vp1wbguA+BTrZZN85KZex0f7d2Izcf3wsjlsjswXGVMmtWxheenGwZtKNuAQJwKBQAnFzazd2cZWASO1mrb24Q3xrSoaDQOirBrvk6nXsSC7atwLOG0+g4Mv0rA5MQ52/bZNWPEIhQAnFS9mb3rGjjeBjBIbXtwLT9M6vYMopp2gCNtP3UIi3etRcp1k72C690YXr4wZ9sl++aMmIMCgJNpMX9otYxrma8AeAngnqW3e7q6Y3jHxzG0Qx94uJZpBnCI/EIDVh7aihUHv0VeYYHKHiwPwDu+3j7zTkxfmeuALBITKAA40TTdsFl9n+Ncfkv08JXezhjDY80ewouPDkZgTR84oys3MvH+7nX47uRP4nzUdkliTHo1cfaWNTTt2DlQAHACYa/3bS8bjYtE173a9mbB9TGtZzRahjZCZfBb0hks+GEVTqacN7XLT5JONznxzS3qExCI3VAAcKC6M54KLkL+XIANA3iZ8bl+1WtjQtdB6NOiEyRWuVZvk7mMrScO4IM965Gek6WyB5MB/rkLPGZcmvuVqQEGxMYoADhA5Hsvuuennp/MwWcCqFF6u5vOFc890AsjHn4C1dzLNANUKrkFefj0x2+w5vD3MBhVRw1nM7A5HkH1F8VPfF+tAYHYEAUAOwub1fdJLhvf4UADte1dG7XFlB7PIdQ7EFVJ0rUrWLhjDfacOaq6nQHnmKR7KXH2lq/tnjkNowBgJ2Ez+jRX+vPBu6ttj/QPxbSooXigXjNUZYcvnMSC7SsRn5ZkYg+2Uxk/MHfrH3bOmiZRALCxxnP7++bkFPwfB0arrcJc27M6Rnd+Gk+16abM3NMCMcPwq2O7sHTfl8jKU12MuIgBS6tXd//n6RmbMuyfQ+2gAGAjXfV6l3jDL2M5uB5AmX478WUf0KY7Yjs/hVqeFq7WVUVcz8tB3L6vsPHYTtVpx2LkMQPTR7q1X7JHry+yfw6rPgoANhA+o3eUzNhCzrlqfb5DveaYGhWNBv5luvs16VxaEt7dvgqHLqjX+hljJyXOpyTM3bbd7pmr4igAWFGovl8kNxgXALyf2vYw70BM6TEEXRq1seZhq4y9Z45h4Y7VSLx2xcQebDNz001L0m+Ot3PWqiwKAFYQqR9SM99wbRaASerTdD0x8uEn8ewDvaw+Tbci9iXf+sXtHNIczkJMO/7i8Pf45MevkVMgRhCXnXYs1jH1cPOeHa9ffcMhmaxCKABUgF6vlz4x/BIjA3MBXqbfTmIMfVt0xviug+Bb3bbTdC2VVZCL2D3vK3/HdX0Rtd3NWy7MXjJyruPDPeux5cQ+yKrDitkVCZgx0q39cr1erzIvmZiDAkA5hc/s20mGcRHnaKu2vVXYfcrqu02CVVfldrg5R9ZhX8rtGkBwc8xsNxjO6M+UC8pqxccT/6e6nTEclaCbnDBnywG7Z64KoABgoQYznwjL50VvA3ywWvkF1fTFxG7PoGfTDsoEHmckqv5zjq4r8drMtoOd6lagODGx6IdTh/DerrVIvaHaK8gBts6Dubx8bs43ifbPYeXlnJ9QJ9RW39frisE4nQMvA/Aqvd3D1R3DOvTB8I5imq47nNWdqv91Q8lZubXcqjnlrUBx+YUFWHFwKz4/tFX5W8VNBrwd6Kabf1S/pey6ZaQMCgBmTNMNn/n4YBmYB/DwMgXIGHo26YCJ3QYjqJYfnF3xqn9pznwrUFzq9XS8t2sdfvjzkIlpxyxBAl5JmPPtOpp2fHcUAO6i7oy+bYogLwZ4J7XtYhmu6T2HKvf7lYFa1b80Z74VKE20C8z/YaWyPJk6dsAF0qRLc7ccs3PWKg0KACrqzegXWMiMczjH82rTdH2r1cK4rgPRr2XnSjNN11TVv7TKcCtQetrx5t/24aM9G5CRq7YYMZMZw2euXDfzwtzNpgYYaJY2Bp+bqZl+oJv7QxFTZcgbONCxdIAUffjRD/4D856eiBahDZ22kU/NguObcOb65XvuV2AsxNWbWZWmFiCugaiJ9W/dDbIs41TKBSUoFN9FrJ0qQ46t+UhDY1j3VkfS9pyi1YpvqzyfYBurr+8bXmCQvzf1lJ3ODdso03TDfYJQ2ZhT9a/MtwLFJWSmKtOO9501Vetnp93dpF7n9VvUn4KqMVQDuM3roUixJFeP0gVU368OZj8xDi90etIuk3bEuvubju/Bx/u+RJ/7VZseLK76v354lfLLbokTGRcRFdYaHi4VX3h0/BfzlIk/dWr7w9PNA7YkrtFjzTqiZWhDpW3gWtmHnPoZjdw7e//Zb2yakUrCecalOhgD6pduTxYNfAPa9rD5NF0x/HX/2V/x7Yn9+PHcb8rMuAfrWefX98Pfv73nfb8a8R7xXmv0CoiWevEMgcU7v8DDDVri8RaP4JGGrW06LLpD/fvxxai52Hh0h9JQWPpa2+zAlQwFABPmPz0J3Rq3t2nhn7lyCV8f34PvTx4sMy++YUAYqgpxLj9f+EMJbHvPHlP+iXUQejXriCdbdUWjwLo2Oa4I3M+074WAGj6Y/uVimxyjsqMAYEJtrzJL9VmNGMTy0Z6NWPvL9+qP11K+NGWGHJTL+Psfx28ZFyyuBYjeAPFea1A7FxHwxLMGNx7dqXxJx3UdYLMBVLa8lpVd5ejDqkKOXvoTzyybgdWH/2vyyy9EWqkGILrzJpTjiyzeY62uwLudiygDURaiTETZEPuiAGAnNw35mPfdCoxZPfcu893/rrrW8wux2rFFa74Y5Wf2/sHNrdoDIM7lXu0ookxE2YgyEmVF7IMCgB38mnAag+New/qj201MbS1JdDW6W6H1vThRnRfVentW/e8Q52JO96koG1FGoqxEmRHbowBgY8cTz+DFtfORfD3N7PdYq/pfnlsBa1b9y3tOoqxEmYmyI7ZFAcDGrfyT179j4oGZptmqB+BetwLWrvpX5JxEmYmyE2VIbIcCgA1HpE344m1k51s+KzXcJxi2YupWwBZV/4qekyg7UYaiLIltUDegDYhFK8atecvE5JR7c9H93WA2cvjz+OnAj2a975MVn+GhTg+bdStQemiwuVV/kReRJ3OIvIg8lT4nS4gyFGX5n2GvK4utEOuiGoCViRbs8WvmIeV6ulXSm/bydEiSeZdpwdvzlQkxlt4KmFv1F2mLY5hD5Fnk3RpEWYoypd4B66MAYGWf/rgZFzOSK5QGKzZHq2mzpni8X1+z3nfq5Cls+3arRbcCllT9RdriGOYQeRZ5Vzun8hBlKsqWWBcFACtKunYVaw7/t8LplJ5lPHHKJLi5mdctuPjdRTAUiJWzYdatgLlVf5GmSNscIq8iz8VZY+a0KFtRxsR6KABY0aKda1BQZNmsO3PUCQ3Fc0OHmLVvUmIi1q5ZY9a+yq2Ama3+Ik2RtjlEXkWerU2UrShjYj0UAKzkl4snsft/R6ySllp1efS4sahZs6ZZ7//4oyXIzi4zDbbcRFoiTXOIPIq8llbRW4A7RBmLsibWQQHACoyyrKxdby1qKw3Vrl0bo8aKBwzf27XMa/gkbpnV8iPSEmmaQ+RR5LU0a66eJMpalDmpOAoAVrDt9wOIv2r75eijhw1FcLB5/emff7YCV69UfAk8kYZIyxwibyKPtibKWpQ5qTgKAFaw7Q/z+ukrysPDAy+WalwzJS8vDx+8d+vRXxUh0hBpmUPkTeSxKpV5VUcBoIKu5d7AMStPXDHx9BvFE/2fxH2NVZctLGPTxq9wLv5cufMh3ivSMIfIk8hbec6pPESZi7InFUMBoIJ2nzmirHRjTRfSk+86wGbqy9PMSqeoqAiL3nm33PkQ7xVpmEPk6W4Dlu52TuUhylyUPakYCgAVtOPPw7C2i+l3X767c5cu6NBRrFp+bzu2b8exo0ctzoN4j3ivOUReRJ4qck7OUvZaQwGgArJuZttkFZuLGSn33GfaKy+Z3bK+YN47FufB3PeIPIi8WOOcLCXKXlwDUn4UACrYJ23t6r9wJTsTuQV3b3hrfv/9+Eef3ub/mv9g3q+5IPY1t9Yg8iDycjfiXMQ5WZtyG2ClsRdaRQGgAvacsbxqbe4y2ub8Yk6eNhWuZg4RXrTAvPt5pd1ggXntBuLYIg/3Is5F/SGeznsNtIICQAXYsu/fnAlFYeFhePa5Z63aom9Jz4E4tsjDvVR0ctTd2GP8RVVGAaCc8gsNuGqDaq2lreZjxo9DjRo1rNKnb8nYAXFMcWxzWLsHoDhxDcS1IOVDAaCcEjNTzVrgs7wumNlq7u3jjZGxo6wyqs+S0YPimOLY1jyX8hDXQFwLUj4UAMrpko0/dH8knyv9lFuThj0/HIFBgRUa12/J/AFxLHFMc4hzEOdSma9FVUYBoJwSMq3frVVcek4WTiafN2tfT09PTJg0sUIz+yyZQSiOJY5pDnEO4lwq87WoyigAOPGvjiUt3P2ffgoNGzU0a9+1q0vO7VfWEFht3jx7cQxxLGdqpacaQPlRACinhAzbB4C9Fnx5dDodprxk3hBhg6Hk6j7KKkIG8xrSxDHEsWxxDs58LaoqCgBOXO0UreeXLBhB92j3bmj/QHuL1vezZB1BkbY4hrlE3m3ZA3AH3QKUHwWAcnr2gcdgD3vPHLNo/2mvvGzWEOE7K/yau5LwrSG/L9s0785+LaoiCgDl9EKnJzGpm3mDcCrC0ip0y1Yt0fOxXmbtK9b4N/eZAyJNkbYl7FH9F9dAXAtSPhQAKmBYxz54KSraqstdlXbi8llk5Fj2gJEpL02Fq6ur1fIg0hJpWkLkWeTdVkSZi7IX14CUHwUAK1Q/X30sBpKNgoAY6LI//leL3lM3IgIDnxlstTyItESalhB5ttVAKVHWosyp6l9xFACsYECb7pjV+wXomG2Kszzz3se9OB7Vqlf8Kb8iDZGWs8zVF2UsylqUOak4CgBW8kSrLogbOgsRvtZ/sOehC7/jfJplw2l9fX0x4oWRFT62SEOkZQmRV5FnaxNlK8pYlDWxDgoAVtQqrBHWvDAHMR0fh4tUvodhqhFTaVeX44lDMSNHwD8goNzHFe8VaVhK5NWa039FWYoyFWUryphYDwUAK3N3ccOL3Z7B8hg9GgaEWy3dbb//aPGQWi8vL4yfOKHcxxTvFWlYQuRR5NVaRBmKshRlKsqWWBcFABtpElwPq0b8C2M6P43q7uaNm78bg7EQG47usPh9Tw8cgPoN6lv8PvEe8V5LiTyKvFaUKDNRdqIMRVkS26AAYEMuOheMeqQ/tr34Hl7pNRwRviEVSm/j0R3IMxRYlgcXF7OHCBcn3iPeawmRN5HHihBlJMpKlJkoO1GGxHaodO2gmrsnBrWLwsC2PfDzhT+w/sh2HIg/DqOZ033vyMrLwZYT+5S0LNGjZxTatG1r9jp/Yl/xHkuJvIk8lqdlv1NkK+W8HqzX3KbjKkhJFADsSHywO9S/X/mXnJWmPN1GrGx74nI88gvN+2Vfc/g7PN2mO3R3WYNfTceHHzI7AIh9LSWe1SfyZi4PV3e0qBOJtnWboHfzhxFS29/iY5KKowDgIOIDL4awin+FxiKcTD6Ho5dO41jCn/gt6SzyTASExGtXlCG23RqbN+nHXkSeRN5M8XR1R8vQhmgT3gRt6zZGs5AGcKXqvcNRAHAC4ovQKuw+5d9IPIEiYxHOp1/GlRuZynLaadnXlL/Tsm/9/1e/7na6ACDyVM8vBIE1fOBfwweBNcV/vZX/F3/X86tDX3gnRAHACYmGr0aBdZV/lcUHz1o2U5A4B+oFIETDKAAQomEUAAjRMAoAhGgYBQBCNIwCACEaRgGAEA2jAECIhlEAIETDKAAQomEUAAjRMAoAhGgYBQBCNIwCACEaRgGAEA2jAECIhlEAIETDKAAQomEUAAjRMAoAhGgYLQpqQtbNbPteCWIzdC1NoxqACdO/XIy1v3yPItl4l+IjzkxcO3ENxbUk6qgGcBsHzgPoXLxw5v+wEl8e24VpUdHK03xI5XHo/O9YsH2V8nwFE9eaUAD4m7ub7p8FBrkDwBsX/2SID9D4L+ahc8M2mNLjOYT7BNEHx4klZKZi4Y412Hf2mIk92Gl3N+mfds6W06JbgNvO67ck1HbzasmAlxlwo3RBiQ/UoLhXsXjnF8gpyLP7hSJ3J66JuDbiGql9+cU1FddWXGNxrak8b6FbgGJO6jcYRM2/3ox+nxcy4xzO8TzA/wqS4hl+nx/aiq2/H8C4rgPRr2VnSKxyxlBdTU/4DGij/J258RiMNypnUJO5jM2/7cNHezYgI/e6yh5MZgyfuXLdzAtzN19JckAenRkFABXigwLghboz+n5UBHkxwDsV3y4+aG9u/Q82HN2B6T2HKs/0q0xPKK72YD3U7tcSkpeb8lpwZACyNv+G3J8vgHOOyuJ44v+UdprTqRdN7MEOuECadGnOFlP3A5pHAeAuLs3dcoxz3jl85uODZWAewMOLbxcfvBdWzkbPJh0wsdtgBNXyc+oPlItvdfgMbgePRoElXheBwOeZ9vBqE47MdUfg7FKvp+O9Xevww5+HTAQsliABryTM+XYdY6zyRDQHYI44aGXUVt/X64rBOJ0D4imYXmrPux/WoQ+Gd+yj/O1MjFzG9BXz8UeNLDC3u8d8bihC8+zamD98OnROdnuTX1iAFQe3Krdh4m8VNxnwdqCbbv5R/Zab9s9h5UMBwEINZj4Rls+L3gb4YLXyC6rpi4ndnkHPph2U6rajXbxxBQt/+xqnsyy7+21cOxRTWj6JiJolawuOIH7lfzh1CO/tWovUGxmquwBsnQdzefncnG8S7Z/Dysvxn9BKKnxm304yjIs4R1u17aJd4KWoaDQJrmf/zIkGS7kI687ux9r4vSgs52AmV0mHZyK7YHDDR+AqOeZu8c+UC3hn+yrlfl8NYzgqQTc5Yc6WA3bPXBVAAaAC9Hq99InhlxgZmAvwMj+VEmPo26IzxncdBN/qtWAvp68lYuFv3+BitmjLVOfjXgPj7++jfAQ+/P1bZBaYHvocUSMQU1o+gcbeYbCXjJzr+HDPemw5sQ+y+n3+FQmYMdKt/XK9Xi/bLWNVDAUAK4jUD6mZb7g2C8AkDtxqWi+mursnRj78JJ59oBdcdbb7Jc0vMmDF/3bi6wuHlO4xNQwMUWGtEdv0MdRw81ReyzbkIe7Ud9ie+Cu4qE2rEN2dT9brgOH3dYeHS5lTtBrR1frF4e/xyY9fq463YIDoql3s4eY9O16/usx4DWIZCgBWFKrvF8kNxgUA76e2Pcw7EFN6DEGXRrf6363pWNo5LD7xDVJvXjO5T5CXNya1eAJt/BvYLI2K2HvmGBbuWI3Ea6ZqLmwzc9NNS9Jvjrf6wTWKAoANhM/oHSUztpBz3kxte4d6zTE1KhoN/EMrfCzx673s1Hf44R6/3k/UexAx9/W456+3qEUs/98OfHPh57vWInqGtcaoYrWIijiXloR3t6/CoQt/qB+PsZMS51MS5m7bXuGDkRIoANhIV73eJd7wy1gOrhe33KW3u0g6DGjTHbGdn0Itz+rlOsaBlFM2u383vx3hcXQKboryuJ6Xg7h9X2HjsZ2mZl1mMjB9pFv7JXv0+qJyHYTcFQUAG2s8t79vTk7B/3FgtNrIy9qe1TG689N4qk03JShYoteW1+/agj84sjOeadi53C34oidh7dl9WBe/7649Cd/3fdOidMWX/atju7B035fIystR3YUBS6tXd//n6RmbVPv9iHVQALCTsBl9msvAIoB3V9se6R+KaVFD8UA91bsGiwKAtfvw7zWWwJIAcPjCSSzYvhLxaabGJbCdEjA5ce5W9fsBYlUUAOwsbFbfJ7lsfIcDqq1oXRu1VaYdh3oHWhwAPHRuGN64O56o18Hqo/jEaMJvLhzCitM7kW8UDfGWBYCka1eUabp7zhxV3c6Ac0zSvZQ4e8vXVss0uSfL6pykwm7sO3M6YOBjS405WaLu+6BYiqD49osZKfjq2G7kGfLRPKQB3FxcTaa16szuv/5u7dcAczoMQ/uARsr4A2sTaTbxDsOjdVrgUvbVEj0FQ+/rZvJ9uQV5SlX/jc1LcS5d9Vc/m4H90yOowbCLr608afWMk7uiGoAD1Z3xVHAR8ucCbFjxacd3+FWvjQldB6FPi06q045FDaCGqydGNe2FnmFt7Db0WBmam3gMy059j+zCPNUagOhB2HriAD7Ysx7pOVkqqTAZ4J+7wGPGpblfpdgl46QMCgBOIOz1vu1lo3ERgIfUtjcLro9pPaPRMrRRidffPPIFxjd/HD4eNeAImfnZ+PCPb/F6u2dLvP5b0hks+GEVTqaYXHnrJ0mnm5z45pZf7JFPYhoFACfBOWdhs/o+x7n8lhhTVHq7+HV/rNlDePHRwQisWaZX0SlcuZGJ93evw3cnfzK1rkASY9KribO3rKFpus6BAoCTaTF/aLWMa5mvAHgJ4GVG2Xi6umN4x8cxtIOYdmy7IbmWyC80YOWhrVhx8FvkqU7TZWJM7zu+3j7zTkxfmeuALBITKAA4qXoze9c1cLwNYJDa9uBafpjU7RlENe0AR9p+6hAW71qLlOvppnZZ78bw8oU52y7ZN2fEHBQAnFzYzN6dlfEDHK3VtrcJb6wsW944KMKu+RKrIYllt48lnFbfgeFXpT9/zrZ9ds0YsQgFgEpg4PqBuoMn8kZwLs8GR0Dp7aLPv1+rLhjXZQB8qtl22nFm7nV8tHcjNh/fq4wNKIPhKmPSrI4tPD/dMGgDPVXFyVEAqETqvzWwVkF27huMY4L6tGMvjHqkPwa3i7L6tGMxTXfdke1Ytn8Tcgpuqk7T5QwfuNeo9q/zr25QW56XOCEKAJVQfX3vRgUG9i7AxYoeZdT1CcbUqCHoFNnKKsc7EH8c725fjUuZprrr2VZ3Nz71vH7bGasckNgNBYBKLHRW78e4zBaWfprRHQ81aIFpPaIR4RdSrvQvpidjwY5V+OncCRN7sNNM4lOSZm/7rlwHIA5HAaCSa7s01jU14fJ4xvkbHPAuvV3MMBzULgqjOvVHTc9qZqV5Iy8Xyw5swvoj21Wn6TLgGmfsX0HhdT48Ojqu0DpnQhyBAkAV0Ujf1y/XYBRjckepzfGo7VUDY7sMQP9Wj0InqU8UMsoyNh3fjSV7N5p6pLaIBsuqueleP6PfYrLfj1QeFACqmNAZ/VoARYs48Kja9oYB4cpqxe0iSi7iceTiKWX13bNX1R+bx4DdgMvkpLmbTd0PkEqIAkAVFTqz99PgbD4HV12XvHvj9pjU/dYYfvFQzZ2n1YflM7ALYHx60pxtX9o2x8QRKABUYRH6GI/CwrSp4HgN4BauO8ZywPBvV1f/dy/ql+fbKo/EsSgAaECYvl8ILyx6i3NEm3HNOWNYxVxdXk3Ub062UxaJg1AA0JDQ13s/CCMW81sLkZTBgJ+hw6SkN7f9bP/cEUegAKDBacehs/pEM87e4uDKAAEGlswZfzVp9tZVNE1XWygAaFQz/cDqWYW5/cXftV2rbTqp36C6PC+p2igAEKJhzvUAeEKIXVEAIETDKAAQomEUAAjRMAoAhGgYBQBCNIwCACEaRgGAEA2jAECIhlEAIETDKAAQomEUAAjRMAoAduIT5PeGT5DfP01tDw8P9/YO8n/fOyTwOdhRSEiIn3ew/37fIP8Yex43IiKitk+QX7J3sP/eO695BweM8Q723xfYItC85YtJhVEAsBcJNTig9wnxH6y2Obfw5lyAT9Ax4w275Uk88Ucq9AbnnbjEm8HOOFgBAzf8/QK/H5w/wrMtXb6MlBcFAHvxqv0mA1LA+QK/++6rUXyTX3BwO5kjloFtS7+c/i004OLFi1nXUtPqZaakRzk6L1pm3QfIEZMy4+Nv+AYHvCJz+XM5O+MNANPF63q9Xnrv4w8+BGOFOh0mF6+a58HQQ+IsEkz6nXvV2M1yc+twXtQ8I+XqxuIr9/iH+jc0GnlXzpiPjukOP/rQI/t279/9iPhNTU9N/6uKLfiEBDwEWe7IJJavY+wABy/zoD9lH6DaxNhxOxf/Z0kzJstNdRKOpSWlnb21PSQMKIyCzMMhsQSdhH1pSWnxpVce8g0N7ACZP8AZPMD4H5NGTfivXq//64mifnX8HudMl5aRdIWWIHMQWhDEjpQvRUjAfs75A8zNpXVmQupJn2C/WM6xVAKbl5Ga9qrYzz/Ev7WR8y2cow4YDODiQaAsnjGc45z3cvWUgq5euHpF7OsbFDBMZjwOnLsX23crgKYMPC8zNb3ZnWP7hfh/JHOMuX3lxb6uYFgFjqFMwjuZyelKUPIJ9j/AORoxBpHXp27tz966lpL2mm9wQDQHj+PgOgacF/uJ4MUYxmcmp30idh04cKBu5/49yzj48wzsChjP4hwNGcOvHsztseTkZOWhIj5B/jlg/OCdWoB3kP+HAB9X/PyIbdEtgB2JX20dw4ui3Lmh6APxK8/B5jKGy5IvZt/5oho5X8Y5giWwGE/m5s0kt3Aw/CS+/MXTC6gXEMjBlzCOLCZJD7e8r3k1V53UCgx1UOp5AH51gvqJLz9j2OHiwhrVD6lbnTHWm3E8qZZVgPtDBAGJveCiY61ruVebFxoa6im+/OD8D1attn9mSnoTV08phIGfh8wXedevrzybfNdP+7qILz8Y+3dGytXgzJT0xjqgOwerm4eiESWPQxyJbgHsLC057VffYL9l4suYLxfuBrivxKTotJNXlTX5fMKCmoOjLQNbkZGatuL2225GRkbGZuZkRXEg+E5axgI+mIN7SWDjM5Kv/rQn+ap4+beA0IDhhUX8t+LHlblRtPJzpvOISUtKupyWlCZe/s43xH8Wl/litbzqGManJaftU/KNNCU4BYYFduC1cD7tZLySX/FL7RPk9wUH/sUKcsTjhg7CKIeLbYzx83duVdJT0/eIyo3NCpaUC9UAHMBDcp8FxjI4eHMwdiAt+cqaO9sYl5vc/uOn4u+Jj48vAGOHSiTEubIv05Xc90rild/BcK34awxoArBLGUlJl4u/rpOY+GKWwRjLv5p8dX+p1/jVpKsn3K+7G0Vvhui29An2/y+AsbfyA6X1XvKAeFrwJS5jqXeQ/7e+If7jfUND61haTsT2KAA4wOXLlzMY558qF4BJ75RYivv2l4gzlO0O5CVfkwGlv5y5shKv306v5NM9OWqC4XrpJJnE1FcD5jCWXiK8bdu2ruJLn1uUnwKZxzEGsaz4EYCVaGhMu5iWqnNHRwboGeP1ZZl/IBflJ/gE+20PbBAYcI/iIXZEAcBRJClP/IeDK//9G0tUNnPWoMx7GCLV9i0ylNw3JCTEC1z5chaXBPC6ohpf/MWiItQ3N8sXkxNeEWMVJMbe8aleOyAzJe3pzJS018FYSul90y+lp2Smpr+ZmZLelOncw0Qw4BzdC2/Ky809HrE9CgBOxgMuv4rqN+d4JiIiwuPO637Bfm05ePvi++okflD8l3FeYhRfAQpfKN2+wxiOgqO2b0hAiYZEmRuHm5s3DrQUMcPFX1qo3JIAiIyMdOec9yi+n3eIfyefIP8Bd/4/8/LlpIyUtNmMIYlzXvKxxMShqBHQyYguMp/ggI845Kk38nP2eof4f8U4gmSOZxmDzMXX8LYJoyZsW7z0w2Oc8xd8gv19AL6fA204h/jyFRZPl0lYCCNGco7PfUICRM/BWRnyP8AxyOzMMf49OAYUXpX/4x/sv4QzqXZm7vXxwK22iGI6cfB/ewf7rQGTPhL59g0JHMA5whhDXMVLiVgL1QAchMsQ996cA7mlt00cPW46k6Q3OVgAZP5vAH24hIUcfKPYzqRb9+ZiUE0NV88eDGwtB7pwjrcB1oxzPM0YRD/6X9Ei/XL6GZ3ORfz653BZfkMMSAJn90uS7h9KsLiVnzuyy7QhAMi4nPYJA94AeO8izvcaZePXnKNQkti0WyN7b6WRefnqPEB6GZxFQZYPcKP8E4c8AmAf1XSvPqn4cTj+Pq4ELv4u9OJeSu2C2B71wzoZMYhm18F97Ty4S7xoLGzWrJnbyZMnlfHyohENHB0mjplQS3z5xYSaG4V5jesFhR49cuRIUfPmzV3FvqKx7kJywg3OsfNaatrjpY8hxg94GD0MCQkJJXoKzCVGLy75dEmEXEO+mnYy7a6PFPOP8A8yFrq5iNuA8hyL2BYFACfjU6dOKDcWJDLGvps4enyfO0NnReu54abxNAM7lZmS1km8JkblyVxeCYm9di057a2/0ggJiOKy/ANjbLbSSEeICRQAnJBPcEAc5/IoAHslxnZwxmtxmT3FgCDoWI/My1eVxj/RSHg9P/cwwJuB4Qsw9gfAw5nMhoHxy27cpVNqaqoy4ocQNTrVV4lDvfLS9K0/Hz2SwqC0mP+DcxbCGNuvY3glIzntxzv7ZWVlFVWvE7aKFeTrANaacfQGmAuT+DfucH0xNTU12bFnQpwd1QAI0TDqBSBEwygAEKJhFAAI0TAKAIRoGA0FdjLPj3s+rEhG05Uff/a9mLgzbMzIESuXfvpJ9JiYrpDRmzN2ePXSzzZGjxkxhMu8NcBSdK6ey3X8ppfRyEI/X/rpwejRI1pCQj4zyi0ahER8WXwZriGxI6bV1Ll/umTJkmtDRj8/gAEPAjzJi7utjouLU1bqiY59fiwHbk0wctctkgxyrwbB4Z+Jz8u5lIu9Vi5dvmXomJgYznE/Y2zryo8/2zVk9POD3WuxbQXXee/VSz9bNyQ25n6dq2uB0WhsBpk/rKTlwtet/mj5Lw4rXFIG1QCcjPgSyzJ/P0Yf4zFszPP9xXiAsWPHenMZo/r16P0agDbRsc+34bLca9XST6cz8N3Gwtz3DJzXMUJufSsV3pTJcgMZ6JOcnPxXV+/w2NgGDHKnHGOBsvQ4A3/M2636LBdgWy4MM+/sxxl/QKQt/q1+/z9JMucj45MvjT6bkeHBge5DR8f0lWUERQZHvCLLPGrcuHHVGXhf3EQNgH84dNwLTSSgsVxUWB9c7lENrm8oadGX3+lQAHBGDN8ZU9lYGYjiDH9ms/wmTGIHBw0aZBRfeDBlVp4y739V3GfHGCs2Q+guiljhMHdX3WSZye3uvJZZmD2siCMGDOf/OjyH79AxI94W/0QgAvifHLyZi5wfdnuP5jqdy7bzVxK6MiA7W5a9/n4v+5wbi2ZC+nuMyU1mmKukNSYmwnqFRKyBbgGcEcPvMudtmIQ1XMYIHXO5bpQLlaXAxKAgSCxLmUZUjMRcrnNedHuxDR4gM10CuPGv7evXr9d9s2Nbv/xCY00G1ly5TYAMJrOjADp6eujeu7MvZ8hYvfQzZYFQYUhsDDyq6d4oyC38GAzJMvh1HeQAD6PL3lwYuutkuYbx9ogSzsTkJt1nXDa+wRjERCZ4cbcZcXFxZVYfJo5HNQAnwzmXJS7Jq5cuH7tqyfL9DDDW86/zJxgLHTI65j1R1a4mu+xiDFL06JgF0bExH4tVgPt27XmGA/WHxMZ8wDk6ugYZjzIwOZcZFkSPjlm0Zdd/JzImLVwdt3wK4NqPc/4cODNGhtT9Q4KrPj/P+MrfmWA+Stri37iRkWAwfrLwk0zGsBacya46fCUb5dibMMwBUGNFXNw5gBkNBhcRleTVSz/ZycBOcy7JYsWTXBT+W6Q1LHaEMoeBOA8aCViJxMbGusbFxRVWdB975oc4NwoAhGgY3QIQomEUAAjRMAoAhGgYBQBCNIwCACEaRgGAEA2jAECIhlEAIETDKAAQomEUAAjRMAoAhGgYBQBCNIwCACEaRgGAEA2jAECIhlEAIETDKAAQomEUAAjRMAoAhGgYBQBCNIwCACEaRgGAEA2jAECIhlEAIETDKAAQomEUAAjRMAoAhGgYBQBCNIwCACEaRgGAEA2jAECIhlEAIETDKAAQomEUAAjRMAoAhEC7/h/OJb+IonleOwAAAABJRU5ErkJggg=="
+  },
+  "pdf": {
+    "mime": "application/pdf",
+    "blob": [
+      0,
+      9806
+    ]
+  },
+  "document": {
+    "version": 3,
+    "title": "yggdrasil-logo-hybrids-v2",
+    "units": "Points",
+    "rulers": "artboard",
+    "color_mode": "Rgb",
+    "artboards": [
+      {
+        "id": 1,
+        "name": "H1 - Nordic Hex-Y",
+        "rect": {
+          "x0": 0.0,
+          "y0": 0.0,
+          "x1": 512.0,
+          "y1": 512.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false,
+        "color": {
+          "model": "rgb",
+          "r": 0.972549,
+          "g": 0.9764706,
+          "b": 0.972549
+        }
+      },
+      {
+        "id": 2,
+        "name": "H2 - Crowned Winged Y",
+        "rect": {
+          "x0": 560.0,
+          "y0": 0.0,
+          "x1": 1072.0,
+          "y1": 512.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false,
+        "color": {
+          "model": "rgb",
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0
+        }
+      },
+      {
+        "id": 3,
+        "name": "H3 - Split-Emerald Hex (Dark)",
+        "rect": {
+          "x0": 0.0,
+          "y0": 560.0,
+          "x1": 512.0,
+          "y1": 1072.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false,
+        "color": {
+          "model": "rgb",
+          "r": 0.043137256,
+          "g": 0.05882353,
+          "b": 0.050980393
+        }
+      },
+      {
+        "id": 4,
+        "name": "H4 - Botanical Hex-Core Y",
+        "rect": {
+          "x0": 560.0,
+          "y0": 560.0,
+          "x1": 1072.0,
+          "y1": 1072.0
+        },
+        "show_center_mark": false,
+        "show_cross_hairs": false,
+        "color": {
+          "model": "rgb",
+          "r": 0.972549,
+          "g": 0.9764706,
+          "b": 0.972549
+        }
+      }
+    ],
+    "layers": [
+      {
+        "id": 1,
+        "name": "Layer 1",
+        "kind": {
+          "type": "layer",
+          "color": {
+            "Preset": 0
+          },
+          "template": false,
+          "printable": true,
+          "children": [
+            {
+              "id": 2,
+              "name": "H1-HexBg",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.9098039,
+                        "g": 0.9607843,
+                        "b": 0.93333334
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.105882354,
+                        "g": 0.47843137,
+                        "b": 0.2901961
+                      }
+                    },
+                    "width": 8.0,
+                    "join": "Round"
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            256.0,
+                            77.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            375.51150572225254,
+                            146.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            375.51150572225254,
+                            284.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            256.0,
+                            353.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            136.4884942777475,
+                            284.00000000000006
+                          ]
+                        },
+                        {
+                          "p": [
+                            136.48849427774746,
+                            146.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "polygon",
+                  "radius": 138.0,
+                  "sides": 6,
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    256.0,
+                    215.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 3,
+              "name": "H1-YMonogram",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.06666667,
+                        "g": 0.09411765,
+                        "b": 0.078431375
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            208.0,
+                            164.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            230.0,
+                            164.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            256.0,
+                            212.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            282.0,
+                            164.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            304.0,
+                            164.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            267.0,
+                            232.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            267.0,
+                            298.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            245.0,
+                            298.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            245.0,
+                            232.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 4,
+              "name": "H1-LeftWing",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.105882354,
+                        "g": 0.47843137,
+                        "b": 0.2901961
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            156.0,
+                            210.0
+                          ],
+                          "in": [
+                            170.66666666666666,
+                            227.33333333333334
+                          ],
+                          "out": [
+                            158.66666666666666,
+                            174.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            206.0,
+                            144.0
+                          ],
+                          "in": [
+                            175.33333333333334,
+                            152.0
+                          ],
+                          "out": [
+                            198.0,
+                            173.33333333333334
+                          ]
+                        },
+                        {
+                          "p": [
+                            220.0,
+                            238.0
+                          ],
+                          "in": [
+                            202.66666666666666,
+                            204.66666666666669
+                          ],
+                          "out": [
+                            192.0,
+                            236.66666666666666
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 5,
+              "name": "H1-RightWing",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.105882354,
+                        "g": 0.47843137,
+                        "b": 0.2901961
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            356.0,
+                            210.0
+                          ],
+                          "in": [
+                            341.3333333333333,
+                            227.33333333333334
+                          ],
+                          "out": [
+                            353.3333333333333,
+                            174.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            306.0,
+                            144.0
+                          ],
+                          "in": [
+                            336.6666666666667,
+                            152.0
+                          ],
+                          "out": [
+                            314.0,
+                            173.33333333333334
+                          ]
+                        },
+                        {
+                          "p": [
+                            292.0,
+                            238.0
+                          ],
+                          "in": [
+                            309.3333333333333,
+                            204.66666666666669
+                          ],
+                          "out": [
+                            320.0,
+                            236.66666666666666
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 6,
+              "name": "H1-CrownSeed",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            256.0,
+                            124.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            272.0,
+                            148.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            256.0,
+                            172.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            240.0,
+                            148.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 7,
+              "name": "H1-RootChevron",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            222.0,
+                            312.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            256.0,
+                            290.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            290.0,
+                            312.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            290.0,
+                            324.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            256.0,
+                            302.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            222.0,
+                            324.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 8,
+              "kind": {
+                "type": "text",
+                "kind": {
+                  "kind": "point"
+                },
+                "xf": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  256.0,
+                  410.0
+                ],
+                "runs": [
+                  {
+                    "text": "Yggdrasil",
+                    "style": {
+                      "font_family": "Rubik",
+                      "font_style": "Regular",
+                      "size": 36.0,
+                      "tracking": 0.0,
+                      "baseline_shift": 0.0,
+                      "h_scale": 100.0,
+                      "v_scale": 100.0,
+                      "rotation": 0.0,
+                      "fill": {
+                        "type": "solid",
+                        "color": {
+                          "model": "rgb",
+                          "r": 0.06666667,
+                          "g": 0.09411765,
+                          "b": 0.078431375
+                        }
+                      },
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "underline": false,
+                      "strikethrough": false,
+                      "all_caps": false
+                    }
+                  }
+                ],
+                "para": {
+                  "justify": "Center",
+                  "left_indent": 0.0,
+                  "right_indent": 0.0,
+                  "first_line_indent": 0.0,
+                  "space_before": 0.0,
+                  "space_after": 0.0,
+                  "hyphenate": false,
+                  "mojikumi": "lineEndHalf",
+                  "burasagari": "standard",
+                  "korean_line_break_anywhere": false
+                }
+              }
+            },
+            {
+              "id": 9,
+              "kind": {
+                "type": "text",
+                "kind": {
+                  "kind": "point"
+                },
+                "xf": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  256.0,
+                  438.0
+                ],
+                "runs": [
+                  {
+                    "text": "MODULAR ENGINE",
+                    "style": {
+                      "font_family": "Rubik",
+                      "font_style": "Regular",
+                      "size": 13.0,
+                      "tracking": 0.0,
+                      "baseline_shift": 0.0,
+                      "h_scale": 100.0,
+                      "v_scale": 100.0,
+                      "rotation": 0.0,
+                      "fill": {
+                        "type": "solid",
+                        "color": {
+                          "model": "rgb",
+                          "r": 0.35686275,
+                          "g": 0.4,
+                          "b": 0.3764706
+                        }
+                      },
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "underline": false,
+                      "strikethrough": false,
+                      "all_caps": false
+                    }
+                  }
+                ],
+                "para": {
+                  "justify": "Center",
+                  "left_indent": 0.0,
+                  "right_indent": 0.0,
+                  "first_line_indent": 0.0,
+                  "space_before": 0.0,
+                  "space_after": 0.0,
+                  "hyphenate": false,
+                  "mojikumi": "lineEndHalf",
+                  "burasagari": "standard",
+                  "korean_line_break_anywhere": false
+                }
+              }
+            },
+            {
+              "id": 10,
+              "name": "H2-YMonogram",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.06666667,
+                        "g": 0.09411765,
+                        "b": 0.078431375
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            760.0,
+                            158.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            788.0,
+                            158.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            816.0,
+                            214.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            844.0,
+                            158.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            872.0,
+                            158.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            830.0,
+                            236.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            830.0,
+                            300.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            802.0,
+                            300.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            802.0,
+                            236.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 11,
+              "name": "H2-LeftWing",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.105882354,
+                        "g": 0.47843137,
+                        "b": 0.2901961
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            700.0,
+                            212.0
+                          ],
+                          "in": [
+                            717.3333333333334,
+                            232.0
+                          ],
+                          "out": [
+                            702.6666666666666,
+                            172.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            762.0,
+                            140.0
+                          ],
+                          "in": [
+                            723.3333333333334,
+                            148.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            750.0,
+                            190.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            782.0,
+                            246.0
+                          ],
+                          "out": [
+                            744.6666666666666,
+                            243.33333333333334
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 12,
+              "name": "H2-RightWing",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.105882354,
+                        "g": 0.47843137,
+                        "b": 0.2901961
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            932.0,
+                            212.0
+                          ],
+                          "in": [
+                            914.6666666666666,
+                            232.0
+                          ],
+                          "out": [
+                            929.3333333333334,
+                            172.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            870.0,
+                            140.0
+                          ],
+                          "in": [
+                            908.6666666666666,
+                            148.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            882.0,
+                            190.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            850.0,
+                            246.0
+                          ],
+                          "out": [
+                            887.3333333333334,
+                            243.33333333333334
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 13,
+              "name": "H2-CrownCenter",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            816.0,
+                            106.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            834.0,
+                            134.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            816.0,
+                            162.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            798.0,
+                            134.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 14,
+              "name": "H2-CrownLeft",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0
+                      }
+                    },
+                    "width": 4.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            738.0,
+                            110.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            754.0,
+                            130.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            738.0,
+                            150.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            722.0,
+                            130.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 15,
+              "name": "H2-CrownRight",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 1.0,
+                        "g": 1.0,
+                        "b": 1.0
+                      }
+                    },
+                    "width": 4.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            894.0,
+                            110.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            910.0,
+                            130.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            894.0,
+                            150.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            878.0,
+                            130.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 16,
+              "name": "H2-RootChevron",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.105882354,
+                        "g": 0.47843137,
+                        "b": 0.2901961
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            768.0,
+                            318.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            816.0,
+                            288.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            864.0,
+                            318.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            864.0,
+                            332.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            816.0,
+                            302.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            768.0,
+                            332.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 17,
+              "kind": {
+                "type": "text",
+                "kind": {
+                  "kind": "point"
+                },
+                "xf": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  816.0,
+                  410.0
+                ],
+                "runs": [
+                  {
+                    "text": "Yggdrasil",
+                    "style": {
+                      "font_family": "Rubik",
+                      "font_style": "Regular",
+                      "size": 36.0,
+                      "tracking": 0.0,
+                      "baseline_shift": 0.0,
+                      "h_scale": 100.0,
+                      "v_scale": 100.0,
+                      "rotation": 0.0,
+                      "fill": {
+                        "type": "solid",
+                        "color": {
+                          "model": "rgb",
+                          "r": 0.06666667,
+                          "g": 0.09411765,
+                          "b": 0.078431375
+                        }
+                      },
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "underline": false,
+                      "strikethrough": false,
+                      "all_caps": false
+                    }
+                  }
+                ],
+                "para": {
+                  "justify": "Center",
+                  "left_indent": 0.0,
+                  "right_indent": 0.0,
+                  "first_line_indent": 0.0,
+                  "space_before": 0.0,
+                  "space_after": 0.0,
+                  "hyphenate": false,
+                  "mojikumi": "lineEndHalf",
+                  "burasagari": "standard",
+                  "korean_line_break_anywhere": false
+                }
+              }
+            },
+            {
+              "id": 18,
+              "kind": {
+                "type": "text",
+                "kind": {
+                  "kind": "point"
+                },
+                "xf": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  816.0,
+                  438.0
+                ],
+                "runs": [
+                  {
+                    "text": "WINGED MONOGRAM",
+                    "style": {
+                      "font_family": "Rubik",
+                      "font_style": "Regular",
+                      "size": 13.0,
+                      "tracking": 0.0,
+                      "baseline_shift": 0.0,
+                      "h_scale": 100.0,
+                      "v_scale": 100.0,
+                      "rotation": 0.0,
+                      "fill": {
+                        "type": "solid",
+                        "color": {
+                          "model": "rgb",
+                          "r": 0.35686275,
+                          "g": 0.4,
+                          "b": 0.3764706
+                        }
+                      },
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "underline": false,
+                      "strikethrough": false,
+                      "all_caps": false
+                    }
+                  }
+                ],
+                "para": {
+                  "justify": "Center",
+                  "left_indent": 0.0,
+                  "right_indent": 0.0,
+                  "first_line_indent": 0.0,
+                  "space_before": 0.0,
+                  "space_after": 0.0,
+                  "hyphenate": false,
+                  "mojikumi": "lineEndHalf",
+                  "burasagari": "standard",
+                  "korean_line_break_anywhere": false
+                }
+              }
+            },
+            {
+              "id": 19,
+              "name": "H3-DarkBg",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.043137256,
+                        "g": 0.05882353,
+                        "b": 0.050980393
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            0.0,
+                            560.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            512.0,
+                            560.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            512.0,
+                            1072.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            0.0,
+                            1072.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "rectangle",
+                  "w": 512.0,
+                  "h": 512.0,
+                  "radii": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                    560.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 20,
+              "name": "H3-HexBg",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.07450981,
+                        "g": 0.18039216,
+                        "b": 0.12941177
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    },
+                    "width": 8.0,
+                    "join": "Round"
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            256.0,
+                            637.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            375.51150572225254,
+                            706.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            375.51150572225254,
+                            844.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            256.0,
+                            913.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            136.4884942777475,
+                            844.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            136.48849427774746,
+                            706.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "polygon",
+                  "radius": 138.0,
+                  "sides": 6,
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    256.0,
+                    775.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 21,
+              "name": "H3-YMonogram",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.94509804,
+                        "g": 0.9607843,
+                        "b": 0.9529412
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            208.0,
+                            724.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            230.0,
+                            724.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            256.0,
+                            772.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            282.0,
+                            724.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            304.0,
+                            724.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            267.0,
+                            792.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            267.0,
+                            858.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            245.0,
+                            858.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            245.0,
+                            792.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 22,
+              "name": "H3-LeftWing",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            156.0,
+                            770.0
+                          ],
+                          "in": [
+                            170.66666666666666,
+                            787.3333333333334
+                          ],
+                          "out": [
+                            158.66666666666666,
+                            734.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            206.0,
+                            704.0
+                          ],
+                          "in": [
+                            175.33333333333334,
+                            712.0
+                          ],
+                          "out": [
+                            198.0,
+                            733.3333333333334
+                          ]
+                        },
+                        {
+                          "p": [
+                            220.0,
+                            798.0
+                          ],
+                          "in": [
+                            202.66666666666666,
+                            764.6666666666666
+                          ],
+                          "out": [
+                            192.0,
+                            796.6666666666666
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 23,
+              "name": "H3-RightWing",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            356.0,
+                            770.0
+                          ],
+                          "in": [
+                            341.3333333333333,
+                            787.3333333333334
+                          ],
+                          "out": [
+                            353.3333333333333,
+                            734.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            306.0,
+                            704.0
+                          ],
+                          "in": [
+                            336.6666666666667,
+                            712.0
+                          ],
+                          "out": [
+                            314.0,
+                            733.3333333333334
+                          ]
+                        },
+                        {
+                          "p": [
+                            292.0,
+                            798.0
+                          ],
+                          "in": [
+                            309.3333333333333,
+                            764.6666666666666
+                          ],
+                          "out": [
+                            320.0,
+                            796.6666666666666
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 24,
+              "name": "H3-CrownSeed",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.2901961,
+                        "g": 0.87058824,
+                        "b": 0.5019608
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            256.0,
+                            684.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            272.0,
+                            708.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            256.0,
+                            732.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            240.0,
+                            708.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 25,
+              "name": "H3-RootChevron",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.2901961,
+                        "g": 0.87058824,
+                        "b": 0.5019608
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            222.0,
+                            872.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            256.0,
+                            850.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            290.0,
+                            872.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            290.0,
+                            884.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            256.0,
+                            862.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            222.0,
+                            884.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 26,
+              "kind": {
+                "type": "text",
+                "kind": {
+                  "kind": "point"
+                },
+                "xf": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  256.0,
+                  970.0
+                ],
+                "runs": [
+                  {
+                    "text": "Yggdrasil",
+                    "style": {
+                      "font_family": "Rubik",
+                      "font_style": "Regular",
+                      "size": 36.0,
+                      "tracking": 0.0,
+                      "baseline_shift": 0.0,
+                      "h_scale": 100.0,
+                      "v_scale": 100.0,
+                      "rotation": 0.0,
+                      "fill": {
+                        "type": "solid",
+                        "color": {
+                          "model": "rgb",
+                          "r": 0.94509804,
+                          "g": 0.9607843,
+                          "b": 0.9529412
+                        }
+                      },
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "underline": false,
+                      "strikethrough": false,
+                      "all_caps": false
+                    }
+                  }
+                ],
+                "para": {
+                  "justify": "Center",
+                  "left_indent": 0.0,
+                  "right_indent": 0.0,
+                  "first_line_indent": 0.0,
+                  "space_before": 0.0,
+                  "space_after": 0.0,
+                  "hyphenate": false,
+                  "mojikumi": "lineEndHalf",
+                  "burasagari": "standard",
+                  "korean_line_break_anywhere": false
+                }
+              }
+            },
+            {
+              "id": 27,
+              "kind": {
+                "type": "text",
+                "kind": {
+                  "kind": "point"
+                },
+                "xf": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  256.0,
+                  998.0
+                ],
+                "runs": [
+                  {
+                    "text": "MODULAR ENGINE",
+                    "style": {
+                      "font_family": "Rubik",
+                      "font_style": "Regular",
+                      "size": 13.0,
+                      "tracking": 0.0,
+                      "baseline_shift": 0.0,
+                      "h_scale": 100.0,
+                      "v_scale": 100.0,
+                      "rotation": 0.0,
+                      "fill": {
+                        "type": "solid",
+                        "color": {
+                          "model": "rgb",
+                          "r": 0.5803922,
+                          "g": 0.6392157,
+                          "b": 0.60784316
+                        }
+                      },
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "underline": false,
+                      "strikethrough": false,
+                      "all_caps": false
+                    }
+                  }
+                ],
+                "para": {
+                  "justify": "Center",
+                  "left_indent": 0.0,
+                  "right_indent": 0.0,
+                  "first_line_indent": 0.0,
+                  "space_before": 0.0,
+                  "space_after": 0.0,
+                  "hyphenate": false,
+                  "mojikumi": "lineEndHalf",
+                  "burasagari": "standard",
+                  "korean_line_break_anywhere": false
+                }
+              }
+            },
+            {
+              "id": 28,
+              "name": "H4-HexHalo",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.9098039,
+                        "g": 0.9607843,
+                        "b": 0.93333334
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            816.0,
+                            641.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            932.0474041071147,
+                            708.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            932.0474041071147,
+                            842.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            816.0,
+                            909.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            699.9525958928853,
+                            842.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            699.9525958928853,
+                            708.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                },
+                "live": {
+                  "shape": "polygon",
+                  "radius": 134.0,
+                  "sides": 6,
+                  "xf": [
+                    1.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    816.0,
+                    775.0
+                  ]
+                }
+              }
+            },
+            {
+              "id": 29,
+              "name": "H4-YMonogram",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.06666667,
+                        "g": 0.09411765,
+                        "b": 0.078431375
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            762.0,
+                            722.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            788.0,
+                            722.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            816.0,
+                            774.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            844.0,
+                            722.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            870.0,
+                            722.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            829.0,
+                            796.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            829.0,
+                            862.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            803.0,
+                            862.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            803.0,
+                            796.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 30,
+              "name": "H4-CenterSpire",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "none"
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.105882354,
+                        "g": 0.47843137,
+                        "b": 0.2901961
+                      }
+                    },
+                    "width": 14.0,
+                    "cap": "Round"
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            816.0,
+                            782.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            816.0,
+                            716.0
+                          ]
+                        }
+                      ],
+                      "closed": false
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 31,
+              "name": "H4-LeftWing",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.105882354,
+                        "g": 0.47843137,
+                        "b": 0.2901961
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            706.0,
+                            776.0
+                          ],
+                          "in": [
+                            722.0,
+                            793.3333333333334
+                          ],
+                          "out": [
+                            707.3333333333334,
+                            734.6666666666666
+                          ]
+                        },
+                        {
+                          "p": [
+                            760.0,
+                            702.0
+                          ],
+                          "in": [
+                            725.3333333333334,
+                            710.0
+                          ],
+                          "out": [
+                            752.0,
+                            734.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            778.0,
+                            802.0
+                          ],
+                          "in": [
+                            758.0,
+                            767.3333333333334
+                          ],
+                          "out": [
+                            746.0,
+                            802.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 32,
+              "name": "H4-RightWing",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.105882354,
+                        "g": 0.47843137,
+                        "b": 0.2901961
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            926.0,
+                            776.0
+                          ],
+                          "in": [
+                            910.0,
+                            793.3333333333334
+                          ],
+                          "out": [
+                            924.6666666666666,
+                            734.6666666666666
+                          ]
+                        },
+                        {
+                          "p": [
+                            872.0,
+                            702.0
+                          ],
+                          "in": [
+                            906.6666666666666,
+                            710.0
+                          ],
+                          "out": [
+                            880.0,
+                            734.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            854.0,
+                            802.0
+                          ],
+                          "in": [
+                            874.0,
+                            767.3333333333334
+                          ],
+                          "out": [
+                            886.0,
+                            802.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 33,
+              "name": "H4-CrownCenter",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.9098039,
+                        "g": 0.9607843,
+                        "b": 0.93333334
+                      }
+                    },
+                    "width": 4.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            816.0,
+                            668.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            834.0,
+                            694.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            816.0,
+                            720.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            798.0,
+                            694.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 34,
+              "name": "H4-CrownLeft",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.9098039,
+                        "g": 0.9607843,
+                        "b": 0.93333334
+                      }
+                    },
+                    "width": 4.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            744.0,
+                            680.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            758.0,
+                            698.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            744.0,
+                            716.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            730.0,
+                            698.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 35,
+              "name": "H4-CrownRight",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.18431373,
+                        "g": 0.65882355,
+                        "b": 0.41960785
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.9098039,
+                        "g": 0.9607843,
+                        "b": 0.93333334
+                      }
+                    },
+                    "width": 4.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            888.0,
+                            680.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            902.0,
+                            698.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            888.0,
+                            716.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            874.0,
+                            698.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 36,
+              "name": "H4-RootChevron",
+              "appearance": {
+                "items": [
+                  {
+                    "kind": "fill",
+                    "paint": {
+                      "type": "solid",
+                      "color": {
+                        "model": "rgb",
+                        "r": 0.105882354,
+                        "g": 0.47843137,
+                        "b": 0.2901961
+                      }
+                    }
+                  },
+                  {
+                    "kind": "stroke",
+                    "paint": {
+                      "type": "none"
+                    },
+                    "width": 0.0
+                  }
+                ]
+              },
+              "kind": {
+                "type": "path",
+                "path": {
+                  "subpaths": [
+                    {
+                      "anchors": [
+                        {
+                          "p": [
+                            772.0,
+                            876.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            816.0,
+                            848.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            860.0,
+                            876.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            860.0,
+                            890.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            816.0,
+                            862.0
+                          ]
+                        },
+                        {
+                          "p": [
+                            772.0,
+                            890.0
+                          ]
+                        }
+                      ],
+                      "closed": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": 37,
+              "kind": {
+                "type": "text",
+                "kind": {
+                  "kind": "point"
+                },
+                "xf": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  816.0,
+                  970.0
+                ],
+                "runs": [
+                  {
+                    "text": "Yggdrasil",
+                    "style": {
+                      "font_family": "Rubik",
+                      "font_style": "Regular",
+                      "size": 36.0,
+                      "tracking": 0.0,
+                      "baseline_shift": 0.0,
+                      "h_scale": 100.0,
+                      "v_scale": 100.0,
+                      "rotation": 0.0,
+                      "fill": {
+                        "type": "solid",
+                        "color": {
+                          "model": "rgb",
+                          "r": 0.06666667,
+                          "g": 0.09411765,
+                          "b": 0.078431375
+                        }
+                      },
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "underline": false,
+                      "strikethrough": false,
+                      "all_caps": false
+                    }
+                  }
+                ],
+                "para": {
+                  "justify": "Center",
+                  "left_indent": 0.0,
+                  "right_indent": 0.0,
+                  "first_line_indent": 0.0,
+                  "space_before": 0.0,
+                  "space_after": 0.0,
+                  "hyphenate": false,
+                  "mojikumi": "lineEndHalf",
+                  "burasagari": "standard",
+                  "korean_line_break_anywhere": false
+                }
+              }
+            },
+            {
+              "id": 38,
+              "kind": {
+                "type": "text",
+                "kind": {
+                  "kind": "point"
+                },
+                "xf": [
+                  1.0,
+                  0.0,
+                  0.0,
+                  1.0,
+                  816.0,
+                  998.0
+                ],
+                "runs": [
+                  {
+                    "text": "BOTANICAL HEX-CORE",
+                    "style": {
+                      "font_family": "Rubik",
+                      "font_style": "Regular",
+                      "size": 13.0,
+                      "tracking": 0.0,
+                      "baseline_shift": 0.0,
+                      "h_scale": 100.0,
+                      "v_scale": 100.0,
+                      "rotation": 0.0,
+                      "fill": {
+                        "type": "solid",
+                        "color": {
+                          "model": "rgb",
+                          "r": 0.35686275,
+                          "g": 0.4,
+                          "b": 0.3764706
+                        }
+                      },
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "underline": false,
+                      "strikethrough": false,
+                      "all_caps": false
+                    }
+                  }
+                ],
+                "para": {
+                  "justify": "Center",
+                  "left_indent": 0.0,
+                  "right_indent": 0.0,
+                  "first_line_indent": 0.0,
+                  "space_before": 0.0,
+                  "space_after": 0.0,
+                  "hyphenate": false,
+                  "mojikumi": "lineEndHalf",
+                  "burasagari": "standard",
+                  "korean_line_break_anywhere": false
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "swatches": [
+      {
+        "name": "[None]",
+        "paint": {
+          "type": "none"
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "White",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 1.0,
+            "g": 1.0,
+            "b": 1.0
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Black",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0,
+            "g": 0.0,
+            "b": 0.0
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Red",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.92941177,
+            "g": 0.10980392,
+            "b": 0.14117648
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Orange Red",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.94509804,
+            "g": 0.3529412,
+            "b": 0.14117648
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Orange",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.96862745,
+            "g": 0.5764706,
+            "b": 0.11764706
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Amber",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.9843137,
+            "g": 0.6901961,
+            "b": 0.23137255
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Yellow",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.9882353,
+            "g": 0.93333334,
+            "b": 0.12941177
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Yellow Green",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.8509804,
+            "g": 0.8784314,
+            "b": 0.12941177
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Lime",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.54901963,
+            "g": 0.7764706,
+            "b": 0.24705882
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Green",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.22352941,
+            "g": 0.70980394,
+            "b": 0.2901961
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Emerald",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0,
+            "g": 0.57254905,
+            "b": 0.27058825
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Teal",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0,
+            "g": 0.40784314,
+            "b": 0.21568628
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Aqua",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.13333334,
+            "g": 0.70980394,
+            "b": 0.4509804
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Cyan Green",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0,
+            "g": 0.6627451,
+            "b": 0.6156863
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Cyan",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.16078432,
+            "g": 0.67058825,
+            "b": 0.8862745
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Azure",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.0,
+            "g": 0.44313726,
+            "b": 0.7372549
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Blue",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.18039216,
+            "g": 0.19215687,
+            "b": 0.57254905
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Indigo",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.105882354,
+            "g": 0.078431375,
+            "b": 0.39215687
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Violet",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.4,
+            "g": 0.1764706,
+            "b": 0.5686275
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Purple",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.5764706,
+            "g": 0.15294118,
+            "b": 0.56078434
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Magenta",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.61960787,
+            "g": 0.0,
+            "b": 0.3647059
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Rose",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.83137256,
+            "g": 0.078431375,
+            "b": 0.3529412
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Pink",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.92941177,
+            "g": 0.11764706,
+            "b": 0.4745098
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Brown",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.78039217,
+            "g": 0.69803923,
+            "b": 0.6
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Tan",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.6,
+            "g": 0.5254902,
+            "b": 0.45882353
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Coffee",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.4509804,
+            "g": 0.3882353,
+            "b": 0.34117648
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Chocolate",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.3254902,
+            "g": 0.2784314,
+            "b": 0.25490198
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Sand",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.7764706,
+            "g": 0.6117647,
+            "b": 0.42745098
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Copper",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.6509804,
+            "g": 0.4862745,
+            "b": 0.32156864
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Rust",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.54901963,
+            "g": 0.38431373,
+            "b": 0.22352941
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Walnut",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.45882353,
+            "g": 0.29803923,
+            "b": 0.14117648
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Espresso",
+        "paint": {
+          "type": "solid",
+          "color": {
+            "model": "rgb",
+            "r": 0.3764706,
+            "g": 0.21960784,
+            "b": 0.07450981
+          }
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "White, Black",
+        "paint": {
+          "type": "gradient",
+          "gradient": {
+            "kind": "Linear",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 1.0,
+                  "g": 1.0,
+                  "b": 1.0
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              },
+              {
+                "offset": 1.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              }
+            ]
+          },
+          "angle": 0.0
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Radial White, Black",
+        "paint": {
+          "type": "gradient",
+          "gradient": {
+            "kind": "Radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 1.0,
+                  "g": 1.0,
+                  "b": 1.0
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              },
+              {
+                "offset": 1.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              }
+            ]
+          },
+          "angle": 0.0
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Sunset",
+        "paint": {
+          "type": "gradient",
+          "gradient": {
+            "kind": "Linear",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.9843137,
+                  "g": 0.6901961,
+                  "b": 0.23137255
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              },
+              {
+                "offset": 1.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.83137256,
+                  "g": 0.078431375,
+                  "b": 0.3529412
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              }
+            ]
+          },
+          "angle": 0.0
+        },
+        "global": false,
+        "spot": false
+      },
+      {
+        "name": "Ocean",
+        "paint": {
+          "type": "gradient",
+          "gradient": {
+            "kind": "Linear",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.16078432,
+                  "g": 0.67058825,
+                  "b": 0.8862745
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              },
+              {
+                "offset": 1.0,
+                "color": {
+                  "model": "rgb",
+                  "r": 0.18039216,
+                  "g": 0.19215687,
+                  "b": 0.57254905
+                },
+                "opacity": 1.0,
+                "midpoint": 0.5
+              }
+            ]
+          },
+          "angle": 0.0
+        },
+        "global": false,
+        "spot": false
+      }
+    ],
+    "swatch_groups": [
+      {
+        "name": "Grays",
+        "swatches": [
+          {
+            "name": "K=90",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.9
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=80",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.8
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=70",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.7
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=60",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.6
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=50",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.5
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=40",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.4
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=30",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.3
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=20",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.2
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "K=10",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "gray",
+                "k": 0.1
+              }
+            },
+            "global": false,
+            "spot": false
+          }
+        ]
+      },
+      {
+        "name": "Brights",
+        "swatches": [
+          {
+            "name": "Bright Red",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "rgb",
+                "r": 1.0,
+                "g": 0.11372549,
+                "b": 0.14509805
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "Bright Yellow",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "rgb",
+                "r": 1.0,
+                "g": 0.9019608,
+                "b": 0.0
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "Bright Green",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "rgb",
+                "r": 0.0,
+                "g": 0.9019608,
+                "b": 0.4627451
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "Bright Blue",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "rgb",
+                "r": 0.16078432,
+                "g": 0.4745098,
+                "b": 1.0
+              }
+            },
+            "global": false,
+            "spot": false
+          },
+          {
+            "name": "Bright Violet",
+            "paint": {
+              "type": "solid",
+              "color": {
+                "model": "rgb",
+                "r": 0.8352941,
+                "g": 0.0,
+                "b": 0.9764706
+              }
+            },
+            "global": false,
+            "spot": false
+          }
+        ]
+      }
+    ],
+    "graphic_styles": [
+      {
+        "name": "Default Graphic Style",
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 1.0,
+                  "g": 1.0,
+                  "b": 1.0
+                }
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0
+                }
+              },
+              "width": 1.0
+            }
+          ]
+        },
+        "id": 1,
+        "unit_box": true
+      },
+      {
+        "name": "Black Outline",
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "type": "none"
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0
+                }
+              },
+              "width": 1.0
+            }
+          ]
+        },
+        "id": 2,
+        "unit_box": true
+      },
+      {
+        "name": "Heavy Ink",
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.105882354,
+                  "g": 0.078431375,
+                  "b": 0.39215687
+                }
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.0,
+                  "g": 0.0,
+                  "b": 0.0
+                }
+              },
+              "width": 4.0
+            }
+          ]
+        },
+        "id": 3,
+        "unit_box": true
+      },
+      {
+        "name": "Sunshine",
+        "appearance": {
+          "items": [
+            {
+              "kind": "fill",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.9843137,
+                  "g": 0.6901961,
+                  "b": 0.23137255
+                }
+              }
+            },
+            {
+              "kind": "stroke",
+              "paint": {
+                "type": "solid",
+                "color": {
+                  "model": "rgb",
+                  "r": 0.94509804,
+                  "g": 0.3529412,
+                  "b": 0.14117648
+                }
+              },
+              "width": 2.0
+            }
+          ]
+        },
+        "id": 4,
+        "unit_box": true
+      }
+    ],
+    "symbols": [],
+    "guides": [],
+    "grid": {
+      "spacing": 72.0,
+      "subdivisions": 8
+    },
+    "raster_effects_ppi": 72.0,
+    "images": {},
+    "next_id": 39,
+    "metadata": {
+      "author": "",
+      "authorTitle": "",
+      "description": "",
+      "keywords": [],
+      "rating": 0,
+      "copyrightStatus": "unknown",
+      "copyrightNotice": "",
+      "copyrightUrl": "",
+      "created": 1796271270,
+      "modified": 1796271679
+    }
+  },
+  "images": {}
+}
+ VCBLOBS %PDF-1.7
+%ÄÄÄÄ
+
+1 0 obj
+<</Type/Pages/Count 4/Kids[9 0 R 10 0 R 11 0 R 12 0 R]>>
+endobj
+2 0 obj
+<</ProcSet[/PDF/Text/ImageC/ImageB]/Font<</f0 6 0 R>>>>
+endobj
+3 0 obj
+<</ProcSet[/PDF/Text/ImageC/ImageB]/Font<</f0 6 0 R>>>>
+endobj
+4 0 obj
+<</ProcSet[/PDF/Text/ImageC/ImageB]/Font<</f0 6 0 R>>>>
+endobj
+5 0 obj
+<</ProcSet[/PDF/Text/ImageC/ImageB]/Font<</f0 6 0 R>>>>
+endobj
+6 0 obj
+<</Type/Font/Subtype/Type0/BaseFont/DIUYLC+Rubik-Light/Encoding/Identity-H/DescendantFonts[7 0 R]/ToUnicode 14 0 R>>
+endobj
+7 0 obj
+<</Type/Font/Subtype/CIDFontType2/BaseFont/DIUYLC+Rubik-Light/CIDSystemInfo<</Registry(Adobe)/Ordering(Identity)/Supplement 0>>/FontDescriptor 8 0 R/DW 0/CIDToGIDMap/Identity/W[0 0 695 1 1 647 2 2 597 3 3 595 4 4 380 5 5 552 6 6 510 7 7 242 8 8 243 9 9 794 10 10 677 11 11 689 12 12 701 13 13 563 14 14 670 15 15 655 16 16 245 17 17 606 18 18 695 19 19 681 20 20 273 21 21 801 22 22 668 23 23 579 24 24 666 25 25 714 26 26 633 27 27 484]>>
+endobj
+8 0 obj
+<</Type/FontDescriptor/FontName/DIUYLC+Rubik-Light/Flags 131076/FontBBox[20 -220 757 818]/ItalicAngle 0/Ascent 935/Descent -250/CapHeight 700/StemV 71/CIDSet 13 0 R/FontFile2 15 0 R>>
+endobj
+9 0 obj
+<</Type/Page/Resources 2 0 R/MediaBox[0 0 512 512]/BleedBox[0 0 512 512]/TrimBox[0 0 512 512]/Parent 1 0 R/Contents 16 0 R>>
+endobj
+10 0 obj
+<</Type/Page/Resources 3 0 R/MediaBox[0 0 512 512]/BleedBox[0 0 512 512]/TrimBox[0 0 512 512]/Parent 1 0 R/Contents 17 0 R>>
+endobj
+11 0 obj
+<</Type/Page/Resources 4 0 R/MediaBox[0 0 512 512]/BleedBox[0 0 512 512]/TrimBox[0 0 512 512]/Parent 1 0 R/Contents 18 0 R>>
+endobj
+12 0 obj
+<</Type/Page/Resources 5 0 R/MediaBox[0 0 512 512]/BleedBox[0 0 512 512]/TrimBox[0 0 512 512]/Parent 1 0 R/Contents 19 0 R>>
+endobj
+13 0 obj
+<</Length 12/Filter/FlateDecode>>
+stream
+xú˚ˇˇˇ 	ÎÓ
+endstream
+endobj
+14 0 obj
+<</Length 470/Type/CMap/Filter/FlateDecode/WMode 0>>
+stream
+xúmìOo‚0≈Ô˘≥áHÙ¿∆°¥!µÅH˙G•⁄=áx`#;rúﬂ~e?C´’˙˘ç=Ô≈ìÙ«˚~˙§ÃÅß≥üÇ>x0£mxZæ‘}í¶”åk˜ ¨X]’aIΩ5Õ¿é ›fß[ó§ÈN7ÁQÒµÊ%œ|jıWÅÔAÂ88”%i˙Ÿ∫3/iÇ
+ûhßXª÷]H‹%i˙ãÌ–Ω$ô§ÈV´“tﬁ‹êd±eÔ÷4{vtlµ≤±|ﬂDÊ§⁄∆E
+œ¶´˚∞yw;}44Cï˚XIDî}©úΩ–$ª#≈G(oV±mıâ&W≥ﬂƒ˝ÿ˜gˆ&IÑU÷*¸g>¸k›1e1m5¶$˘µÙyÈ9ê˝~1Í
+£xËÎÜm≠Oú¨ÑbM´™™™µÔ¯èû/∞Ìpl˛‘6îÀ5≠Ñò?ÆÂÅÓ†® Å9hMÇÓ°Õ@hÒÃP	zTl@O†
+Ùä˝J8õÉ6–‚)[PÏ^°Œ§B‰Ñ|Në»WlA»W ≠DæÆ%ÚÕ£Ü|EÏÄ|s¯î»W ªå˘@»7èÑ|˘&\MºI~oS—å÷≤va√¯˚n5ﬂf∫7Ωﬂ~·c∏~Wûﬁ™øóoÙ
+endstream
+endobj
+15 0 obj
+<</Length 2915/Filter/FlateDecode>>
+stream
+xúùWiLÁ~æofgwgÊõe,∆\ª∞Ï.Î=1,òkÒE∏lÉc«Ä1ããÅ ÆçI”§á,•J¢™M‰Fâ[Uçí™UíV©‚F€6u"´äîCm™6N4GØ‘Íë∆NÖ°˙fó”…ü.bÁùoÁ{èÁyﬁwf@ Xq7‰ÙÏØ˝`Á{<‡ÿ¯‰¬âo]ﬂw¿'ÄÚzjl¯x’_“ÕÄ˙ÄX*56lu„ ≥ ®Lùö?ªÛã“/Ê039=:ÿ]€0ÓØ·‘Ÿ8±`ø‡ú>5vHΩÎAÄ}/ÕLœÕ”KÙ=¿˛"Ä€ “)‚É	†˜“C ˆeé‰(B§Î>ﬂÅw˙y8Øúw˜t'Ò<úK;Ö«ó%@Ùí_;Åa®Ö¶yt–ª¸5:.Ñ†@É(®à⁄#·ÚPæ=œUUn'§¸Ñ√A˛ÓpË«…i}î,ËÁO;ÑEá„ìØ:Ë«KıJ:A”pÂÓhTpª£ëX8r‰Ê∆#?O2˘yíã‘»ÏﬂÑ™ñàU^x¡ƒ¨a´JÈøò¬‰k‰Ç â’j—”§√bU-¢$Ë©k2(BÀïT¶[F'`™Pè;£îÜC±X4*I.c5ﬁ,Âl
+˘ˆ<I¢±X<ÒhÖ$ô•ÇRJ :∑Áb≥≠™(m˘ÎZ ∑v7÷˜Ü)!¥0‹[üË)dr@÷¸„û¶B)i:ûÿ∆›ñ¯Ce8lì5≥Umkéwî’x⁄ÍäãÍ:<æÚZY”dΩ®=ï ’ÅŒJ≠F´Ï¯˜x∑y˜¯3µ‹†z.‘Ø‘π9móã£)Iû–J˙Æ’¸-ÒµL„ç›ÖL å…~E-ÏıÑ•<ﬂ≤¶`x%aŸ”>Ã)Œ·	zÀ˛ÃØ]JÒoØ≥∂/∞´*«ü„Í˘˜xKJå	ˆ‰jAÆpGÌŸºÚ≥Ñr2]íëÁ0wêµºŒêáõâX≥&3ôº¡qUT0πFVw∆Ù´&´ñoê∑È‘ÚÍ*µƒ„—à€U!ô3UGöi8TJ◊P–(G!5KR~û√Òf®?4s€ÉÒf_Ω"Ÿ¸äR‹KÙ◊Â39†®Ã◊VT”·ôﬂµª<,Ww‘&˚Y~I0VYlcVõœ[Ri´–”<”⁄-ÆÇ}ÆΩı≈vπÆ≤∏jjñoê◊È4Ò‹6©,qª=çƒb<Ωáë]ÜûVA)Õœì$Ωæ7THHé≈o2KÃYÁ
+∑%âŒRﬂ¡ñ»ﬁ‡VB4´◊lÂ¢ZW(‰hnjÎrè…≈’’™¢
+f≠xã«]X∫ïi5;*´íæm7ìô$≤mvØ3∑t´∆|nog«≤¿”Ùÿ6Ûƒë8r+º≠dË§ûÌ‰Ù0ô\Â'∫[ftÇ…1æìˆxÇ^ÅÌfœ#|Kù¢™
+ìÈÖ5Å`†/“4ºˆ¨ÕÅBÌÇî¡N‡+S‹CHUÈo~Kuª¬ò≤]fèã9j”LO0ô…Ù>Ö©¢>Iæ)™LYö„;»5˝9YQd“©Á…âÂÙ$ΩÇ|xx_π›F_—p»·(p‰ô5Í^?Ú
+≤‡\õHàò\ÏÔ[Ï(⁄œYáEJi]˜ÒÓ:ÅqDn\<‚ÎÛ-65-˘˙|Gç˚w˘í’’Iﬂ.ˇ¯®Q˚,M#Â™œ∆vy¯úä«"è€ÌrMqÙﬁø´ÅBw,é=z!Ÿ_E(•áRﬂ»î€ºp»ﬂ·Zh<Ë>ê,ı˚KÜèÄ†o˘=E”úo^·:Z\°ÎXí»ÌZU%¨∞°ﬁû#Lé»¨ı¨úX&qàı‘»—£#‰Çaü^Ld˘+•i‰m‚º<+!#Î®ÃHﬂ≈dzøA˛èôRm0êg‹≠“(·wÓ!œR_êÀÔÁûr≥$π‚ÂBµE%âö÷°i‚áTµÑUÖ∆ıKq¢™ßàv^µò$z^VUyiA2YT’tˇ˝&ı:Â Áôé—4J9◊ÎsÕìÃÎBπ∏ær3Ωõ˝É;ærK€√≥Ì9“◊üb ÷«ˆÌ›”ıXıì©[Üsı<ﬁ´ÆÎ2#S;õõZ¯L‰1Ω4◊Zƒ` Ûo∂åh‰Q˛≠ˇê4«Àd(€6˜q›ä˙&S™dˆé™xV;ËMo“PYﬂ~º2b4˜PUB∫T%®ˆV™ˇƒ†Ê>Ö)ÇN…<–“º¨©î¸Wœ1¢NπÉ^…‹÷˙d”L3KÆ™X4Í⁄8K$2pÎb+oú÷;u¶⁄À	QÂFŸ*Zkí—ﬁaQƒëûË˛‡C\o+j˚›r€Ÿ>ﬂ®øÔLkuS[°U±»€BÂ£∑ﬁz|∞∫oßó)NûÊ±˛sÌY§ÒM⁄Ï…H0bF~≥FM>Ä^ßiå=¡…$º:}∏ëïH˛Í¸·∆ÀÃ&‹CTK$_81)ÿ¥*õFOç	éàE%˜6Ê—rÑ;Eõ¶1˙%Q"’æÙ	±⁄lV˝"Ì™ÖH‚“]L”Ú˝ÀäaUüp¢zÉ^x|…ú9C¡êf4ä≠JîlŸwªø®:◊”›˝ÍÂñŒŒñÀóZ⁄⁄Z.ex›~ R”X%Á4≈á‚}ù·h≤∑ÒDÖYÖfû≈Ï+¥≠H“hbñŸÛ∆ }õc˛C-]LˆÚ3ØÃñûY’»$ΩÇ‡giƒÌ^ßëxc≥&ê˝CÕ!BÛ¬P2ï¨§ÑY„V&ÿè$˚é
+Ç ÌK±∆"°ï…î‹qÆØÊhmﬂπwKè◊™ ¨ª·Ò˛Å„á∫ô¨XΩΩ-ÓlgÃmÏæÃl⁄‘Q{˘™N¬
+#áòÊïÖe¶?±“L—Øë<£32˜í2˝-£Í≠ °i¯≥Û+œVüg≤UÊÁôÖ\É¡5˘-L ∫*®ñÑ¨öû~Jd÷U¸›ªî™÷&+3=˜Sì jÕî¥ì∏dÊO∫ÃüsÕí˛+˝Á‘,ZTŸL}…,É I(˘6‡=êªâ∆!#eü! d7?uÛß+˛>Cª^~†&u˙v[‚:·Ø¸ç‡èﬂ˚Áu„¯d¢uπUHç¢Äö}e @Ê]A™Xn’+§F√”˙O1}ΩÙ<JÈAÑË~Ñ»ùÿK´QEt‘‡}¥·?ÿ'l√ }	˙#“ü°èÜ1H/"è>ÄA\ËQ“g1Høè±cP(áè>ÇA⁄éB˙0Ù%“l%Ô"	¿Ö§âF…Ω‰-j£54EßW´P#.ÑóÑ%Òq\|R¸õ…f4›kz’Ù^¶cÑïÍ6|¯9√w!ÄàV Å¨M‡¿≈¨M°·ô¨-¿áÀY[\wç	¯G÷ñ‡ ’Y€ÇJ“úµ≠Îl12íµU‘ìYõë
+ÚZ÷÷£Ô£”ò¡f1Åq§0'Bb;¢p‚ RÉ˝8çL‡sp¢≥ò∆Iåa‘∏∫ß1è¶1ã9c
+q/Ûò¡Pá:åc¬∏Ç˚`”8e¨Nc„òƒN`Sò«Í0ª´fC‹Æ’˚1Üqú∆$Ü1ã#à —çt#â∆u;˝Îv`Ã»r¬àÁ‹∞w'0o‰4â9FÏ»˛~‰3¸Ì6VπOéƒ0¶pNtbs5∞õ]E#É≈„/∞°˙5L÷p¯Ù]©uÒNlà≤‚É3∆◊y_NÏ«¥Q€/ŒgÊäIL`cò¬∆åÃOpNÉ1~Ì~ÏAúË¡åqÌzœ]<¯‡º	·Ìˇ-}Z\gvuü«0&VG\ú8ìUˇï«mEüaœ£Œõt∆—‡:û1YL"`(suËA'∫˛œ]¸Y–¯,øÇ–¶>œN. 	Ï≈.D–ÖÇı®C%¢PçÌ¬áT!7j—à‡ }
+endstream
+endobj
+16 0 obj
+<</Length 500/Filter/FlateDecode>>
+stream
+xúµTÀj›0›˚+Œ≤wQw^zx[(ÖÓ⁄z◊t”7°ÿÖ\
+˝˝2#Ÿπ	I5X3Õ„ç§[0Ñ∑.é+húä$õB…V(ﬂôŒ◊·æÜ/a	Èˇ“„]ñ·f8üá€«””TI#¶RM]”¯Ã+H (+¥§11'∞e,wS©Ü%‹4)∞Ê—j›ˆiÎÈ˛çâ)’*ö4öcb-†Q&‚)3æ|D≈0~˛Gt_üDG9>GDì1óú\Ì8SlUp6¨•–Znâ¶HïnS≤m5à ¶M’5KóZ[Ìô_µÅÁkp†Ò√√©éçó4FÛ¡I î¡f8Çß
+.⁄◊Ñ§«Ÿ¶	A¥ÜØ@4ÔYi˜({ÓV˝¯J∫≥–‘∞9ÉˆÍ9XËŒBŸ.X(M=ÊÇE`w|6jº˘Ó,Ùe,pøWπÒÒ„b◊≠ùñî¡ß•ÿ¢„n+—q£Kõ<€˚ÁÎâ@Yºû3ò¸È—m]ì˝÷Pÿ<¢ŸzÏ#∏L#ãÉÈ≈Wex?É0üﬂùö1ü.9Êı€õ+"∫"‚CµMóRª¥C›\RóπÀÚ«·˚¸i¯0ﬂG.D£IB±[SÆYJÏõO˚√{-Î”h«¯´ïÊÜÓ„π€:,n∞H¢KÓ≤3ìŒLÏÅùw"[ÓEÌ
+endstream
+endobj
+17 0 obj
+<</Length 492/Filter/FlateDecode>>
+stream
+xú•îMoAÜÔ˚+ﬁ#9tÒ◊å=W$Ñƒ∫7¬ÖH-á©U%˛>öèMCTë“d•ÿ„€è◊ﬁy É@∏a‹§LH,ÿ¿ÌyºGµ`raﬂïzjﬂˆû5¬~˙9›M_¶áóc“Lπ˝º™≈ò=ß™zò≤z™˘<8à¶Ìú!lU3[m.´¶—<4•
+$'Zﬂ]#_§dJ¢…@≥6–,Ö∏‰ˆRú¬R!IÊVª¿EgUU∞<ÿ;x"p©0±c÷˝ƒ∫è¬Ÿª∑®3ÏÆá-*∂H|.(É‹·4`#d¿F¢±íaØ¸*«óa;üÇÊ‹±kˇçK&è÷˛⁄j¶åB¨≠È’ñÎòyâSÂW4ÛbJ◊ sùqO5ekTµ•¶âú⁄¯‚î˜/ÁÎ'~ø)ˆÌïo∞ÿHYòF¯fk)√„‘ˆüÂº%ˆÌïüZ(◊˚†›—æ¯lÕ64≠£Qwï⁄êTèf[}_(ëΩÃ,B¶W_N”áÑÂÒ˝A3ñªÁxU,áoÔ∂D¥%‚Mÿ™Àô‘!mÎë4d“õ¸±˘æ|û>.g‰Egçî‡÷π5Â»‚mÍ“≥9Â3\÷‡ »/6‰@ïÅ*‹%ØÎ H€ßˆˇÎ/üu5NrØÑ∏Wˆt¨ËköS˘
+endstream
+endobj
+18 0 obj
+<</Length 523/Filter/FlateDecode>>
+stream
+xúÕTMã1ΩœØxGÁ`[I*π
+"xS˚Êzq`V§GÿAÔKU“Ω„‡‚¬ ÿáÆ◊U©™˜™ì<ÄA ºt√dÇ√	4QRVì\ÁZE≥§VIõ‚|B.Ñ2K†%P‘X÷b"∂˚∫;ÓﬁÔ˛èvñº2É&ˆ˙¬ﬁò•%f3oÊTäNPÀSfŒ0*X?kJXb]c≈÷2•Z◊¿ˆŸ”÷z!∆5·⁄KCMâ[!´ﬁ¢‚'ﬂ˛)¡èOl18JùSr™-˚‰$ÊF&	'àR†^⁄‚ÁHï·SJk¥¨E¥jÆéRæ@#:*ﬂ6¡Û=8Ë¯N‚\ßRä–∂<©?0%¿≠¬T#!YSJrd!X´±R`≠t7≠+´ı‰µÛ·V	∫I–‹â•ê†ÕK		∫IPNèî⁄ö≤I‚.ACÃê†â◊ï´}ûiƒ≠¯˘™ÁŸ7Lv’Ìx’ÿ&&0ä_Ì•5~u¢üØ[nl'Çj‚ÌrAÕ~yH£‰Mz¥Ñœ3∫o‰˛Å[õXÑLœ;ª◊3Û˘’ë†ÛÒRa>}zqGDwDºØi≈reuÿ¥ØÎí<l÷¬~ŸûﬂÌﬁÃø”¢)IÜ•Œ9«(æ›¸*ÃÊ(∏sπ‚Ã˙4ÁÒ˛ﬁ	pÁxå˜y¯9Ó‰Hú®[vËì°O“ïü79ø úÕ`ì
+endstream
+endobj
+19 0 obj
+<</Length 587/Filter/FlateDecode>>
+stream
+xú≠U=o1›ÔWpÏπíERkÅ"@∂&∑5]j¿È`àó˛˝Ç˙àù†m;ÿ|z¢»G•{Ñ+Ç´¨Ñ∆∞Ÿ.≈8K©@≈Pè‘·¬5~˚∂ ‡Æ¡˙∑´Ã	¨”Øi;}õû˛ùãc™9Õ%Jıë»Í§†B∞áíxA1Cá›qË√Ø`Åh)K…¨}‚yÿñçxo+C≠è,BdöÜFJñCú)É1√ÃΩ¢ñ¿LâŒp .`E;r≠¶‘fG‰∑efwNY È‚ .HE	nØÅ~¡MìÊ!∑"RÿMwóè-¿(Wc–ñxm`Iñ∫q∆π3Ñ`ä`»∞À>`Ÿ¡t,2o”¢E˘VRüÓi6óÓ«·
+…Öá“!π†vÜ‹∏Kv«*Ÿ£˝Üdœ“%ª7…%ÍíGöwHn*£ıµâèN™'¢6ZÌZıxsI@KmØxáá–äüp·w·πªΩÜËôs≤ﬁ]X©âÄz‹2—Z‚ÃWª,·	~SÈ9Y/≠‘›{ŒÇ‹„◊rFßπè´Ùú¨ﬂ∆‡ı¿Eß∏‘¯ÁK*—Qu∂^ÑuEÂ∆⁄øTOVbF¬wﬂŸ”ó÷√Á-BRX∑«xa÷˝˜O˜àxèH≥À¿¸ ¶neˆ·íª’n≠⁄üÛèıf˙∫æRÓ∂pV0i≤SVW∂⁄!1Ï_ﬂój)˝G-∑¥è3Â¡ÿlC?uQ‹ı≥4õp∂ó.áôuà*¬â˙∏€ƒ≥îÓì˙F§Ê˚ÿcµ⁄ëÈπ˙?
+º5
+endstream
+endobj
+20 0 obj
+<</Title(yggdrasil-logo-hybrids-v2)/Creator(VectorCraft)/Producer(VectorCraft)/ModDate(D:20261203042119Z)/CreationDate(D:20261203041430Z)>>
+endobj
+21 0 obj
+<</Length 1143/Type/Metadata/Subtype/XML>>
+stream
+<?xpacket begin="Ôªø" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="xmp-writer"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"  xmlns:xmp="http://ns.adobe.com/xap/1.0/"  xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/"  xmlns:xmpTPg="http://ns.adobe.com/xap/1.0/t/pg/"  xmlns:pdf="http://ns.adobe.com/pdf/1.3/" ><dc:title><rdf:Alt><rdf:li xml:lang="x-default">yggdrasil-logo-hybrids-v2</rdf:li></rdf:Alt></dc:title><xmp:CreatorTool>VectorCraft</xmp:CreatorTool><pdf:Producer>VectorCraft</pdf:Producer><dc:language><rdf:Bag><rdf:li>en-US</rdf:li></rdf:Bag></dc:language><xmp:ModifyDate>2026-12-03T04:21:19+00:00</xmp:ModifyDate><xmp:CreateDate>2026-12-03T04:14:30+00:00</xmp:CreateDate><xmpTPg:NPages>4</xmpTPg:NPages><dc:format>application/pdf</dc:format><xmpMM:InstanceID>z583vZYjvhr9f7U5WtzU3A==</xmpMM:InstanceID><xmpMM:DocumentID>z583vZYjvhr9f7U5WtzU3A==</xmpMM:DocumentID><xmpMM:RenditionClass>default</xmpMM:RenditionClass><pdf:PDFVersion>1.7</pdf:PDFVersion></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>
+endstream
+endobj
+22 0 obj
+<</ViewerPreferences<</DisplayDocTitle true>>/Type/Catalog/Pages 1 0 R/Metadata 21 0 R/Lang(en-US)>>
+endobj
+xref
+0 23
+0000000000 65535 f
+0000000016 00000 n
+0000000088 00000 n
+0000000159 00000 n
+0000000230 00000 n
+0000000301 00000 n
+0000000372 00000 n
+0000000504 00000 n
+0000000959 00000 n
+0000001158 00000 n
+0000001298 00000 n
+0000001439 00000 n
+0000001580 00000 n
+0000001721 00000 n
+0000001801 00000 n
+0000002358 00000 n
+0000005343 00000 n
+0000005912 00000 n
+0000006473 00000 n
+0000007065 00000 n
+0000007721 00000 n
+0000007877 00000 n
+0000009097 00000 n
+trailer
+<</Size 23/Root 22 0 R/Info 20 0 R/ID[(z583vZYjvhr9f7U5WtzU3A==)(z583vZYjvhr9f7U5WtzU3A==)]>>
+startxref
+9214
+%%EOF

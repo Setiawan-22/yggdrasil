@@ -2,7 +2,7 @@
   import { tick } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { Badge, Button, Card, Icon, Input } from "$lib/components/ui";
+  import { BrandLogo, Button, Card, Icon, Input } from "$lib/components/ui";
   import type { FieldErrorInfo } from "$lib/contracts";
   import { translate } from "$lib/locale/i18n";
   import { isSafeRedirectPath, parseConnectError } from "$lib/rpc";
@@ -128,10 +128,8 @@
 
   <Card class="w-full max-w-[440px]" padding="lg">
     <div class="flex items-center justify-between gap-3">
-      <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-ygg-primary-subtle text-ygg-primary">
-        <Icon name="yggdrasil" size={22} />
-      </div>
-      <Badge variant="muted" size="sm">Yggdrasil Engine</Badge>
+      <BrandLogo variant="lockup" size={32} />
+      <span class="font-mono text-[11px] font-medium text-ygg-text-muted">v0.1</span>
     </div>
 
     <div class="mt-4">

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="247.023" height="284" viewBox="0 0 247.023 284">
+  <title>yggdrasil-logo-hybrids-v2</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <polygon id="H3-HexBg" points="123.512,4 243.023,73 243.023,211 123.512,280 4,211 4,73" fill="#132e21" stroke="#2fa86b" stroke-width="8" stroke-linejoin="round"/>
+    <polygon id="H3-YMonogram" points="75.512,91 97.512,91 123.512,139 149.512,91 171.512,91 134.512,159 134.512,225 112.512,225 112.512,159" fill="#f1f5f3"/>
+    <path id="H3-LeftWing" d="M23.512 137 C26.178 101 42.845 79 73.512 71 C65.512 100.333 70.178 131.667 87.512 165 C59.512 163.667 38.178 154.333 23.512 137 Z" fill="#2fa86b"/>
+    <path id="H3-RightWing" d="M223.512 137 C220.845 101 204.178 79 173.512 71 C181.512 100.333 176.845 131.667 159.512 165 C187.512 163.667 208.845 154.333 223.512 137 Z" fill="#2fa86b"/>
+    <polygon id="H3-CrownSeed" points="123.512,51 139.512,75 123.512,99 107.512,75" fill="#4ade80"/>
+    <polygon id="H3-RootChevron" points="89.512,239 123.512,217 157.512,239 157.512,251 123.512,229 89.512,251" fill="#4ade80"/>
+  </g>
+</svg>

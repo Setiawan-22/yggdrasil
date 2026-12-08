@@ -50,7 +50,7 @@
       };
     }
     return {
-      fill: "var(--ygg-surface-raised)",
+      fill: "var(--ygg-surface)",
       stroke: "var(--ygg-border)",
       badge: "muted",
     };
@@ -139,7 +139,7 @@
             <path
               d={item.path}
               fill="none"
-              stroke={fromCurrent ? "var(--ygg-primary)" : "var(--ygg-border-strong)"}
+              stroke={fromCurrent ? "var(--ygg-primary)" : "var(--ygg-text-muted)"}
               stroke-width={fromCurrent ? 2 : 1.5}
               stroke-dasharray={item.edge.hasActiveApprovalPolicy ? "5 3" : undefined}
               marker-end={fromCurrent ? "url(#ygg-wf-arrow-active)" : "url(#ygg-wf-arrow)"}
