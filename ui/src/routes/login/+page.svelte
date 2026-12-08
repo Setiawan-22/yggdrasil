@@ -128,8 +128,23 @@
   <div class="h-4" aria-hidden="true"></div>
 
   <Card class="w-full max-w-[440px]" padding="lg">
-    <div class="flex items-center justify-between gap-3">
-      <BrandLogo variant="lockup" size={32} />
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-ygg-border bg-ygg-surface-muted/60 p-1 shadow-ygg-sm"
+        >
+          <BrandLogo variant="mark" size={28} />
+        </div>
+        <div class="flex flex-col">
+          <span class="text-base font-bold tracking-tight text-ygg-text">Yggdrasil</span>
+          <span
+            class="mt-0.5 inline-flex w-fit items-center gap-1.5 rounded-full border border-ygg-primary/20 bg-ygg-primary-subtle px-2 py-0.5 text-[11px] font-medium text-ygg-primary"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-ygg-primary" aria-hidden="true"></span>
+            <span>Yggdrasil Engine</span>
+          </span>
+        </div>
+      </div>
       <div class="flex items-center gap-2">
         <button
           type="button"

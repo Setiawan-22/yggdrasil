@@ -18,6 +18,7 @@ import {
   hasPermission,
   isBuiltinActionPermitted,
   neutralizeCsvCell,
+  resolveGridCellPresentation,
   resolveInitialColumnVisibility,
   safeObserveElementRect,
   toggleSortClause,
@@ -270,5 +271,31 @@ describe("grid-utils", () => {
     } finally {
       globalThis.ResizeObserver = originalRO;
     }
+  });
+
+  it("resolves semantic badge, code, and text presentations for grid cells", () => {
+    expect(
+      resolveGridCellPresentation("pending_approval", makeCol({ name: "status" }), "pending_approval"),
+    ).toEqual({ kind: "badge", text: "pending_approval", badgeVariant: "warning" });
+
+    expect(
+      resolveGridCellPresentation("resolved", makeCol({ name: "status" }), "resolved"),
+    ).toEqual({ kind: "badge", text: "resolved", badgeVariant: "success" });
+
+    expect(
+      resolveGridCellPresentation(1, makeCol({ name: "priority", protoType: "int32" }), "1"),
+    ).toEqual({ kind: "badge", text: "1 · Urgent", badgeVariant: "danger" });
+
+    expect(
+      resolveGridCellPresentation(true, makeCol({ name: "is_active", protoType: "bool" }), "Ya"),
+    ).toEqual({ kind: "badge", text: "Ya", badgeVariant: "success" });
+
+    expect(
+      resolveGridCellPresentation("TKT-2026-0039", makeCol({ name: "ticket_no" }), "TKT-2026-0039"),
+    ).toEqual({ kind: "code", text: "TKT-2026-0039" });
+
+    expect(
+      resolveGridCellPresentation("", makeCol({ name: "status" }), "—"),
+    ).toEqual({ kind: "text", text: "—" });
   });
 });
