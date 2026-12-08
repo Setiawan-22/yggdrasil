@@ -558,7 +558,7 @@
 <section class="flex flex-col gap-3" data-grid-schema={schema.name}>
   <!-- Toolbar -->
   <div class="ygg-no-print flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ygg-border bg-ygg-surface p-3 shadow-xs">
-    <div class="flex flex-1 flex-wrap items-center gap-2">
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
       <label for={`${gridUid}-search`} class="visually-hidden">
         {translate("ui.grid.search_label", undefined, "Search records")}
       </label>
@@ -569,7 +569,7 @@
         oninput={(e) => handleSearchChange(e.currentTarget.value)}
         onkeydown={handleSearchKeydown}
         placeholder={translate("ui.grid.search_placeholder", undefined, "Search...")}
-        class="w-full max-w-xs rounded-md border border-ygg-border bg-ygg-surface px-3 py-1.5 text-sm text-ygg-text placeholder:text-ygg-text-muted focus:border-ygg-border-focus focus:outline-none focus:ring-2 focus:ring-ygg-border-focus"
+        class="w-full min-w-[160px] max-w-[220px] rounded-md border border-ygg-border bg-ygg-surface px-3 py-1.5 text-sm text-ygg-text placeholder:text-ygg-text-muted focus:border-ygg-border-focus focus:outline-none focus:ring-2 focus:ring-ygg-border-focus"
       />
 
       {#if filterableColumns.length > 0}
@@ -577,7 +577,7 @@
           type="button"
           aria-expanded={showFilterBar ? "true" : "false"}
           onclick={() => (showFilterBar = !showFilterBar)}
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition {showFilterBar || activeFilters.length > 0
+          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-1.5 text-xs font-medium transition {showFilterBar || activeFilters.length > 0
             ? 'border-ygg-primary bg-ygg-primary-subtle text-ygg-primary'
             : 'border-ygg-border bg-ygg-surface text-ygg-text hover:bg-ygg-surface-muted'}"
         >
@@ -594,7 +594,7 @@
         type="button"
         aria-pressed={multiSortMode ? "true" : "false"}
         onclick={() => (multiSortMode = !multiSortMode)}
-        class="inline-flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition {multiSortMode
+        class="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-xs font-medium transition {multiSortMode
           ? 'border-ygg-primary bg-ygg-primary-subtle text-ygg-primary'
           : 'border-ygg-border bg-ygg-surface text-ygg-text-muted hover:text-ygg-text'}"
         title={translate("ui.grid.multi_sort_hint", undefined, "Toggle multi-column sort (or Shift+Click headers)")}

@@ -7,6 +7,7 @@
   import { translate } from "$lib/locale/i18n";
   import { isSafeRedirectPath, parseConnectError } from "$lib/rpc";
   import { authStore } from "$lib/stores/auth.svelte";
+  import { themeStore } from "$lib/stores/theme.svelte";
 
   let email = $state("");
   let password = $state("");
@@ -129,7 +130,18 @@
   <Card class="w-full max-w-[440px]" padding="lg">
     <div class="flex items-center justify-between gap-3">
       <BrandLogo variant="lockup" size={32} />
-      <span class="font-mono text-[11px] font-medium text-ygg-text-muted">v0.1</span>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick={() => themeStore.toggle()}
+          aria-label={translate("shell.theme_toggle", {}, undefined, activeLocale)}
+          title={translate("shell.theme_toggle", {}, undefined, activeLocale)}
+          class="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-ygg-border bg-ygg-surface text-ygg-text-muted transition hover:bg-ygg-surface-muted hover:text-ygg-text"
+        >
+          <Icon name={themeStore.resolved === "dark" ? "sun" : "moon"} size={14} />
+        </button>
+        <span class="font-mono text-[11px] font-medium text-ygg-text-muted">v0.2</span>
+      </div>
     </div>
 
     <div class="mt-4">
@@ -228,5 +240,5 @@
     </div>
   </Card>
 
-  <footer class="text-xs text-ygg-text-muted tabular-nums">v0.1.0-alpha</footer>
+  <footer class="text-xs text-ygg-text-muted tabular-nums">v0.2.0</footer>
 </div>

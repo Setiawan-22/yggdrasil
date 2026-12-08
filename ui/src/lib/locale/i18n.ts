@@ -143,7 +143,7 @@ const DEFAULT_MESSAGES: Record<string, Record<string, string>> = {
       'Built-in component "{key}" is not registered in this client bundle. Showing schema fallback.',
     "ui.view.no_route": "No matching view found for this route.",
 
-    "shell.access_protection": "Roles & Permissions",
+    "shell.access_protection": "Protected Workspace",
     "shell.admin_section": "Administration",
 
     "err.iam.impersonate_self_forbidden": "You cannot impersonate your own active account.",
@@ -393,7 +393,7 @@ const DEFAULT_MESSAGES: Record<string, Record<string, string>> = {
       'Komponen bawaan "{key}" tidak terdaftar di bundel klien ini. Menampilkan tampilan skema cadangan.',
     "ui.view.no_route": "Tampilan untuk rute ini tidak ditemukan.",
 
-    "shell.access_protection": "Peran & Hak Akses",
+    "shell.access_protection": "Workspace Terproteksi",
     "shell.admin_section": "Administrasi",
 
     "err.iam.impersonate_self_forbidden": "Anda tidak dapat melakukan impersonasi ke akun Anda sendiri.",
@@ -447,7 +447,7 @@ const DEFAULT_MESSAGES: Record<string, Record<string, string>> = {
     "admin.nav.users": "Pengguna & Cabang",
     "admin.nav.roles": "Peran & Hak Akses",
     "admin.nav.workflows": "Alur Kerja & Persetujuan",
-    "admin.nav.settings": "Pengaturan & Brankas Rahasia",
+    "admin.nav.settings": "Pengaturan & Vault",
     "admin.nav.audit": "Log Audit & Sesi",
     "admin.nav.jobs": "Monitor Antrean Tugas",
 

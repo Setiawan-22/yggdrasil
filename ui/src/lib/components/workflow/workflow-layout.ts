@@ -50,6 +50,19 @@ export function computeWorkflowLayout(graph: WorkflowDefinitionGraph | null | un
     inDegree.set(s.key, 0);
   }
   for (const t of transitions) {
+    const hasApprovalNode =
+      Boolean(t.approvalState) &&
+      outEdges.has(t.approvalState) &&
+      t.approvalState !== t.fromState &&
+      t.approvalState !== t.toState;
+    if (hasApprovalNode) {
+      outEdges.get(t.fromState)?.push(t.approvalState);
+      inDegree.set(t.approvalState, (inDegree.get(t.approvalState) ?? 0) + 1);
+      outEdges.get(t.approvalState)?.push(t.toState);
+      inDegree.set(t.toState, (inDegree.get(t.toState) ?? 0) + 1);
+      continue;
+    }
+
     const list = outEdges.get(t.fromState);
     if (list && inDegree.has(t.toState) && t.fromState !== t.toState) {
       list.push(t.toState);
@@ -131,11 +144,12 @@ export function computeWorkflowLayout(graph: WorkflowDefinitionGraph | null | un
   }
 
   const edges: PositionedTransitionEdge[] = [];
-  transitions.forEach((edge, idx) => {
-    const src = nodeMap.get(edge.fromState);
-    const dst = nodeMap.get(edge.toState);
-    if (!src || !dst) return;
-
+  const pushEdge = (
+    edge: WorkflowTransitionEdge,
+    src: PositionedStateNode,
+    dst: PositionedStateNode,
+    arcSeed: number,
+  ) => {
     const isBackEdge = dst.column < src.column || src.node.key === dst.node.key;
     if (!isBackEdge && src.column === dst.column) {
       // Vertical bend between stacked nodes in the same column
@@ -170,7 +184,7 @@ export function computeWorkflowLayout(graph: WorkflowDefinitionGraph | null | un
       return;
     }
 
-    const arcOffset = 28 + (idx % 3) * 18;
+    const arcOffset = 28 + (arcSeed % 3) * 18;
     const startX = src.x + src.width / 2;
     const startY = src.y;
     const endX = dst.x + dst.width / 2;
@@ -183,6 +197,35 @@ export function computeWorkflowLayout(graph: WorkflowDefinitionGraph | null | un
       labelY: topY + 12,
       isBackEdge: true,
     });
+  };
+
+  transitions.forEach((edge, idx) => {
+    const src = nodeMap.get(edge.fromState);
+    const dst = nodeMap.get(edge.toState);
+    if (!src || !dst) return;
+
+    const approvalNode = edge.approvalState ? nodeMap.get(edge.approvalState) : undefined;
+    if (approvalNode && approvalNode !== src && approvalNode !== dst) {
+      pushEdge(edge, src, approvalNode, idx);
+      pushEdge(
+        { ...edge, fromState: approvalNode.node.key, label: "Approved" },
+        approvalNode,
+        dst,
+        idx + 1,
+      );
+      const rejectNode = edge.rejectState ? nodeMap.get(edge.rejectState) : undefined;
+      if (rejectNode && rejectNode !== approvalNode) {
+        pushEdge(
+          { ...edge, key: `${edge.key}_reject`, fromState: approvalNode.node.key, toState: rejectNode.node.key, label: "Rejected" },
+          approvalNode,
+          rejectNode,
+          idx + 2,
+        );
+      }
+      return;
+    }
+
+    pushEdge(edge, src, dst, idx);
   });
 
   return {

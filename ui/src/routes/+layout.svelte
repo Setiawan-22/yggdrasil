@@ -559,9 +559,7 @@
                       onclick={() => {
                         mobileNavOpen = false;
                       }}
-                      title={shellStore.sidebarCollapsed
-                        ? translate(item.key, {}, undefined, activeLocale)
-                        : undefined}
+                      title={translate(item.key, {}, undefined, activeLocale)}
                       aria-current={active ? "page" : undefined}
                       class="flex min-h-[36px] items-center gap-2.5 rounded-md border px-2.5 py-1.5 text-sm font-medium transition {active ? 'border-ygg-primary/25 bg-ygg-primary-subtle text-ygg-primary' : 'border-transparent text-ygg-text hover:bg-ygg-surface-muted'} {shellStore.sidebarCollapsed ? 'justify-center px-0' : ''}"
                     >
