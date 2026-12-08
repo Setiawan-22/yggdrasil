@@ -49,7 +49,10 @@ File ini dibaca otomatis oleh AI coding agent (Antigravity, Claude Code, Codex, 
 **Kode**
 - Tanpa abstraksi prematur, kode spekulatif "untuk nanti", atau dead code. Interface hanya untuk driver resmi (Storage, Notifier, KeyProvider, dll.). Komentar menjelaskan *mengapa*.
 
-## 4. Perintah Verifikasi
+## 4. Perintah Verifikasi & RunBay MCP
+
+> [!IMPORTANT]
+> **Selalu utamakan RunBay MCP** untuk menjalankan server dev, build, test, atau skrip lokal yang perlu dipantau user (`list_apps` → `run_action` dengan `wait=true` atau `run_once` → `read_output` / `stop_run`), sehingga proses, log real-time, dan riwayat eksekusi terlihat langsung di GUI RunBay. Gunakan shell biasa hanya untuk perintah git/inspeksi cepat atau jika RunBay tidak tersedia (mis. di subagent sandbox).
 
 ```powershell
 docker compose up -d                       # Postgres 17 (127.0.0.1:5432) + Mailpit (127.0.0.1:1025 SMTP, :8025 UI)

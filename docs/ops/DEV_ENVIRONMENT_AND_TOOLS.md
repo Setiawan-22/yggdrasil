@@ -28,6 +28,8 @@ Dokumen ini menjadi acuan bagi **Setup Agent** maupun developer untuk memeriksa,
 
 | Nama | Status / Peran | Target Pengguna | Catatan |
 |---|---|---|---|
+| **RunBay MCP** | Terpasang | Semua Agent | **Wajib diprioritaskan** untuk menjalankan server dev, build, test lokal, dan skrip PowerShell (`list_apps`, `run_action`, `run_once`, `read_output`, `stop_run`) agar log & lifecycle proses selalu terlihat dan bisa dikontrol di GUI RunBay. |
+| **VectorCraft MCP** | Terpasang | Logo / Brand Agent | Membuat & mengekspor aset vektor logo/brand (`design/brand/`) dengan live preview via `vectorcraft --control 7979` atau mode headless. |
 | **Figcraft MCP** | Terpasang | Assistant & UI Agent | Membaca desain dari `design/mockup/Ui.figcraft` untuk ekstraksi design token & layout. |
 | **Context7** | Terpasang | Semua Agent | Menarik dokumentasi versi terbaru (`Svelte 5`, `Tailwind v4`, `Bits UI`, `ConnectRPC`, `cedar-go`, `River`, `Tauri v2`). |
 | **Chrome DevTools** | Terpasang | Frontend Agent | Debugging DOM, console error, network ConnectRPC, dan audit UI di browser. |
@@ -35,7 +37,7 @@ Dokumen ini menjadi acuan bagi **Setup Agent** maupun developer untuk memeriksa,
 | **drawDB MCP** | Terpasang (Docker lokal) | Assistant & DB Agent | Editor ERD & ekspor SQL/DBML via Streamable HTTP (`127.0.0.1:3000` lokal-only, GUI di `0.0.0.0:8081:80` agar bisa diakses via IP LAN). Image dipin ke `ghcr.io/anatoly-lab/drawdb-mcp@sha256:766eb39548e74214cd07128c223833ce564acd69ff497cbff7fc594a9156de55` (v1.5.0 — memerlukan tab browser GUI terbuka untuk koneksi WebSocket `/remote-control`), tanpa `--restart unless-stopped`. |
 
 > [!NOTE]
-> Untuk PostgreSQL, Go, dan pengujian API, agent pekerja **tidak wajib** memakai MCP khusus — jalankan langsung `docker exec` / `psql`, `go test`, `buf`, dan `sqlc` via terminal agar deterministik dan mudah masuk CI.
+> Untuk menjalankan proses panjang/berulang di mesin dev (menyalakan server Helpdesk, `docker compose`, test suite, build), **selalu gunakan RunBay MCP** agar tampil di GUI RunBay. Untuk inspeksi cepat atau saat CI/sandbox tanpa RunBay, jalankan langsung via terminal (`docker exec`, `go test`, `buf`, `sqlc`) agar deterministik.
 
 ---
 
