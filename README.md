@@ -41,9 +41,9 @@ Yggdrasil/
 
 ## Dokumentasi Utama
 
-- **Arsitektur & ERD:** [docs/blueprint/ARCHITECTURE.md](docs/blueprint/ARCHITECTURE.md) · [docs/blueprint/ERD_V0_1.md](docs/blueprint/ERD_V0_1.md) · [docs/blueprint/ERD_V0_2.md](docs/blueprint/ERD_V0_2.md)
+- **Arsitektur & ERD:** [docs/blueprint/ARCHITECTURE.md](docs/blueprint/ARCHITECTURE.md) · [docs/blueprint/ERD_V0_1.md](docs/blueprint/ERD_V0_1.md) · [docs/blueprint/ERD_V0_2.md](docs/blueprint/ERD_V0_2.md) · [docs/blueprint/ERD_V0_3.md](docs/blueprint/ERD_V0_3.md)
 - **Keputusan Arsitektur (ADR):** [docs/adr/README.md](docs/adr/README.md)
 - **Panduan AI Agent:** [AGENTS.md](AGENTS.md)
 - **Aturan Engineering:** [docs/rules/ENGINEERING_RULES.md](docs/rules/ENGINEERING_RULES.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Dev Environment & Tools:** [docs/ops/DEV_ENVIRONMENT_AND_TOOLS.md](docs/ops/DEV_ENVIRONMENT_AND_TOOLS.md)
-- **Roadmap & PRD:** [docs/prd/MASTER_PLAN.md](docs/prd/MASTER_PLAN.md) · [docs/prd/v0.0-spike-report.md](docs/prd/v0.0-spike-report.md) · [docs/prd/v0.1-walking-skeleton.md](docs/prd/v0.1-walking-skeleton.md) · [docs/prd/v0.2-operasional.md](docs/prd/v0.2-operasional.md)
+- **Roadmap & PRD:** [docs/prd/MASTER_PLAN.md](docs/prd/MASTER_PLAN.md) · [docs/prd/v0.0-spike-report.md](docs/prd/v0.0-spike-report.md) · [docs/prd/v0.1-walking-skeleton.md](docs/prd/v0.1-walking-skeleton.md) · [docs/prd/v0.2-operasional.md](docs/prd/v0.2-operasional.md) · [docs/prd/v0.3-ekstensibilitas.md](docs/prd/v0.3-ekstensibilitas.md)
