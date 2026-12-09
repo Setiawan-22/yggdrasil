@@ -1,0 +1,145 @@
+syntax = "proto3";
+
+package ygg.webhook.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message WebhookEndpoint {
+  string id = 1;
+  string tenant_id = 2;
+  string name = 3;
+  string target_url = 4;
+  repeated string event_topics = 5;
+  string signing_secret_id = 6;
+  bool is_active = 7;
+  int32 timeout_ms = 8;
+  int32 max_retries = 9;
+  int64 version = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message WebhookDelivery {
+  string id = 1;
+  string tenant_id = 2;
+  string endpoint_id = 3;
+  string event_topic = 4;
+  string idempotency_key = 5;
+  string payload_json = 6;
+  string status = 7;
+  int32 attempt_count = 8;
+  int32 last_http_status = 9;
+  string last_error = 10;
+  google.protobuf.Timestamp next_attempt_at = 11;
+  google.protobuf.Timestamp delivered_at = 12;
+  string trace_id = 13;
+  google.protobuf.Timestamp created_at = 14;
+  google.protobuf.Timestamp updated_at = 15;
+}
+
+message ListWebhookEndpointsRequest {}
+
+message ListWebhookEndpointsResponse {
+  repeated WebhookEndpoint items = 1;
+}
+
+message UpsertWebhookEndpointRequest {
+  string id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string name = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string target_url = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 8
+      max_len: 2048
+      pattern: "^https?://.+"
+    }
+  ];
+  repeated string event_topics = 4 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 50
+  }];
+  bool is_active = 5;
+  int32 timeout_ms = 6 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 30000
+  }];
+  int32 max_retries = 7 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 15
+  }];
+  int64 expected_version = 8 [(buf.validate.field).int64.gte = 0];
+  bool rotate_secret = 9;
+}
+
+message UpsertWebhookEndpointResponse {
+  WebhookEndpoint endpoint = 1;
+  string signing_secret = 2;
+}
+
+message DeleteWebhookEndpointRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DeleteWebhookEndpointResponse {}
+
+message ListWebhookDeliveriesRequest {
+  string endpoint_id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string status = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      in: [
+        "pending",
+        "delivered",
+        "retrying",
+        "dead_letter"
+      ]
+    }
+  ];
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListWebhookDeliveriesResponse {
+  repeated WebhookDelivery items = 1;
+}
+
+message ReplayWebhookDeliveryRequest {
+  string delivery_id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message ReplayWebhookDeliveryResponse {
+  WebhookDelivery delivery = 1;
+}
+
+service WebhookService {
+  rpc ListWebhookEndpoints(ListWebhookEndpointsRequest) returns (ListWebhookEndpointsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc UpsertWebhookEndpoint(UpsertWebhookEndpointRequest) returns (UpsertWebhookEndpointResponse);
+  rpc DeleteWebhookEndpoint(DeleteWebhookEndpointRequest) returns (DeleteWebhookEndpointResponse);
+  rpc ListWebhookDeliveries(ListWebhookDeliveriesRequest) returns (ListWebhookDeliveriesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ReplayWebhookDelivery(ReplayWebhookDeliveryRequest) returns (ReplayWebhookDeliveryResponse);
+}

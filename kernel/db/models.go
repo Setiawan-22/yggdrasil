@@ -501,17 +501,20 @@ type CoreSession struct {
 }
 
 type CoreTenant struct {
-	ID          uuid.UUID
-	Slug        string
-	Name        string
-	Status      string
-	ThemeTokens []byte
-	Version     int64
-	CreatedAt   pgtype.Timestamptz
-	UpdatedAt   pgtype.Timestamptz
-	CreatedBy   uuid.NullUUID
-	UpdatedBy   uuid.NullUUID
-	DeletedAt   pgtype.Timestamptz
+	ID               uuid.UUID
+	Slug             string
+	Name             string
+	Status           string
+	ThemeTokens      []byte
+	Version          int64
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+	CreatedBy        uuid.NullUUID
+	UpdatedBy        uuid.NullUUID
+	DeletedAt        pgtype.Timestamptz
+	SuspendedAt      pgtype.Timestamptz
+	SuspensionReason pgtype.Text
+	PurgeScheduledAt pgtype.Timestamptz
 }
 
 type CoreTenantMembership struct {
@@ -529,6 +532,33 @@ type CoreTenantMembership struct {
 	CreatedBy        uuid.NullUUID
 	UpdatedBy        uuid.NullUUID
 	DeletedAt        pgtype.Timestamptz
+}
+
+type CoreTenantQuota struct {
+	ID        uuid.UUID
+	TenantID  uuid.UUID
+	MetricKey string
+	SoftLimit int64
+	HardLimit int64
+	Period    string
+	Version   int64
+	CreatedAt pgtype.Timestamptz
+	UpdatedAt pgtype.Timestamptz
+	CreatedBy uuid.NullUUID
+	UpdatedBy uuid.NullUUID
+	DeletedAt pgtype.Timestamptz
+}
+
+type CoreTenantUsageMetric struct {
+	ID           uuid.UUID
+	TenantID     uuid.UUID
+	MetricKey    string
+	PeriodKey    string
+	CurrentValue int64
+	Version      int64
+	CreatedAt    pgtype.Timestamptz
+	UpdatedAt    pgtype.Timestamptz
+	DeletedAt    pgtype.Timestamptz
 }
 
 type CoreUser struct {
@@ -566,6 +596,44 @@ type CoreVaultSecret struct {
 	CreatedBy    uuid.NullUUID
 	UpdatedBy    uuid.NullUUID
 	DeletedAt    pgtype.Timestamptz
+}
+
+type CoreWebhookDelivery struct {
+	ID             uuid.UUID
+	TenantID       uuid.UUID
+	EndpointID     uuid.UUID
+	EventTopic     string
+	IdempotencyKey string
+	PayloadJson    []byte
+	Status         string
+	AttemptCount   int32
+	LastHttpStatus pgtype.Int4
+	LastError      pgtype.Text
+	NextAttemptAt  pgtype.Timestamptz
+	DeliveredAt    pgtype.Timestamptz
+	TraceID        pgtype.Text
+	Version        int64
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+	DeletedAt      pgtype.Timestamptz
+}
+
+type CoreWebhookEndpoint struct {
+	ID              uuid.UUID
+	TenantID        uuid.UUID
+	Name            string
+	TargetUrl       string
+	EventTopics     []string
+	SigningSecretID uuid.UUID
+	IsActive        bool
+	TimeoutMs       int32
+	MaxRetries      int32
+	Version         int64
+	CreatedAt       pgtype.Timestamptz
+	UpdatedAt       pgtype.Timestamptz
+	CreatedBy       uuid.NullUUID
+	UpdatedBy       uuid.NullUUID
+	DeletedAt       pgtype.Timestamptz
 }
 
 type CoreWorkflowDefinition struct {

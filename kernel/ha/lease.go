@@ -277,10 +277,10 @@ func (m *LeaseManager) holdLeadership(
 ) {
 	leaderCtx, cancelLeader := context.WithCancel(parentCtx)
 	doneCh := make(chan struct{})
-	go func() {
+	go func(initial Lease) {
 		defer close(doneCh)
-		onLeader(leaderCtx, lease)
-	}()
+		onLeader(leaderCtx, initial)
+	}(lease)
 
 	ticker := time.NewTicker(step)
 	defer ticker.Stop()

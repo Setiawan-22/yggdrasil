@@ -49,6 +49,10 @@ namespace Ygg {
 
     action "shell.manifest.read", "shell.nav.view",
         "core.iam.impersonate", "core.iam.sessions.manage",
+        "core.iam.api_keys.read", "core.iam.api_keys.manage",
+        "core.tenant.provision", "core.tenant.manage",
+        "core.tenant.quota.read", "core.tenant.quota.manage",
+        "core.webhook.read", "core.webhook.manage",
         "core.admin.users.read", "core.admin.users.manage",
         "core.admin.roles.read", "core.admin.roles.manage",
         "core.admin.workflows.manage", "core.admin.config.manage",

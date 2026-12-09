@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"iter"
 	"slices"
+	"strings"
 	"sync/atomic"
 
 	"github.com/Setiawan-22/yggdrasil/kernel/errcontract"
@@ -109,12 +110,18 @@ permit (
     (principal.tenant_scope == "*" || principal.tenant_scope == resource.tenant_id)
 };
 
-// 6. Active tenant administrators can manage Admin Console resources and start impersonation.
+// 6. Active tenant administrators can manage Admin Console, quotas, API keys, and webhooks.
 permit (
     principal is Ygg::User,
     action in [
         Ygg::Action::"core.iam.impersonate",
         Ygg::Action::"core.iam.sessions.manage",
+        Ygg::Action::"core.iam.api_keys.read",
+        Ygg::Action::"core.iam.api_keys.manage",
+        Ygg::Action::"core.tenant.quota.read",
+        Ygg::Action::"core.tenant.quota.manage",
+        Ygg::Action::"core.webhook.read",
+        Ygg::Action::"core.webhook.manage",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.users.manage",
         Ygg::Action::"core.admin.roles.read",
@@ -131,6 +138,37 @@ permit (
     resource.tenant_id == principal.tenant_id &&
     principal has roles &&
     (principal.roles.contains("admin") || principal.roles.contains("tenant_admin") || principal.roles.contains("super_admin"))
+};
+
+// 6b. Platform super_admin Users and active ServiceAccounts can invoke authorized tenant/API actions.
+permit (
+    principal is Ygg::User,
+    action in [
+        Ygg::Action::"core.tenant.provision",
+        Ygg::Action::"core.tenant.manage"
+    ],
+    resource is Ygg::Tenant
+) when {
+    principal.active &&
+    principal has roles &&
+    principal.roles.contains("super_admin")
+};
+
+permit (
+    principal is Ygg::ServiceAccount,
+    action in [
+        Ygg::Action::"core.iam.api_keys.read",
+        Ygg::Action::"core.tenant.quota.read",
+        Ygg::Action::"core.webhook.read",
+        Ygg::Action::"core.webhook.manage",
+        Ygg::Action::"core.admin.users.read",
+        Ygg::Action::"core.admin.audit.read"
+    ],
+    resource is Ygg::Tenant
+) when {
+    principal.active &&
+    resource.tenant_id == principal.tenant_id &&
+    (if resource has status then resource.status == "active" else true)
 };
 
 permit (
@@ -159,6 +197,14 @@ permit (
 permit (
     principal is Ygg::System,
     action in [
+        Ygg::Action::"core.tenant.provision",
+        Ygg::Action::"core.tenant.manage",
+        Ygg::Action::"core.tenant.quota.read",
+        Ygg::Action::"core.tenant.quota.manage",
+        Ygg::Action::"core.iam.api_keys.read",
+        Ygg::Action::"core.iam.api_keys.manage",
+        Ygg::Action::"core.webhook.read",
+        Ygg::Action::"core.webhook.manage",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.users.manage",
@@ -192,12 +238,15 @@ forbid (
     resource
 );
 
-// F4. Impersonating sessions cannot chain impersonation, change passwords, or mutate user/role privileges.
+// F4. Impersonating sessions cannot chain impersonation, change passwords, manage API keys/tenants, or mutate roles.
 forbid (
     principal is Ygg::User,
     action in [
         Ygg::Action::"core.iam.impersonate",
         Ygg::Action::"core.iam.sessions.manage",
+        Ygg::Action::"core.iam.api_keys.manage",
+        Ygg::Action::"core.tenant.provision",
+        Ygg::Action::"core.tenant.manage",
         Ygg::Action::"iam.password.change",
         Ygg::Action::"core.admin.users.manage",
         Ygg::Action::"core.admin.roles.manage"
@@ -592,6 +641,7 @@ func (e *CedarEngine) CandidatePolicyCount(principalType cedar.EntityType, actio
 }
 
 // Authorize checks whether the Principal in ctx is permitted to perform action on resource.
+// For ServiceAccount callers, action scopes[] are also strictly enforced outside basic identity/shell probes.
 // Unauthenticated callers receive errcontract.Unauthenticated; Cedar deny or evaluation errors
 // fail closed with errcontract.PermissionDenied("err.iam.permission_denied").
 func Authorize(ctx context.Context, eng *CedarEngine, action string, resource cedar.EntityUID, entities cedar.EntityGetter) error {
@@ -601,6 +651,11 @@ func Authorize(ctx context.Context, eng *CedarEngine, action string, resource ce
 	}
 	if eng == nil || action == "" {
 		return errcontract.PermissionDenied("err.iam.permission_denied")
+	}
+	if p.PrincipalType == txmanager.PrincipalServiceAccount && !isBaseServiceAccountAction(action) {
+		if !HasScope(p, action) {
+			return errcontract.PermissionDenied("err.iam.permission_denied")
+		}
 	}
 	principalUID, ok := p.EntityUID()
 	if !ok {
@@ -617,6 +672,45 @@ func Authorize(ctx context.Context, eng *CedarEngine, action string, resource ce
 	getter := newPrincipalEntityOverlay(p, principalUID, entities)
 	decision, _, err := eng.Evaluate(req, getter)
 	if err != nil || decision != cedar.Allow {
+		return errcontract.PermissionDenied("err.iam.permission_denied")
+	}
+	return nil
+}
+
+func isBaseServiceAccountAction(action string) bool {
+	return action == "iam.me" || action == "shell.manifest.read" || action == "shell.nav.view"
+}
+
+// HasScope reports whether p holds a matching scope for action (exact, "*", or "<prefix>*").
+func HasScope(p Principal, action string) bool {
+	if !p.Authenticated || action == "" {
+		return false
+	}
+	if p.PrincipalType != txmanager.PrincipalServiceAccount {
+		return true
+	}
+	for _, raw := range p.Scopes {
+		s := strings.TrimSpace(raw)
+		if s == "" {
+			continue
+		}
+		if s == "*" || s == action {
+			return true
+		}
+		if strings.HasSuffix(s, "*") && strings.HasPrefix(action, strings.TrimSuffix(s, "*")) {
+			return true
+		}
+	}
+	return false
+}
+
+// RequireScope verifies that an authenticated ServiceAccount holds the required scope for action.
+func RequireScope(ctx context.Context, action string) error {
+	p := PrincipalFromContext(ctx)
+	if !p.Authenticated {
+		return errcontract.Unauthenticated("err.iam.unauthenticated")
+	}
+	if !HasScope(p, action) {
 		return errcontract.PermissionDenied("err.iam.permission_denied")
 	}
 	return nil
