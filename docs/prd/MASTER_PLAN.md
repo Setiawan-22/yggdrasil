@@ -59,8 +59,8 @@ flowchart TD
 - **Kriteria selesai:** Admin tenant bisa mendesain template PDF WYSIWYG (dengan `$` data merge & blok Barcode/QR), menambah custom field, mengatur webhook, mengekspor/mencetak report (PDF/Excel/QR), dan melakukan bulk import tanpa menyentuh kode Go/Svelte.
 
 ### 5. v0.4 — Hardening & Release Candidate
-- **Kernel:** `K6` Privasi & UU PDP (enkripsi PII, retensi, crypto-shredding) · `K10` Jalur modul gRPC out-of-process.
-- **Tooling:** `T3` Paket deployment (Docker, Helm, systemd, panduan backup/DR) · `T4` Supply chain (signed release, SBOM, vuln scan) · `T5` Docs site + panduan migrasi & semver · Audit keamanan + Strix Pentest lokal + Load test.
+- **Kernel:** `K6` Privasi & UU PDP (enkripsi PII, retensi, crypto-shredding) · `K10` Jalur modul gRPC out-of-process · **Backup & Restore Runner** (`pg_dump`/`pg_restore`, retensi, & checksum ke `StorageDriver` di atas `River` Scheduler dengan hak akses `core.admin.backup.manage`).
+- **Tooling:** `T3` Paket deployment (Docker, Helm, systemd, panduan backup/DR) + **UI Backup & Restore Scheduler di Admin Console** (backup manual, jadwal otomatis, daftar arsip, & restore terverifikasi) + CLI `ygg db backup` / `ygg db restore` · `T4` Supply chain (signed release, SBOM, vuln scan) · `T5` Docs site + panduan migrasi & semver · Audit keamanan + Strix Pentest lokal + Load test.
 - **Kriteria selesai:** Developer eksternal bisa membangun aplikasi dari nol hanya dengan membaca dokumentasi.
 
 ### 6. v1.0 — Stable Release
