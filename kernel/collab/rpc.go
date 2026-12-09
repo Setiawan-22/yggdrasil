@@ -15,25 +15,32 @@ import (
 	"github.com/Setiawan-22/yggdrasil/kernel/errcontract"
 	"github.com/Setiawan-22/yggdrasil/kernel/iam"
 	"github.com/Setiawan-22/yggdrasil/kernel/obs"
+	"github.com/Setiawan-22/yggdrasil/kernel/txmanager"
 	"github.com/cedar-policy/cedar-go"
 	"github.com/google/uuid"
 )
 
 var _ collabv1connect.CollabServiceHandler = (*RPCHandler)(nil)
 
+// EntityAuthorizer validates that principal p is allowed to perform action
+// ("read" or "write") on the target (entityType, entityID) within p.TenantID.
+type EntityAuthorizer func(ctx context.Context, p iam.Principal, entityType string, entityID uuid.UUID, action string) error
+
 // RPCHandlerConfig configures the CollabService ConnectRPC handler.
 type RPCHandlerConfig struct {
-	Service   *Service
-	Validator protovalidate.Validator
-	Logger    *slog.Logger
+	Service          *Service
+	Validator        protovalidate.Validator
+	EntityAuthorizer EntityAuthorizer
+	Logger           *slog.Logger
 }
 
 // RPCHandler implements collabv1connect.CollabServiceHandler and satisfies
 // app.Module structurally without importing kernel/app.
 type RPCHandler struct {
-	svc       *Service
-	validator protovalidate.Validator
-	logger    *slog.Logger
+	svc              *Service
+	validator        protovalidate.Validator
+	entityAuthorizer EntityAuthorizer
+	logger           *slog.Logger
 }
 
 // NewRPCHandler constructs a CollabService RPC handler.
@@ -54,9 +61,10 @@ func NewRPCHandler(cfg RPCHandlerConfig) (*RPCHandler, error) {
 		logger = obs.NewLogger(nil, slog.LevelInfo)
 	}
 	return &RPCHandler{
-		svc:       cfg.Service,
-		validator: validator,
-		logger:    logger,
+		svc:              cfg.Service,
+		validator:        validator,
+		entityAuthorizer: cfg.EntityAuthorizer,
+		logger:           logger,
 	}, nil
 }
 
@@ -100,9 +108,13 @@ func (h *RPCHandler) ListComments(ctx context.Context, req *collabv1.ListComment
 	if err != nil {
 		return nil, err
 	}
+	if err := h.authorizeEntity(ctx, p, req.GetEntityType(), entityID, "read"); err != nil {
+		return nil, err
+	}
+	includeInternal := req.GetIncludeInternal() && (h.entityAuthorizer == nil || canAccessInternalNotes(p))
 
 	traceID := obs.ResolveTraceID(obs.TraceIDFromContext(ctx), "")
-	rows, err := h.svc.ListComments(ctx, p.ToTxContext(traceID), req.GetEntityType(), entityID, req.GetIncludeInternal(), req.GetLimit())
+	rows, err := h.svc.ListComments(ctx, p.ToTxContext(traceID), req.GetEntityType(), entityID, includeInternal, req.GetLimit())
 	if err != nil {
 		return nil, err
 	}
@@ -128,6 +140,12 @@ func (h *RPCHandler) AddComment(ctx context.Context, req *collabv1.AddCommentReq
 	entityID, err := parseUUIDField("entity_id", req.GetEntityId())
 	if err != nil {
 		return nil, err
+	}
+	if err := h.authorizeEntity(ctx, p, req.GetEntityType(), entityID, "write"); err != nil {
+		return nil, err
+	}
+	if req.GetIsInternal() && h.entityAuthorizer != nil && !canAccessInternalNotes(p) {
+		return nil, errcontract.PermissionDenied("err.iam.forbidden")
 	}
 	var parentID uuid.UUID
 	if raw := req.GetParentCommentId(); raw != "" {
@@ -193,6 +211,9 @@ func (h *RPCHandler) ListAttachments(ctx context.Context, req *collabv1.ListAtta
 	if err != nil {
 		return nil, err
 	}
+	if err := h.authorizeEntity(ctx, p, req.GetEntityType(), entityID, "read"); err != nil {
+		return nil, err
+	}
 
 	traceID := obs.ResolveTraceID(obs.TraceIDFromContext(ctx), "")
 	rows, err := h.svc.ListAttachments(ctx, p.ToTxContext(traceID), req.GetEntityType(), entityID)
@@ -220,6 +241,9 @@ func (h *RPCHandler) AttachFile(ctx context.Context, req *collabv1.AttachFileReq
 	}
 	entityID, err := parseUUIDField("entity_id", req.GetEntityId())
 	if err != nil {
+		return nil, err
+	}
+	if err := h.authorizeEntity(ctx, p, req.GetEntityType(), entityID, "write"); err != nil {
 		return nil, err
 	}
 	fileID, err := parseUUIDField("file_id", req.GetFileId())
@@ -275,6 +299,9 @@ func (h *RPCHandler) ListActivities(ctx context.Context, req *collabv1.ListActiv
 	if err != nil {
 		return nil, err
 	}
+	if err := h.authorizeEntity(ctx, p, req.GetEntityType(), entityID, "read"); err != nil {
+		return nil, err
+	}
 
 	traceID := obs.ResolveTraceID(obs.TraceIDFromContext(ctx), "")
 	rows, err := h.svc.ListActivities(ctx, p.ToTxContext(traceID), req.GetEntityType(), entityID, req.GetLimit())
@@ -302,6 +329,26 @@ func (h *RPCHandler) authorizeTenant(ctx context.Context, action string, forbidI
 		return iam.Principal{}, err
 	}
 	return p, nil
+}
+
+func (h *RPCHandler) authorizeEntity(ctx context.Context, p iam.Principal, entityType string, entityID uuid.UUID, action string) error {
+	if h.entityAuthorizer == nil {
+		return nil
+	}
+	return h.entityAuthorizer(ctx, p, entityType, entityID, action)
+}
+
+func canAccessInternalNotes(p iam.Principal) bool {
+	if p.PrincipalType == txmanager.PrincipalSystem {
+		return true
+	}
+	for _, r := range p.Roles {
+		switch r {
+		case "admin", "tenant_admin", "super_admin", "supervisor", "agent":
+			return true
+		}
+	}
+	return false
 }
 
 func parseUUIDField(field, raw string) (uuid.UUID, error) {

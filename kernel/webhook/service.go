@@ -120,9 +120,7 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 
 	httpClient := cfg.HTTPClient
 	if httpClient == nil {
-		httpClient = &http.Client{
-			Timeout: time.Duration(defaultTimeoutMs) * time.Millisecond,
-		}
+		httpClient = SafeHTTPClient(time.Duration(defaultTimeoutMs)*time.Millisecond, cfg.AllowPrivateTargets)
 	}
 
 	failureThreshold := cfg.FailureThreshold
@@ -278,7 +276,28 @@ func (s *Service) UpsertEndpoint(ctx context.Context, tc txmanager.TxContext, in
 		return created, plainSecret, nil
 	}
 
-	// Update path.
+	// Update path: verify endpoint existence and expected version before mutating Vault.
+	var expectedVer int64
+	if err := s.txManager.WithinTx(ctx, tc, func(tx pgx.Tx) error {
+		existing, qErr := db.New(tx).GetWebhookEndpointByID(ctx, in.ID)
+		if qErr != nil {
+			if errors.Is(qErr, pgx.ErrNoRows) {
+				return errcontract.NotFound("err.webhook.endpoint_not_found")
+			}
+			return qErr
+		}
+		expectedVer = in.ExpectedVersion
+		if expectedVer == 0 {
+			expectedVer = existing.Version
+		}
+		if expectedVer != existing.Version {
+			return errcontract.VersionConflict("err.version_conflict")
+		}
+		return nil
+	}); err != nil {
+		return db.CoreWebhookEndpoint{}, "", err
+	}
+
 	var rotatedPlaintext string
 	if in.RotateSecret {
 		newSecret, err := GenerateSigningSecret()
@@ -297,19 +316,7 @@ func (s *Service) UpsertEndpoint(ctx context.Context, tc txmanager.TxContext, in
 
 	var updated db.CoreWebhookEndpoint
 	err := s.txManager.WithinTx(ctx, tc, func(tx pgx.Tx) error {
-		q := db.New(tx)
-		existing, qErr := q.GetWebhookEndpointByID(ctx, in.ID)
-		if qErr != nil {
-			if errors.Is(qErr, pgx.ErrNoRows) {
-				return errcontract.NotFound("err.webhook.endpoint_not_found")
-			}
-			return qErr
-		}
-		expectedVer := in.ExpectedVersion
-		if expectedVer == 0 {
-			expectedVer = existing.Version
-		}
-		row, uErr := q.UpdateWebhookEndpoint(ctx, db.UpdateWebhookEndpointParams{
+		row, uErr := db.New(tx).UpdateWebhookEndpoint(ctx, db.UpdateWebhookEndpointParams{
 			ID:          in.ID,
 			Version:     expectedVer,
 			Name:        name,

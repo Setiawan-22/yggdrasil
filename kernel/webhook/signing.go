@@ -4,6 +4,7 @@
 package webhook
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
@@ -11,6 +12,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
+	"net/http"
 	"net/netip"
 	"net/url"
 	"strconv"
@@ -176,18 +179,61 @@ func ValidateTargetURL(rawURL string, allowPrivate bool) error {
 	}
 
 	if addr, err := netip.ParseAddr(host); err == nil {
-		addr = addr.Unmap()
-		if addr.IsLoopback() ||
-			addr.IsPrivate() ||
-			addr.IsLinkLocalUnicast() ||
-			addr.IsLinkLocalMulticast() ||
-			addr.IsMulticast() ||
-			addr.IsUnspecified() {
+		if isDisallowedAddr(addr) {
 			return invalidTargetURLErr()
 		}
 	}
 
 	return nil
+}
+
+func isDisallowedAddr(addr netip.Addr) bool {
+	addr = addr.Unmap()
+	return addr.IsLoopback() ||
+		addr.IsPrivate() ||
+		addr.IsLinkLocalUnicast() ||
+		addr.IsLinkLocalMulticast() ||
+		addr.IsMulticast() ||
+		addr.IsUnspecified()
+}
+
+// SafeHTTPClient constructs an *http.Client that blocks redirects and, when
+// allowPrivate is false, validates resolved IPs at dial time to prevent DNS
+// rebinding and SSRF against loopback, private, or link-local addresses.
+func SafeHTTPClient(timeout time.Duration, allowPrivate bool) *http.Client {
+	dialer := &net.Dialer{Timeout: 5 * time.Second}
+	transport := &http.Transport{
+		Proxy: nil,
+		DialContext: func(ctx context.Context, network, address string) (net.Conn, error) {
+			if allowPrivate {
+				return dialer.DialContext(ctx, network, address)
+			}
+			host, port, err := net.SplitHostPort(address)
+			if err != nil {
+				return nil, err
+			}
+			ips, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+			if err != nil {
+				return nil, err
+			}
+			for _, ip := range ips {
+				if isDisallowedAddr(ip) {
+					return nil, fmt.Errorf("webhook: resolved target address %s is disallowed", ip.String())
+				}
+			}
+			if len(ips) == 0 {
+				return nil, errors.New("webhook: no resolved target addresses")
+			}
+			return dialer.DialContext(ctx, network, net.JoinHostPort(ips[0].Unmap().String(), port))
+		},
+	}
+	return &http.Client{
+		Timeout:   timeout,
+		Transport: transport,
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 }
 
 func invalidTargetURLErr() error {
