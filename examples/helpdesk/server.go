@@ -19,7 +19,10 @@ import (
 
 	"github.com/Setiawan-22/yggdrasil/kernel/admin"
 	"github.com/Setiawan-22/yggdrasil/kernel/app"
+	"github.com/Setiawan-22/yggdrasil/kernel/bulkio"
+	"github.com/Setiawan-22/yggdrasil/kernel/collab"
 	"github.com/Setiawan-22/yggdrasil/kernel/config"
+	"github.com/Setiawan-22/yggdrasil/kernel/customfield"
 	"github.com/Setiawan-22/yggdrasil/kernel/ha"
 	"github.com/Setiawan-22/yggdrasil/kernel/iam"
 	"github.com/Setiawan-22/yggdrasil/kernel/jobs"
@@ -28,11 +31,14 @@ import (
 	"github.com/Setiawan-22/yggdrasil/kernel/outbox"
 	"github.com/Setiawan-22/yggdrasil/kernel/realtime"
 	"github.com/Setiawan-22/yggdrasil/kernel/refregistry"
+	"github.com/Setiawan-22/yggdrasil/kernel/report"
 	"github.com/Setiawan-22/yggdrasil/kernel/sequence"
 	"github.com/Setiawan-22/yggdrasil/kernel/storage"
+	"github.com/Setiawan-22/yggdrasil/kernel/tenant"
 	"github.com/Setiawan-22/yggdrasil/kernel/txmanager"
 	"github.com/Setiawan-22/yggdrasil/kernel/uischema"
 	"github.com/Setiawan-22/yggdrasil/kernel/vault"
+	"github.com/Setiawan-22/yggdrasil/kernel/webhook"
 	"github.com/Setiawan-22/yggdrasil/kernel/workflow"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -83,6 +89,12 @@ type ServerRuntime struct {
 	Notify       *notify.Service
 	Workflow     *workflow.Engine
 	Admin        *admin.Service
+	Tenant       *tenant.Service
+	Webhook      *webhook.Service
+	CustomField  *customfield.Service
+	BulkIO       *bulkio.Service
+	Collab       *collab.Service
+	Report       *report.Service
 	Helpdesk     *Service
 	Jobs         *jobs.Service
 	Dispatcher   *outbox.Dispatcher
@@ -138,6 +150,9 @@ func (r *ServerRuntime) Close() {
 		}
 		if r.Admin != nil {
 			r.Admin.Close()
+		}
+		if r.Tenant != nil {
+			r.Tenant.Close()
 		}
 		if r.Workflow != nil {
 			r.Workflow.Close()
@@ -358,6 +373,7 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 		Pool:   pool,
 		Schema: "core",
 		Queues: map[string]river.QueueConfig{
+			river.QueueDefault:    {MaxWorkers: 4},
 			QueueHelpdesk:         {MaxWorkers: 4},
 			notify.DefaultQueue:   {MaxWorkers: 4},
 			workflow.DefaultQueue: {MaxWorkers: 4},
@@ -487,6 +503,157 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 		cleanupOnErr(rt)
 		return nil, fmt.Errorf("helpdesk: init file service: %w", err)
 	}
+
+	tenantSvc, err := tenant.NewService(tenant.ServiceConfig{
+		TxManager: tm,
+		Jobs:      jobSvc,
+		Storage:   fileSvc,
+		HABus:     bus,
+		Cedar:     cedarEng,
+		Logger:    logger,
+		Now:       cfg.Now,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init tenant service: %w", err)
+	}
+	if err := tenantSvc.RegisterWorkers(jobSvc); err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: register tenant workers: %w", err)
+	}
+	rt.Tenant = tenantSvc
+
+	tenantRPC, err := tenant.NewRPCHandler(tenant.RPCHandlerConfig{
+		Service: tenantSvc,
+		Logger:  logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init tenant RPC: %w", err)
+	}
+
+	webhookSvc, err := webhook.NewService(webhook.ServiceConfig{
+		TxManager:     tm,
+		Vault:         vaultSvc,
+		Jobs:          jobSvc,
+		TenantService: tenantSvc,
+		Cedar:         cedarEng,
+		Logger:        logger,
+		Now:           cfg.Now,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init webhook service: %w", err)
+	}
+	if err := webhookSvc.RegisterWorkers(jobSvc); err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: register webhook workers: %w", err)
+	}
+	rt.Webhook = webhookSvc
+
+	webhookRPC, err := webhook.NewRPCHandler(webhook.RPCHandlerConfig{
+		Service: webhookSvc,
+		Logger:  logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init webhook RPC: %w", err)
+	}
+
+	customFieldSvc, err := customfield.NewService(customfield.ServiceConfig{
+		TxManager: tm,
+		Cedar:     cedarEng,
+		Logger:    logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init customfield service: %w", err)
+	}
+	rt.CustomField = customFieldSvc
+
+	customFieldRPC, err := customfield.NewRPCHandler(customfield.RPCHandlerConfig{
+		Service: customFieldSvc,
+		Logger:  logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init customfield RPC: %w", err)
+	}
+
+	bulkioSvc, err := bulkio.NewService(bulkio.ServiceConfig{
+		TxManager: tm,
+		Storage:   fileSvc,
+		Jobs:      jobSvc,
+		Notify:    notifySvc,
+		Cedar:     cedarEng,
+		Logger:    logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init bulkio service: %w", err)
+	}
+	if err := bulkioSvc.RegisterWorkers(jobSvc); err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: register bulkio workers: %w", err)
+	}
+	rt.BulkIO = bulkioSvc
+
+	bulkioRPC, err := bulkio.NewRPCHandler(bulkio.RPCHandlerConfig{
+		Service: bulkioSvc,
+		Logger:  logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init bulkio RPC: %w", err)
+	}
+
+	collabSvc, err := collab.NewService(collab.ServiceConfig{
+		TxManager: tm,
+		Hub:       hub,
+		Cedar:     cedarEng,
+		Logger:    logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init collab service: %w", err)
+	}
+	rt.Collab = collabSvc
+
+	collabRPC, err := collab.NewRPCHandler(collab.RPCHandlerConfig{
+		Service: collabSvc,
+		Logger:  logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init collab RPC: %w", err)
+	}
+
+	reportSvc, err := report.NewService(report.ServiceConfig{
+		TxManager: tm,
+		Storage:   fileSvc,
+		Jobs:      jobSvc,
+		Notify:    notifySvc,
+		Cedar:     cedarEng,
+		Logger:    logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init report service: %w", err)
+	}
+	if err := reportSvc.RegisterWorkers(jobSvc); err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: register report workers: %w", err)
+	}
+	rt.Report = reportSvc
+
+	reportRPC, err := report.NewRPCHandler(report.RPCHandlerConfig{
+		Service: reportSvc,
+		Logger:  logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init report RPC: %w", err)
+	}
 	seqSvc, err := sequence.New(tm)
 	if err != nil {
 		cleanupOnErr(rt)
@@ -554,6 +721,12 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 		notifyRPC,
 		wfRPC,
 		adminRPC,
+		tenantRPC,
+		webhookRPC,
+		customFieldRPC,
+		bulkioRPC,
+		collabRPC,
+		reportRPC,
 		helpdeskMod,
 	); err != nil {
 		cleanupOnErr(rt)
