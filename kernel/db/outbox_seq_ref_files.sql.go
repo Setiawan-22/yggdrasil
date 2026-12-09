@@ -127,7 +127,7 @@ INSERT INTO core.files (
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7, $8, $9, $10
 )
-RETURNING id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at
+RETURNING id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at, scan_status, scanned_at, thumbnail_object_key
 `
 
 type CreateFileParams struct {
@@ -172,6 +172,9 @@ func (q *Queries) CreateFile(ctx context.Context, arg CreateFileParams) (CoreFil
 		&i.CreatedBy,
 		&i.UpdatedBy,
 		&i.DeletedAt,
+		&i.ScanStatus,
+		&i.ScannedAt,
+		&i.ThumbnailObjectKey,
 	)
 	return i, err
 }
@@ -222,7 +225,7 @@ func (q *Queries) EnqueueOutboxEvent(ctx context.Context, arg EnqueueOutboxEvent
 }
 
 const getFileByID = `-- name: GetFileByID :one
-SELECT id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at FROM core.files
+SELECT id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at, scan_status, scanned_at, thumbnail_object_key FROM core.files
 WHERE id = $1 AND deleted_at IS NULL
 `
 
@@ -244,12 +247,15 @@ func (q *Queries) GetFileByID(ctx context.Context, id uuid.UUID) (CoreFile, erro
 		&i.CreatedBy,
 		&i.UpdatedBy,
 		&i.DeletedAt,
+		&i.ScanStatus,
+		&i.ScannedAt,
+		&i.ThumbnailObjectKey,
 	)
 	return i, err
 }
 
 const getFileByObjectKey = `-- name: GetFileByObjectKey :one
-SELECT id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at FROM core.files
+SELECT id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at, scan_status, scanned_at, thumbnail_object_key FROM core.files
 WHERE object_key = $1 AND deleted_at IS NULL
 `
 
@@ -271,6 +277,9 @@ func (q *Queries) GetFileByObjectKey(ctx context.Context, objectKey string) (Cor
 		&i.CreatedBy,
 		&i.UpdatedBy,
 		&i.DeletedAt,
+		&i.ScanStatus,
+		&i.ScannedAt,
+		&i.ThumbnailObjectKey,
 	)
 	return i, err
 }
@@ -371,7 +380,7 @@ func (q *Queries) IncrementOrCreateSequence(ctx context.Context, arg IncrementOr
 }
 
 const listFiles = `-- name: ListFiles :many
-SELECT id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at FROM core.files
+SELECT id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at, scan_status, scanned_at, thumbnail_object_key FROM core.files
 WHERE deleted_at IS NULL
 ORDER BY created_at DESC, id DESC
 LIMIT $1
@@ -401,6 +410,9 @@ func (q *Queries) ListFiles(ctx context.Context, limit int32) ([]CoreFile, error
 			&i.CreatedBy,
 			&i.UpdatedBy,
 			&i.DeletedAt,
+			&i.ScanStatus,
+			&i.ScannedAt,
+			&i.ThumbnailObjectKey,
 		); err != nil {
 			return nil, err
 		}
@@ -587,7 +599,7 @@ UPDATE core.files
 SET deleted_at = now(),
     updated_by = $3
 WHERE id = $1 AND version = $2 AND deleted_at IS NULL
-RETURNING id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at
+RETURNING id, tenant_id, storage_driver, object_key, filename, mime_type, size_bytes, sha256, version, created_at, updated_at, created_by, updated_by, deleted_at, scan_status, scanned_at, thumbnail_object_key
 `
 
 type SoftDeleteFileParams struct {
@@ -614,6 +626,9 @@ func (q *Queries) SoftDeleteFile(ctx context.Context, arg SoftDeleteFileParams) 
 		&i.CreatedBy,
 		&i.UpdatedBy,
 		&i.DeletedAt,
+		&i.ScanStatus,
+		&i.ScannedAt,
+		&i.ThumbnailObjectKey,
 	)
 	return i, err
 }

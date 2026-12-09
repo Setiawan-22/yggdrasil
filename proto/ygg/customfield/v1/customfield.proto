@@ -1,0 +1,150 @@
+syntax = "proto3";
+
+package ygg.customfield.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "ygg/err/v1/error.proto";
+import "ygg/ui/v1/schema.proto";
+
+message CustomFieldDefinition {
+  string id = 1;
+  string tenant_id = 2;
+  string entity_type = 3;
+  string field_key = 4;
+  string label = 5;
+  string i18n_key = 6;
+  string field_type = 7;
+  string options_json = 8;
+  bool is_required = 9;
+  int32 display_order = 10;
+  bool is_active = 11;
+  int64 version = 12;
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp updated_at = 14;
+}
+
+message ListFieldDefinitionsRequest {
+  string entity_type = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+}
+
+message ListFieldDefinitionsResponse {
+  repeated CustomFieldDefinition items = 1;
+}
+
+message UpsertFieldDefinitionRequest {
+  string id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string entity_type = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+      pattern: "^[a-z][a-z0-9._-]+$"
+    }
+  ];
+  string field_key = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 64
+      pattern: "^[a-z][a-z0-9_]*$"
+    }
+  ];
+  string label = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 128
+    }
+  ];
+  string i18n_key = 5 [(buf.validate.field).string.max_len = 128];
+  string field_type = 6 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "text",
+        "number",
+        "decimal",
+        "bool",
+        "date",
+        "select",
+        "json"
+      ]
+    }
+  ];
+  string options_json = 7 [(buf.validate.field).string.max_len = 16384];
+  bool is_required = 8;
+  int32 display_order = 9 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 10000
+  }];
+  bool is_active = 10;
+  int64 expected_version = 11 [(buf.validate.field).int64.gte = 0];
+}
+
+message UpsertFieldDefinitionResponse {
+  CustomFieldDefinition definition = 1;
+}
+
+message DeleteFieldDefinitionRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DeleteFieldDefinitionResponse {}
+
+message ValidateCustomFieldsRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string payload_json = 2 [(buf.validate.field).string.max_len = 65536];
+}
+
+message ValidateCustomFieldsResponse {
+  bool valid = 1;
+  repeated ygg.err.v1.FieldErrorInfo field_errors = 2;
+}
+
+message GetEntityFieldSchemasRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+}
+
+message GetEntityFieldSchemasResponse {
+  string entity_type = 1;
+  repeated ygg.ui.v1.FieldSchema fields = 2;
+}
+
+service CustomFieldService {
+  rpc ListFieldDefinitions(ListFieldDefinitionsRequest) returns (ListFieldDefinitionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc UpsertFieldDefinition(UpsertFieldDefinitionRequest) returns (UpsertFieldDefinitionResponse);
+  rpc DeleteFieldDefinition(DeleteFieldDefinitionRequest) returns (DeleteFieldDefinitionResponse);
+  rpc ValidateCustomFields(ValidateCustomFieldsRequest) returns (ValidateCustomFieldsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetEntityFieldSchemas(GetEntityFieldSchemasRequest) returns (GetEntityFieldSchemasResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}

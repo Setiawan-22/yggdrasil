@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -17,6 +18,7 @@ import (
 	"github.com/Setiawan-22/yggdrasil/kernel/txmanager"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const (
@@ -35,12 +37,13 @@ type UploadInput struct {
 // FileService coordinates tenant-isolated core.files metadata persistence in
 // PostgreSQL with physical object storage via a StorageDriver.
 type FileService struct {
-	txm    *txmanager.TxManager
-	driver StorageDriver
-	logger *slog.Logger
+	txm     *txmanager.TxManager
+	driver  StorageDriver
+	scanner FileScanner
+	logger  *slog.Logger
 }
 
-// NewFileService constructs a FileService using txm and driver.
+// NewFileService constructs a FileService using txm and driver with a default NoopScanner.
 func NewFileService(txm *txmanager.TxManager, driver StorageDriver, logger *slog.Logger) (*FileService, error) {
 	if txm == nil {
 		return nil, errors.New("storage: txmanager is required")
@@ -52,10 +55,129 @@ func NewFileService(txm *txmanager.TxManager, driver StorageDriver, logger *slog
 		logger = obs.NewLogger(nil, slog.LevelInfo)
 	}
 	return &FileService{
-		txm:    txm,
-		driver: driver,
-		logger: logger,
+		txm:     txm,
+		driver:  driver,
+		scanner: NoopScanner{},
+		logger:  logger,
 	}, nil
+}
+
+// SetScanner configures the FileScanner driver used by ProcessFile.
+func (s *FileService) SetScanner(scanner FileScanner) {
+	if s == nil || scanner == nil {
+		return
+	}
+	s.scanner = scanner
+}
+
+// ProcessFile scans an uploaded file via FileScanner (updating scan_status & scanned_at)
+// and generates a thumbnail for clean PNG/JPEG images.
+func (s *FileService) ProcessFile(ctx context.Context, tc txmanager.TxContext, fileID uuid.UUID, maxThumbW, maxThumbH int) (db.CoreFile, error) {
+	if s == nil || s.txm == nil || s.driver == nil {
+		return db.CoreFile{}, errors.New("storage: file service is not initialized")
+	}
+	if err := validateTxContext(tc); err != nil {
+		return db.CoreFile{}, err
+	}
+	meta, err := s.GetMetadata(ctx, tc, fileID)
+	if err != nil {
+		return db.CoreFile{}, err
+	}
+	if err := ValidateObjectKey(meta.ObjectKey); err != nil {
+		return db.CoreFile{}, err
+	}
+
+	rc, err := s.driver.Get(ctx, meta.ObjectKey)
+	if err != nil {
+		return db.CoreFile{}, fmt.Errorf("storage: get blob for scan: %w", err)
+	}
+	defer func() { _ = rc.Close() }()
+
+	scanner := s.scanner
+	if scanner == nil {
+		scanner = NoopScanner{}
+	}
+
+	var updated db.CoreFile
+	var scanStatus string
+	var blob []byte
+	if IsSupportedThumbnailMIME(meta.MimeType) {
+		blob, err = io.ReadAll(io.LimitReader(rc, maxThumbSourceBytes+1))
+		if err != nil {
+			return db.CoreFile{}, fmt.Errorf("storage: buffer image for processing: %w", err)
+		}
+		res, sErr := scanner.Scan(ctx, bytes.NewReader(blob))
+		if sErr != nil {
+			return db.CoreFile{}, fmt.Errorf("storage: file scan failed: %w", sErr)
+		}
+		scanStatus = res.Status
+	} else {
+		res, sErr := scanner.Scan(ctx, rc)
+		if sErr != nil {
+			return db.CoreFile{}, fmt.Errorf("storage: file scan failed: %w", sErr)
+		}
+		scanStatus = res.Status
+	}
+	if scanStatus == "" {
+		scanStatus = ScanStatusClean
+	}
+
+	actor := uuid.NullUUID{UUID: tc.UserID, Valid: tc.UserID != uuid.Nil}
+	if err := s.txm.WithinTx(ctx, tc, func(tx pgx.Tx) error {
+		var qErr error
+		updated, qErr = db.New(tx).UpdateFileScanResult(ctx, db.UpdateFileScanResultParams{
+			ID:         fileID,
+			ScanStatus: scanStatus,
+			UpdatedBy:  actor,
+		})
+		return qErr
+	}); err != nil {
+		return db.CoreFile{}, err
+	}
+
+	if scanStatus == ScanStatusQuarantined {
+		s.logger.WarnContext(obs.WithTenantID(obs.WithTraceID(ctx, tc.TraceID), tc.TenantID.String()),
+			"file quarantined by scanner",
+			"file_id", fileID.String(),
+			"scanner", scanner.Name(),
+		)
+		return updated, nil
+	}
+
+	if scanStatus == ScanStatusClean && IsSupportedThumbnailMIME(meta.MimeType) && int64(len(blob)) <= maxThumbSourceBytes {
+		thumbBytes, thumbMIME, tErr := GenerateThumbnail(bytes.NewReader(blob), meta.MimeType, maxThumbW, maxThumbH)
+		if tErr != nil {
+			s.logger.WarnContext(obs.WithTenantID(obs.WithTraceID(ctx, tc.TraceID), tc.TenantID.String()),
+				"thumbnail generation skipped",
+				"file_id", fileID.String(),
+				"error", tErr,
+			)
+			return updated, nil
+		}
+
+		ext := ".png"
+		if thumbMIME == "image/jpeg" {
+			ext = ".jpg"
+		}
+		thumbKey := meta.ObjectKey + ".thumb" + ext
+		if _, pErr := s.driver.Put(ctx, thumbKey, bytes.NewReader(thumbBytes)); pErr != nil {
+			return db.CoreFile{}, fmt.Errorf("storage: store thumbnail: %w", pErr)
+		}
+		if err := s.txm.WithinTx(ctx, tc, func(tx pgx.Tx) error {
+			var qErr error
+			updated, qErr = db.New(tx).UpdateFileThumbnail(ctx, db.UpdateFileThumbnailParams{
+				ID:                 fileID,
+				ThumbnailObjectKey: pgtype.Text{String: thumbKey, Valid: true},
+				UpdatedBy:          actor,
+			})
+			return qErr
+		}); err != nil {
+			_ = s.driver.Delete(context.WithoutCancel(ctx), thumbKey)
+			return db.CoreFile{}, err
+		}
+	}
+
+	return updated, nil
 }
 
 // Upload validates inputs, streams the blob to the storage driver, and persists
@@ -200,7 +322,14 @@ func (s *FileService) GetMetadata(ctx context.Context, tc txmanager.TxContext, f
 }
 
 // Download retrieves metadata under tenant RLS and opens the underlying object stream.
+// Quarantined files are always blocked with PermissionDenied.
 func (s *FileService) Download(ctx context.Context, tc txmanager.TxContext, fileID uuid.UUID) (db.CoreFile, io.ReadCloser, error) {
+	return s.DownloadVariant(ctx, tc, fileID, VariantOriginal)
+}
+
+// DownloadVariant opens either the original object or its generated thumbnail
+// under tenant RLS while blocking quarantined files.
+func (s *FileService) DownloadVariant(ctx context.Context, tc txmanager.TxContext, fileID uuid.UUID, variant string) (db.CoreFile, io.ReadCloser, error) {
 	if s == nil || s.driver == nil {
 		return db.CoreFile{}, nil, errors.New("storage: file service is not initialized")
 	}
@@ -208,10 +337,21 @@ func (s *FileService) Download(ctx context.Context, tc txmanager.TxContext, file
 	if err != nil {
 		return db.CoreFile{}, nil, err
 	}
-	if err := ValidateObjectKey(meta.ObjectKey); err != nil {
+	if meta.ScanStatus == ScanStatusQuarantined {
+		return db.CoreFile{}, nil, errcontract.PermissionDenied("err.file.quarantined")
+	}
+
+	targetKey := meta.ObjectKey
+	if variant == VariantThumbnail {
+		if !meta.ThumbnailObjectKey.Valid || strings.TrimSpace(meta.ThumbnailObjectKey.String) == "" {
+			return db.CoreFile{}, nil, errcontract.NotFound("err.file.thumbnail_not_found")
+		}
+		targetKey = meta.ThumbnailObjectKey.String
+	}
+	if err := ValidateObjectKey(targetKey); err != nil {
 		return db.CoreFile{}, nil, err
 	}
-	rc, err := s.driver.Get(ctx, meta.ObjectKey)
+	rc, err := s.driver.Get(ctx, targetKey)
 	if err != nil {
 		return db.CoreFile{}, nil, fmt.Errorf("storage: get blob: %w", err)
 	}

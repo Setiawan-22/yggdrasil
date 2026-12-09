@@ -122,6 +122,13 @@ permit (
         Ygg::Action::"core.tenant.quota.manage",
         Ygg::Action::"core.webhook.read",
         Ygg::Action::"core.webhook.manage",
+        Ygg::Action::"core.customfield.read",
+        Ygg::Action::"core.customfield.manage",
+        Ygg::Action::"core.bulkio.read",
+        Ygg::Action::"core.bulkio.manage",
+        Ygg::Action::"core.collab.read",
+        Ygg::Action::"core.collab.write",
+        Ygg::Action::"core.collab.delete",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.users.manage",
         Ygg::Action::"core.admin.roles.read",
@@ -138,6 +145,21 @@ permit (
     resource.tenant_id == principal.tenant_id &&
     principal has roles &&
     (principal.roles.contains("admin") || principal.roles.contains("tenant_admin") || principal.roles.contains("super_admin"))
+};
+
+permit (
+    principal is Ygg::User,
+    action in [
+        Ygg::Action::"core.customfield.read",
+        Ygg::Action::"core.bulkio.read",
+        Ygg::Action::"core.collab.read",
+        Ygg::Action::"core.collab.write"
+    ],
+    resource is Ygg::Tenant
+) when {
+    principal.active &&
+    principal has tenant_id &&
+    resource.tenant_id == principal.tenant_id
 };
 
 // 6b. Platform super_admin Users and active ServiceAccounts can invoke authorized tenant/API actions.
@@ -161,6 +183,12 @@ permit (
         Ygg::Action::"core.tenant.quota.read",
         Ygg::Action::"core.webhook.read",
         Ygg::Action::"core.webhook.manage",
+        Ygg::Action::"core.customfield.read",
+        Ygg::Action::"core.customfield.manage",
+        Ygg::Action::"core.bulkio.read",
+        Ygg::Action::"core.bulkio.manage",
+        Ygg::Action::"core.collab.read",
+        Ygg::Action::"core.collab.write",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.audit.read"
     ],
@@ -205,6 +233,13 @@ permit (
         Ygg::Action::"core.iam.api_keys.manage",
         Ygg::Action::"core.webhook.read",
         Ygg::Action::"core.webhook.manage",
+        Ygg::Action::"core.customfield.read",
+        Ygg::Action::"core.customfield.manage",
+        Ygg::Action::"core.bulkio.read",
+        Ygg::Action::"core.bulkio.manage",
+        Ygg::Action::"core.collab.read",
+        Ygg::Action::"core.collab.write",
+        Ygg::Action::"core.collab.delete",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.users.manage",

@@ -1,0 +1,197 @@
+syntax = "proto3";
+
+package ygg.collab.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message EntityComment {
+  string id = 1;
+  string tenant_id = 2;
+  string entity_type = 3;
+  string entity_id = 4;
+  string parent_comment_id = 5;
+  string author_membership_id = 6;
+  string body = 7;
+  bool is_internal = 8;
+  int64 version = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message EntityAttachment {
+  string id = 1;
+  string tenant_id = 2;
+  string entity_type = 3;
+  string entity_id = 4;
+  string file_id = 5;
+  string uploaded_by_membership_id = 6;
+  string filename = 7;
+  string mime_type = 8;
+  int64 size_bytes = 9;
+  string scan_status = 10;
+  string thumbnail_object_key = 11;
+  google.protobuf.Timestamp created_at = 12;
+}
+
+message EntityActivity {
+  string id = 1;
+  string tenant_id = 2;
+  string entity_type = 3;
+  string entity_id = 4;
+  string actor_membership_id = 5;
+  string activity_type = 6;
+  string summary = 7;
+  string metadata_json = 8;
+  string trace_id = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
+message ListCommentsRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string entity_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  bool include_internal = 3;
+  int32 limit = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListCommentsResponse {
+  repeated EntityComment items = 1;
+}
+
+message AddCommentRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string entity_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string parent_comment_id = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string body = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 10000
+    }
+  ];
+  bool is_internal = 5;
+}
+
+message AddCommentResponse {
+  EntityComment comment = 1;
+}
+
+message DeleteCommentRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DeleteCommentResponse {}
+
+message ListAttachmentsRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string entity_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message ListAttachmentsResponse {
+  repeated EntityAttachment items = 1;
+}
+
+message AttachFileRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string entity_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string file_id = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message AttachFileResponse {
+  EntityAttachment attachment = 1;
+}
+
+message DetachFileRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DetachFileResponse {}
+
+message ListActivitiesRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string entity_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListActivitiesResponse {
+  repeated EntityActivity items = 1;
+}
+
+service CollabService {
+  rpc ListComments(ListCommentsRequest) returns (ListCommentsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc AddComment(AddCommentRequest) returns (AddCommentResponse);
+  rpc DeleteComment(DeleteCommentRequest) returns (DeleteCommentResponse);
+  rpc ListAttachments(ListAttachmentsRequest) returns (ListAttachmentsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc AttachFile(AttachFileRequest) returns (AttachFileResponse);
+  rpc DetachFile(DetachFileRequest) returns (DetachFileResponse);
+  rpc ListActivities(ListActivitiesRequest) returns (ListActivitiesResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
