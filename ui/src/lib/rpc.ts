@@ -2,12 +2,18 @@ import { fromJson, type JsonObject } from "@bufbuild/protobuf";
 import { Code, ConnectError, createClient, type Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { AdminService } from "$gen/ygg/admin/v1/admin_pb";
+import { BulkIOService } from "$gen/ygg/bulkio/v1/bulkio_pb";
+import { CollabService } from "$gen/ygg/collab/v1/collab_pb";
 import { ConfigService } from "$gen/ygg/config/v1/config_pb";
+import { CustomFieldService } from "$gen/ygg/customfield/v1/customfield_pb";
 import { ErrorDetailSchema } from "$gen/ygg/err/v1/error_pb";
-import { AuthService } from "$gen/ygg/iam/v1/iam_pb";
+import { AuthService, IAMService } from "$gen/ygg/iam/v1/iam_pb";
 import { NotificationService } from "$gen/ygg/notify/v1/notify_pb";
+import { ReportService } from "$gen/ygg/report/v1/report_pb";
 import { ShellService } from "$gen/ygg/shell/v1/shell_pb";
+import { TenantService } from "$gen/ygg/tenant/v1/tenant_pb";
 import { FormSchemaSchema, GridSchemaSchema } from "$gen/ygg/ui/v1/schema_pb";
+import { WebhookService } from "$gen/ygg/webhook/v1/webhook_pb";
 import { WorkflowService } from "$gen/ygg/workflow/v1/workflow_pb";
 import type { FieldErrorInfo, NormalizedRpcError, SchemaBundle } from "./contracts";
 import { translate } from "./locale/i18n";
@@ -122,11 +128,18 @@ export const transport = createConnectTransport({
 });
 
 export const authClient = createClient(AuthService, transport);
+export const iamClient = createClient(IAMService, transport);
 export const shellClient = createClient(ShellService, transport);
 export const configClient = createClient(ConfigService, transport);
 export const workflowClient = createClient(WorkflowService, transport);
 export const notifyClient = createClient(NotificationService, transport);
 export const adminClient = createClient(AdminService, transport);
+export const tenantClient = createClient(TenantService, transport);
+export const webhookClient = createClient(WebhookService, transport);
+export const customFieldClient = createClient(CustomFieldService, transport);
+export const bulkioClient = createClient(BulkIOService, transport);
+export const collabClient = createClient(CollabService, transport);
+export const reportClient = createClient(ReportService, transport);
 
 /**
  * Validates that a redirect target is a safe relative application path (starts with `/`,

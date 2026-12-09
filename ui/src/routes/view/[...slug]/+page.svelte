@@ -24,11 +24,13 @@
     Badge,
     Button,
     Card,
+    CollaborationPanel,
     Dialog,
     EmptyState,
     FileDropzone,
     Icon,
     Skeleton,
+    YggBarcode,
   } from "$lib/components/ui";
   import { getCachedSchema, putCachedSchema } from "$lib/cache/offline-store";
   import { loadBuiltinComponent } from "$lib/component-registry";
@@ -45,7 +47,7 @@
     timestampToIso,
   } from "$lib/helpdesk/client";
   import { translate } from "$lib/locale/i18n";
-  import { fetchSchemaBundle, handleRpcError, parseConnectError, workflowClient } from "$lib/rpc";
+  import { bulkioClient, fetchSchemaBundle, handleRpcError, parseConnectError, workflowClient } from "$lib/rpc";
   import { authStore } from "$lib/stores/auth.svelte";
   import { realtimeStore } from "$lib/stores/realtime.svelte";
   import { shellStore } from "$lib/stores/shell.svelte";
@@ -160,6 +162,7 @@
   let approvalComment = $state("");
   let approvalSubmitting = $state(false);
   let transitionSubmitting = $state(false);
+  let exportingBulk = $state(false);
 
   const isHelpdeskTicket = $derived(schemaBundle?.name === "helpdesk.v1.Ticket");
   const canCreateTicket = $derived(
@@ -757,6 +760,23 @@
     if (typeof record.ticketNumber === "string" && record.ticketNumber) return record.ticketNumber;
     return undefined;
   }
+
+  async function handleBulkExportTickets() {
+    if (exportingBulk) return;
+    exportingBulk = true;
+    try {
+      const res = await bulkioClient.startExport({
+        entityType: "helpdesk.ticket",
+        format: "csv",
+        filterJson: "{}",
+      });
+      toastStore.success(`Export queued (${res.job?.status ?? "queued"})`);
+    } catch (err) {
+      handleRpcError(err);
+    } finally {
+      exportingBulk = false;
+    }
+  }
 </script>
 
 <div class="flex flex-col gap-5">
@@ -806,6 +826,17 @@
             >
               <Icon name="plus" size={14} />
               <span>Create</span>
+            </Button>
+          {/if}
+          {#if isHelpdeskTicket && viewMode === "grid"}
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={exportingBulk}
+              onclick={() => void handleBulkExportTickets()}
+            >
+              <Icon name="download" size={14} />
+              <span>{translate("ui.action.export_csv", {}, undefined, activeLocale)}</span>
             </Button>
           {/if}
         </div>
@@ -869,22 +900,34 @@
             </Button>
           </div>
 
-          <DynamicDetail
-            title={String(selectedRecord.title ?? selectedRecord.name ?? schemaBundle.form.name)}
-            code={resolveTicketCode(selectedRecord)}
-            status={isHelpdeskTicket
-              ? {
-                  label: ticketStatusLabel(String(selectedRecord.status ?? "")),
-                  variant: ticketStatusDetailVariant(String(selectedRecord.status ?? "")),
-                }
-              : undefined}
-            schema={schemaBundle.form}
-            record={selectedRecord}
-            grantedPermissions={shellStore.manifest?.grantedPermissions ?? []}
-            onEdit={() => handleStartEdit(selectedRecord!)}
-            onDelete={isHelpdeskTicket ? () => void handleDeleteRow(selectedRecord!) : undefined}
-            onPrint={isHelpdeskTicket ? () => handlePrintRow(selectedRecord!) : undefined}
-          />
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0 flex-1">
+              <DynamicDetail
+                title={String(selectedRecord.title ?? selectedRecord.name ?? schemaBundle.form.name)}
+                code={resolveTicketCode(selectedRecord)}
+                status={isHelpdeskTicket
+                  ? {
+                      label: ticketStatusLabel(String(selectedRecord.status ?? "")),
+                      variant: ticketStatusDetailVariant(String(selectedRecord.status ?? "")),
+                    }
+                  : undefined}
+                schema={schemaBundle.form}
+                record={selectedRecord}
+                grantedPermissions={shellStore.manifest?.grantedPermissions ?? []}
+                onEdit={() => handleStartEdit(selectedRecord!)}
+                onDelete={isHelpdeskTicket ? () => void handleDeleteRow(selectedRecord!) : undefined}
+                onPrint={isHelpdeskTicket ? () => handlePrintRow(selectedRecord!) : undefined}
+              />
+            </div>
+            {#if isHelpdeskTicket}
+              {@const ticketCode = resolveTicketCode(selectedRecord) || String(selectedRecord.id ?? "")}
+              {#if ticketCode}
+                <div class="shrink-0" data-testid="ticket-qr-badge">
+                  <YggBarcode format="qr" content={ticketCode} width={88} height={88} />
+                </div>
+              {/if}
+            {/if}
+          </div>
 
           {#if isHelpdeskTicket}
             <div data-testid="ticket-workflow-panel" class="flex flex-col gap-4">
@@ -1068,6 +1111,13 @@
                   {/if}
                 </Card>
               </div>
+            </div>
+
+            <div class="mt-2" data-testid="ticket-collab-panel">
+              <CollaborationPanel
+                entityType="helpdesk.ticket"
+                entityId={String(selectedRecord.id ?? "")}
+              />
             </div>
           {/if}
         </div>

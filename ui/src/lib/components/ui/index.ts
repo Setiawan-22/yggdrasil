@@ -14,3 +14,22 @@ export { default as Table } from "./Table.svelte";
 export { default as Toast } from "./Toast.svelte";
 export { default as ToastViewport } from "./ToastViewport.svelte";
 export { default as TreeNode } from "./TreeNode.svelte";
+export { default as YggBarcode, type BarcodeFormat, type BarcodeOutput } from "../barcode/YggBarcode.svelte";
+export { default as ReportDesigner } from "../report/ReportDesigner.svelte";
+export {
+  createDefaultDefinition,
+  parseReportDefinition,
+  resolvePaperDimensions,
+  serializeReportDefinition,
+  snapValueMM,
+  type BlockType,
+  type MarginsMM,
+  type Orientation,
+  type PaperSize,
+  type ReportBlock,
+  type ReportDefinition,
+  type RulerConfig,
+  type SnapGuide,
+  type TableColumn,
+} from "../report/report-schema";
+export { default as CollaborationPanel } from "../collab/CollaborationPanel.svelte";

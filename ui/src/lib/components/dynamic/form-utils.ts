@@ -529,6 +529,32 @@ export function validateFormValues(
   return out;
 }
 
+/**
+ * Merges tenant-defined custom FieldSchema entries into a base FormSchema,
+ * preserving existing base fields and sorting combined fields by `order`.
+ */
+export function mergeCustomFieldSchemas(
+  baseSchema: FormSchema,
+  customFields: FieldSchema[],
+): FormSchema {
+  if (!customFields || customFields.length === 0) {
+    return baseSchema;
+  }
+  const existingNames = new Set(baseSchema.fields.map((f) => f.name));
+  const merged = [...baseSchema.fields];
+  for (const cf of customFields) {
+    if (!existingNames.has(cf.name)) {
+      existingNames.add(cf.name);
+      merged.push(cf);
+    }
+  }
+  merged.sort((a, b) => a.order - b.order);
+  return {
+    ...baseSchema,
+    fields: merged,
+  };
+}
+
 export function guardDecimalFields(
   schema: FormSchema,
   values: Record<string, unknown>,

@@ -18,6 +18,10 @@
     { href: "/admin/settings", icon: "settings", key: "admin.nav.settings" },
     { href: "/admin/audit", icon: "file-text", key: "admin.nav.audit" },
     { href: "/admin/jobs", icon: "activity", key: "admin.nav.jobs" },
+    { href: "/admin/tenants", icon: "building", key: "admin.nav.tenants" },
+    { href: "/admin/webhooks", icon: "key", key: "admin.nav.webhooks" },
+    { href: "/admin/custom-fields", icon: "layers", key: "admin.nav.custom_fields" },
+    { href: "/admin/reports", icon: "printer", key: "admin.nav.reports" },
   ] as const;
 
   const activeLocale = $derived(authStore.locale);

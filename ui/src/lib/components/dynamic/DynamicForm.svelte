@@ -3,6 +3,7 @@
   import type { JsonObject } from "@bufbuild/protobuf";
   import { Button, Checkbox, Select, Switch } from "bits-ui";
   import type { FieldSchema, FormSchema } from "$gen/ygg/ui/v1/schema_pb";
+  import YggBarcode from "$lib/components/barcode/YggBarcode.svelte";
   import type { FieldErrorInfo, FormWidgetProps } from "$lib/contracts";
   import { translate } from "$lib/locale/i18n";
   import {
@@ -52,6 +53,8 @@
     "number",
     "decimal",
     "datetime",
+    "qrcode",
+    "barcode_code128",
   ]);
 
   const formUid = $props.id();
@@ -488,6 +491,36 @@
       onblur={() => handleFieldBlur(field)}
       class="tabular-nums w-full rounded-md border bg-ygg-surface px-3 py-2 text-sm text-ygg-text focus:border-ygg-border-focus focus:outline-none focus:ring-2 focus:ring-ygg-border-focus read-only:cursor-not-allowed read-only:bg-ygg-surface-muted read-only:text-ygg-text-muted {hasError ? 'border-ygg-danger' : 'border-ygg-border'}"
     />
+  {:else if widget === "qrcode" || widget === "barcode_code128"}
+    {@const valStr = typeof values[field.name] === "string" ? String(values[field.name]) : ""}
+    <div class="flex flex-col gap-2">
+      {#if !field.readonly}
+        <input
+          type="text"
+          id={inputId}
+          name={field.name}
+          data-field-input={field.name}
+          placeholder={field.placeholder}
+          disabled={submitting}
+          aria-invalid={hasError ? "true" : "false"}
+          aria-describedby={errorId}
+          value={valStr}
+          oninput={(e) => handleFieldInput(field, e.currentTarget.value)}
+          onblur={() => handleFieldBlur(field)}
+          class="w-full rounded-md border bg-ygg-surface px-3 py-2 text-sm text-ygg-text placeholder:text-ygg-text-muted focus:border-ygg-border-focus focus:outline-none focus:ring-2 focus:ring-ygg-border-focus {hasError ? 'border-ygg-danger' : 'border-ygg-border'}"
+        />
+      {/if}
+      {#if valStr.trim()}
+        <div>
+          <YggBarcode
+            format={widget === "qrcode" ? "qr" : "code128"}
+            content={valStr}
+            width={widget === "qrcode" ? 120 : 220}
+            height={widget === "qrcode" ? 120 : 72}
+          />
+        </div>
+      {/if}
+    </div>
   {:else}
     <input
       type="text"
