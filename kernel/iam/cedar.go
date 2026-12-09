@@ -129,6 +129,10 @@ permit (
         Ygg::Action::"core.collab.read",
         Ygg::Action::"core.collab.write",
         Ygg::Action::"core.collab.delete",
+        Ygg::Action::"core.report.read",
+        Ygg::Action::"core.report.manage",
+        Ygg::Action::"core.report.run",
+        Ygg::Action::"core.barcode.render",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.users.manage",
         Ygg::Action::"core.admin.roles.read",
@@ -153,7 +157,10 @@ permit (
         Ygg::Action::"core.customfield.read",
         Ygg::Action::"core.bulkio.read",
         Ygg::Action::"core.collab.read",
-        Ygg::Action::"core.collab.write"
+        Ygg::Action::"core.collab.write",
+        Ygg::Action::"core.report.read",
+        Ygg::Action::"core.report.run",
+        Ygg::Action::"core.barcode.render"
     ],
     resource is Ygg::Tenant
 ) when {
@@ -189,6 +196,10 @@ permit (
         Ygg::Action::"core.bulkio.manage",
         Ygg::Action::"core.collab.read",
         Ygg::Action::"core.collab.write",
+        Ygg::Action::"core.report.read",
+        Ygg::Action::"core.report.manage",
+        Ygg::Action::"core.report.run",
+        Ygg::Action::"core.barcode.render",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.audit.read"
     ],
@@ -240,6 +251,10 @@ permit (
         Ygg::Action::"core.collab.read",
         Ygg::Action::"core.collab.write",
         Ygg::Action::"core.collab.delete",
+        Ygg::Action::"core.report.read",
+        Ygg::Action::"core.report.manage",
+        Ygg::Action::"core.report.run",
+        Ygg::Action::"core.barcode.render",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.users.manage",

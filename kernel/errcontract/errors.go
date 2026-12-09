@@ -192,6 +192,7 @@ var (
 		"uq_webhook_deliveries_tenant_endpoint_idem":    {Field: "idempotency_key", Code: "ALREADY_EXISTS", I18nKey: "err.webhook.duplicate_delivery"},
 		"uq_custom_field_defs_tenant_entity_key_active": {Field: "field_key", Code: "ALREADY_EXISTS", I18nKey: "err.customfield.key_exists"},
 		"uq_entity_attachments_active":                  {Field: "file_id", Code: "ALREADY_EXISTS", I18nKey: "err.collab.attachment_exists"},
+		"uq_report_definitions_scope_key_active":      {Field: "report_key", Code: "ALREADY_EXISTS", I18nKey: "err.report.key_exists"},
 
 		// Core foreign key constraints
 		"fk_org_units_parent":                 {Field: "parent_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
@@ -218,6 +219,8 @@ var (
 		"fk_entity_attachments_file":          {Field: "file_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
 		"fk_entity_attachments_uploader":      {Field: "uploaded_by_membership_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
 		"fk_entity_activities_actor":          {Field: "actor_membership_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
+		"fk_report_runs_definition":           {Field: "report_definition_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
+		"fk_report_runs_output_file":          {Field: "output_file_id", Code: "REFERENCE_IN_USE", I18nKey: "err.integrity.reference_in_use"},
 	}
 )
 
