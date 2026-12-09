@@ -36,14 +36,22 @@ func SanitizeCSVCell(val string) string {
 	}
 }
 
+const (
+	maxBulkFileBytes = 10 << 20 // 10 MiB
+	maxBulkRows      = 50000
+)
+
 // ReadCSV parses a UTF-8 CSV stream into header names and 1-based data row maps.
 func ReadCSV(r io.Reader) ([]string, []map[string]string, error) {
 	if r == nil {
 		return nil, nil, errors.New("bulkio: csv reader is nil")
 	}
-	raw, err := io.ReadAll(r)
+	raw, err := io.ReadAll(io.LimitReader(r, maxBulkFileBytes+1))
 	if err != nil {
 		return nil, nil, fmt.Errorf("bulkio: read csv: %w", err)
+	}
+	if len(raw) > maxBulkFileBytes {
+		return nil, nil, fmt.Errorf("bulkio: csv exceeds maximum size of %d bytes", maxBulkFileBytes)
 	}
 	// Strip UTF-8 BOM if exported by Excel/Windows tools.
 	raw = bytes.TrimPrefix(raw, []byte{0xEF, 0xBB, 0xBF})
@@ -52,6 +60,9 @@ func ReadCSV(r io.Reader) ([]string, []map[string]string, error) {
 	records, err := cr.ReadAll()
 	if err != nil {
 		return nil, nil, fmt.Errorf("bulkio: parse csv: %w", err)
+	}
+	if len(records)-1 > maxBulkRows {
+		return nil, nil, fmt.Errorf("bulkio: csv exceeds maximum row count of %d", maxBulkRows)
 	}
 	return recordsToMaps(records)
 }
@@ -94,7 +105,14 @@ func ReadXLSX(r io.Reader) ([]string, []map[string]string, error) {
 	if r == nil {
 		return nil, nil, errors.New("bulkio: xlsx reader is nil")
 	}
-	f, err := excelize.OpenReader(r)
+	raw, err := io.ReadAll(io.LimitReader(r, maxBulkFileBytes+1))
+	if err != nil {
+		return nil, nil, fmt.Errorf("bulkio: read xlsx: %w", err)
+	}
+	if len(raw) > maxBulkFileBytes {
+		return nil, nil, fmt.Errorf("bulkio: xlsx exceeds maximum size of %d bytes", maxBulkFileBytes)
+	}
+	f, err := excelize.OpenReader(bytes.NewReader(raw))
 	if err != nil {
 		return nil, nil, fmt.Errorf("bulkio: open xlsx: %w", err)
 	}
@@ -107,6 +125,9 @@ func ReadXLSX(r io.Reader) ([]string, []map[string]string, error) {
 	records, err := f.GetRows(sheets[0])
 	if err != nil {
 		return nil, nil, fmt.Errorf("bulkio: read xlsx sheet %q: %w", sheets[0], err)
+	}
+	if len(records)-1 > maxBulkRows {
+		return nil, nil, fmt.Errorf("bulkio: xlsx exceeds maximum row count of %d", maxBulkRows)
 	}
 	return recordsToMaps(records)
 }
@@ -137,7 +158,7 @@ func WriteXLSX(w io.Writer, sheetName string, headers []string, rows []map[strin
 		if err != nil {
 			return err
 		}
-		if err := f.SetCellStr(sheet, cell, h); err != nil {
+		if err := f.SetCellStr(sheet, cell, SanitizeCSVCell(h)); err != nil {
 			return err
 		}
 	}

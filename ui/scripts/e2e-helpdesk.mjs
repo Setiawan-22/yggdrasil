@@ -332,12 +332,22 @@ async function main() {
     await form.locator('[data-field-input="currency_code"]').fill("IDR");
     await form.locator('button[type="submit"]').click();
 
+    await grid.waitFor({ state: "visible", timeout: 10000 });
+    const searchInput = grid.locator('input[type="search"], input[placeholder*="Search"], input[placeholder*="Cari"]').first();
+    if (await searchInput.isVisible()) {
+      await searchInput.fill(validTitle);
+      await page.waitForTimeout(300);
+    }
     const createdRow = grid.locator("tbody tr[data-row-index]", { hasText: validTitle }).first();
     await createdRow.waitFor({ state: "visible", timeout: 15000 });
     const createdRowText = await createdRow.innerText();
     const ticketMatch = createdRowText.match(/TKT-\d{4}-\d+/);
     assert(ticketMatch && ticketMatch[0], `expected TKT- number in created row, got: ${createdRowText}`);
     const createdTicketNo = ticketMatch[0];
+    if (await searchInput.isVisible()) {
+      await searchInput.fill("");
+      await page.waitForTimeout(300);
+    }
     assertNoBrowserErrors("step 4 (DynamicForm decimal guard & server validation & create)");
 
     // 5. Verify email notification in Mailpit (fail if Mailpit reachable and email does not arrive).

@@ -258,6 +258,10 @@ func ServeSignedDownloadHTTP(fileSvc *FileService, signer *URLSigner, logger *sl
 		w.Header().Set("Content-Type", contentType)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "private, max-age=60")
+		if !isSafeInlineMIME(contentType) {
+			safeName := sanitizeDownloadFilename(meta.Filename)
+			w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", safeName))
+		}
 		if r.Method == http.MethodHead {
 			w.WriteHeader(http.StatusOK)
 			return
@@ -265,6 +269,29 @@ func ServeSignedDownloadHTTP(fileSvc *FileService, signer *URLSigner, logger *sl
 		w.WriteHeader(http.StatusOK)
 		_, _ = io.Copy(w, rc)
 	})
+}
+
+func isSafeInlineMIME(mime string) bool {
+	base := strings.ToLower(strings.TrimSpace(strings.SplitN(mime, ";", 2)[0]))
+	switch base {
+	case "image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf", "text/plain":
+		return true
+	default:
+		return false
+	}
+}
+
+func sanitizeDownloadFilename(name string) string {
+	clean := strings.Map(func(r rune) rune {
+		if r == '"' || r == '\\' || r == '/' || r == '\r' || r == '\n' || r < 32 {
+			return '_'
+		}
+		return r
+	}, strings.TrimSpace(name))
+	if clean == "" {
+		return "download"
+	}
+	return clean
 }
 
 func thumbnailMIMEFromKey(key, fallback string) string {

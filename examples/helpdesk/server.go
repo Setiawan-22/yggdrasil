@@ -17,6 +17,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/Setiawan-22/yggdrasil/gen/go/helpdesk/v1"
 	"github.com/Setiawan-22/yggdrasil/kernel/admin"
 	"github.com/Setiawan-22/yggdrasil/kernel/app"
 	"github.com/Setiawan-22/yggdrasil/kernel/bulkio"
@@ -41,6 +42,7 @@ import (
 	"github.com/Setiawan-22/yggdrasil/kernel/webhook"
 	"github.com/Setiawan-22/yggdrasil/kernel/workflow"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/riverqueue/river"
 )
@@ -522,6 +524,18 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 		return nil, fmt.Errorf("helpdesk: register tenant workers: %w", err)
 	}
 	rt.Tenant = tenantSvc
+	authCfg.TenantStatusChecker = tenantSvc.CheckStatus
+
+	iamSvc, err := iam.NewIAMService(iam.IAMServiceConfig{
+		TxManager: tm,
+		Cedar:     cedarEng,
+		Logger:    logger,
+		Now:       cfg.Now,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init iam service: %w", err)
+	}
 
 	tenantRPC, err := tenant.NewRPCHandler(tenant.RPCHandlerConfig{
 		Service: tenantSvc,
@@ -596,6 +610,38 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 		cleanupOnErr(rt)
 		return nil, fmt.Errorf("helpdesk: register bulkio workers: %w", err)
 	}
+	bulkioSvc.RegisterEntity("helpdesk.ticket", bulkio.EntityRegistration{
+		ExportRows: func(ctx context.Context, tx pgx.Tx, _ txmanager.TxContext, _ string) ([]string, []map[string]string, error) {
+			rows, qErr := tx.Query(ctx, `
+				SELECT ticket_no, title, status, priority::text, COALESCE(currency_code, ''), COALESCE(estimated_cost_minor::text, ''), created_at::text
+				FROM helpdesk.tickets
+				WHERE deleted_at IS NULL
+				ORDER BY created_at DESC
+				LIMIT 5000`)
+			if qErr != nil {
+				return nil, nil, qErr
+			}
+			defer rows.Close()
+			headers := []string{"ticket_no", "title", "status", "priority", "currency_code", "estimated_cost_minor", "created_at"}
+			var out []map[string]string
+			for rows.Next() {
+				var ticketNo, title, status, priority, currency, costMinor, createdAt string
+				if err := rows.Scan(&ticketNo, &title, &status, &priority, &currency, &costMinor, &createdAt); err != nil {
+					return nil, nil, err
+				}
+				out = append(out, map[string]string{
+					"ticket_no":            ticketNo,
+					"title":                title,
+					"status":               status,
+					"priority":             priority,
+					"currency_code":        currency,
+					"estimated_cost_minor": costMinor,
+					"created_at":           createdAt,
+				})
+			}
+			return headers, out, rows.Err()
+		},
+	})
 	rt.BulkIO = bulkioSvc
 
 	bulkioRPC, err := bulkio.NewRPCHandler(bulkio.RPCHandlerConfig{
@@ -619,9 +665,17 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 	}
 	rt.Collab = collabSvc
 
+	var helpdeskSvc *Service
 	collabRPC, err := collab.NewRPCHandler(collab.RPCHandlerConfig{
 		Service: collabSvc,
-		Logger:  logger,
+		EntityAuthorizer: func(ctx context.Context, _ iam.Principal, entityType string, entityID uuid.UUID, _ string) error {
+			if entityType == "helpdesk.ticket" && helpdeskSvc != nil {
+				_, err := helpdeskSvc.GetTicket(ctx, &helpdeskv1.GetTicketRequest{Id: entityID.String()})
+				return err
+			}
+			return nil
+		},
+		Logger: logger,
 	})
 	if err != nil {
 		cleanupOnErr(rt)
@@ -665,7 +719,7 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 		return nil, fmt.Errorf("helpdesk: init reference registry: %w", err)
 	}
 
-	helpdeskSvc, err := NewService(ServiceConfig{
+	helpdeskSvc, err = NewService(ServiceConfig{
 		TxManager:   tm,
 		Cedar:       cedarEng,
 		Sequence:    seqSvc,
@@ -721,6 +775,7 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 		notifyRPC,
 		wfRPC,
 		adminRPC,
+		iamSvc,
 		tenantRPC,
 		webhookRPC,
 		customFieldRPC,
