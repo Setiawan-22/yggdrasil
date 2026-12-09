@@ -56,6 +56,8 @@ namespace Ygg {
         "core.customfield.read", "core.customfield.manage",
         "core.bulkio.read", "core.bulkio.manage",
         "core.collab.read", "core.collab.write", "core.collab.delete",
+        "core.report.read", "core.report.manage", "core.report.run",
+        "core.barcode.render",
         "core.admin.users.read", "core.admin.users.manage",
         "core.admin.roles.read", "core.admin.roles.manage",
         "core.admin.workflows.manage", "core.admin.config.manage",

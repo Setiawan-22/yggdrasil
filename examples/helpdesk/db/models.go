@@ -520,6 +520,39 @@ type CoreReferenceRegistry struct {
 	CreatedAt    pgtype.Timestamptz
 }
 
+type CoreReportDefinition struct {
+	ID             uuid.UUID
+	TenantID       uuid.NullUUID
+	ReportKey      string
+	Name           string
+	EntityType     pgtype.Text
+	DefinitionJson []byte
+	IsActive       bool
+	Version        int64
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+	CreatedBy      uuid.NullUUID
+	UpdatedBy      uuid.NullUUID
+	DeletedAt      pgtype.Timestamptz
+}
+
+type CoreReportRun struct {
+	ID                 uuid.UUID
+	TenantID           uuid.UUID
+	ReportDefinitionID uuid.UUID
+	OutputFormat       string
+	QueryParamsJson    []byte
+	OutputFileID       uuid.NullUUID
+	Status             string
+	ErrorMessage       pgtype.Text
+	TraceID            pgtype.Text
+	Version            int64
+	CreatedAt          pgtype.Timestamptz
+	UpdatedAt          pgtype.Timestamptz
+	CreatedBy          uuid.NullUUID
+	DeletedAt          pgtype.Timestamptz
+}
+
 type CoreRiverJob struct {
 	ID           int64
 	State        CoreRiverJobState

@@ -1,0 +1,254 @@
+syntax = "proto3";
+
+package ygg.report.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message ReportDefinition {
+  string id = 1;
+  string tenant_id = 2;
+  string report_key = 3;
+  string name = 4;
+  string entity_type = 5;
+  string definition_json = 6;
+  bool is_active = 7;
+  int64 version = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message ReportRun {
+  string id = 1;
+  string tenant_id = 2;
+  string report_definition_id = 3;
+  string output_format = 4;
+  string query_params_json = 5;
+  string output_file_id = 6;
+  string status = 7;
+  string error_message = 8;
+  string trace_id = 9;
+  int64 version = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message ListReportDefinitionsRequest {
+  string entity_type = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.max_len = 128
+  ];
+  optional bool active_only = 2;
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListReportDefinitionsResponse {
+  repeated ReportDefinition items = 1;
+}
+
+message GetReportDefinitionRequest {
+  string id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string report_key = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  optional bool active_only = 3;
+}
+
+message GetReportDefinitionResponse {
+  ReportDefinition definition = 1;
+}
+
+message UpsertReportDefinitionRequest {
+  string report_key = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+      pattern: "^[a-z0-9][a-z0-9._-]*$"
+    }
+  ];
+  string name = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 200
+    }
+  ];
+  string entity_type = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.max_len = 128
+  ];
+  string definition_json = 4 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 524288
+    }
+  ];
+  bool is_active = 5;
+}
+
+message UpsertReportDefinitionResponse {
+  ReportDefinition definition = 1;
+}
+
+message DeleteReportDefinitionRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message DeleteReportDefinitionResponse {
+  bool deleted = 1;
+}
+
+message RunReportRequest {
+  string report_definition_id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string report_key = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string output_format = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "pdf",
+        "xlsx",
+        "csv"
+      ]
+    }
+  ];
+  string query_params_json = 4 [(buf.validate.field).string.max_len = 32768];
+  bool async = 5;
+}
+
+message RunReportResponse {
+  ReportRun run = 1;
+  bytes inline_content = 2;
+  string content_type = 3;
+  string filename = 4;
+}
+
+message GetReportRunRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message GetReportRunResponse {
+  ReportRun run = 1;
+}
+
+message ListReportRunsRequest {
+  string report_definition_id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string status = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      in: [
+        "queued",
+        "running",
+        "completed",
+        "failed"
+      ]
+    }
+  ];
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListReportRunsResponse {
+  repeated ReportRun items = 1;
+}
+
+message RenderBarcodeRequest {
+  string format = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "code128",
+        "ean13",
+        "ean8",
+        "code39",
+        "qr",
+        "datamatrix"
+      ]
+    }
+  ];
+  string content = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 1
+      max_len: 4096
+    }
+  ];
+  string output = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "svg",
+        "png"
+      ]
+    }
+  ];
+  int32 width = 4 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 4096
+  }];
+  int32 height = 5 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 4096
+  }];
+  int32 margin = 6 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 256
+  }];
+}
+
+message RenderBarcodeResponse {
+  bytes data = 1;
+  string content_type = 2;
+}
+
+service ReportService {
+  rpc ListReportDefinitions(ListReportDefinitionsRequest) returns (ListReportDefinitionsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc GetReportDefinition(GetReportDefinitionRequest) returns (GetReportDefinitionResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc UpsertReportDefinition(UpsertReportDefinitionRequest) returns (UpsertReportDefinitionResponse);
+  rpc DeleteReportDefinition(DeleteReportDefinitionRequest) returns (DeleteReportDefinitionResponse);
+  rpc RunReport(RunReportRequest) returns (RunReportResponse);
+  rpc GetReportRun(GetReportRunRequest) returns (GetReportRunResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ListReportRuns(ListReportRunsRequest) returns (ListReportRunsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc RenderBarcode(RenderBarcodeRequest) returns (RenderBarcodeResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
