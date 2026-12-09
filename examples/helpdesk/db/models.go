@@ -251,6 +251,29 @@ type CoreAuthToken struct {
 	CreatedBy  uuid.NullUUID
 }
 
+type CoreBulkJob struct {
+	ID               uuid.UUID
+	TenantID         uuid.UUID
+	JobKind          string
+	EntityType       string
+	Format           string
+	SourceFileID     uuid.NullUUID
+	ResultFileID     uuid.NullUUID
+	DryRun           bool
+	Status           string
+	TotalRows        int32
+	ProcessedRows    int32
+	SuccessRows      int32
+	ErrorRows        int32
+	ErrorSummaryJson []byte
+	TraceID          pgtype.Text
+	Version          int64
+	CreatedAt        pgtype.Timestamptz
+	UpdatedAt        pgtype.Timestamptz
+	CreatedBy        uuid.NullUUID
+	DeletedAt        pgtype.Timestamptz
+}
+
 type CoreCedarPolicy struct {
 	ID          uuid.UUID
 	TenantID    uuid.NullUUID
@@ -275,6 +298,26 @@ type CoreClusterLease struct {
 	ExpiresAt    pgtype.Timestamptz
 }
 
+type CoreCustomFieldDefinition struct {
+	ID           uuid.UUID
+	TenantID     uuid.UUID
+	EntityType   string
+	FieldKey     string
+	Label        string
+	I18nKey      pgtype.Text
+	FieldType    string
+	OptionsJson  []byte
+	IsRequired   bool
+	DisplayOrder int32
+	IsActive     bool
+	Version      int64
+	CreatedAt    pgtype.Timestamptz
+	UpdatedAt    pgtype.Timestamptz
+	CreatedBy    uuid.NullUUID
+	UpdatedBy    uuid.NullUUID
+	DeletedAt    pgtype.Timestamptz
+}
+
 type CoreDynamicConfig struct {
 	ID            uuid.UUID
 	TenantID      uuid.NullUUID
@@ -292,21 +335,72 @@ type CoreDynamicConfig struct {
 	DeletedAt     pgtype.Timestamptz
 }
 
+type CoreEntityActivity struct {
+	ID                uuid.UUID
+	TenantID          uuid.UUID
+	EntityType        string
+	EntityID          uuid.UUID
+	ActorMembershipID uuid.NullUUID
+	ActivityType      string
+	Summary           string
+	MetadataJson      []byte
+	TraceID           pgtype.Text
+	Version           int64
+	CreatedAt         pgtype.Timestamptz
+	UpdatedAt         pgtype.Timestamptz
+	DeletedAt         pgtype.Timestamptz
+}
+
+type CoreEntityAttachment struct {
+	ID                     uuid.UUID
+	TenantID               uuid.UUID
+	EntityType             string
+	EntityID               uuid.UUID
+	FileID                 uuid.UUID
+	UploadedByMembershipID uuid.UUID
+	Version                int64
+	CreatedAt              pgtype.Timestamptz
+	UpdatedAt              pgtype.Timestamptz
+	CreatedBy              uuid.NullUUID
+	UpdatedBy              uuid.NullUUID
+	DeletedAt              pgtype.Timestamptz
+}
+
+type CoreEntityComment struct {
+	ID                 uuid.UUID
+	TenantID           uuid.UUID
+	EntityType         string
+	EntityID           uuid.UUID
+	ParentCommentID    uuid.NullUUID
+	AuthorMembershipID uuid.UUID
+	Body               string
+	IsInternal         bool
+	Version            int64
+	CreatedAt          pgtype.Timestamptz
+	UpdatedAt          pgtype.Timestamptz
+	CreatedBy          uuid.NullUUID
+	UpdatedBy          uuid.NullUUID
+	DeletedAt          pgtype.Timestamptz
+}
+
 type CoreFile struct {
-	ID            uuid.UUID
-	TenantID      uuid.UUID
-	StorageDriver string
-	ObjectKey     string
-	Filename      string
-	MimeType      string
-	SizeBytes     int64
-	Sha256        string
-	Version       int64
-	CreatedAt     pgtype.Timestamptz
-	UpdatedAt     pgtype.Timestamptz
-	CreatedBy     uuid.NullUUID
-	UpdatedBy     uuid.NullUUID
-	DeletedAt     pgtype.Timestamptz
+	ID                 uuid.UUID
+	TenantID           uuid.UUID
+	StorageDriver      string
+	ObjectKey          string
+	Filename           string
+	MimeType           string
+	SizeBytes          int64
+	Sha256             string
+	Version            int64
+	CreatedAt          pgtype.Timestamptz
+	UpdatedAt          pgtype.Timestamptz
+	CreatedBy          uuid.NullUUID
+	UpdatedBy          uuid.NullUUID
+	DeletedAt          pgtype.Timestamptz
+	ScanStatus         string
+	ScannedAt          pgtype.Timestamptz
+	ThumbnailObjectKey pgtype.Text
 }
 
 type CoreGroup struct {

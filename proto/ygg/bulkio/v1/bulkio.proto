@@ -1,0 +1,136 @@
+syntax = "proto3";
+
+package ygg.bulkio.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message BulkRowError {
+  int32 row_number = 1;
+  string field = 2;
+  string code = 3;
+  string i18n_key = 4;
+  string message = 5;
+}
+
+message BulkJob {
+  string id = 1;
+  string tenant_id = 2;
+  string job_kind = 3;
+  string entity_type = 4;
+  string format = 5;
+  string source_file_id = 6;
+  string result_file_id = 7;
+  bool dry_run = 8;
+  string status = 9;
+  int32 total_rows = 10;
+  int32 processed_rows = 11;
+  int32 success_rows = 12;
+  int32 error_rows = 13;
+  repeated BulkRowError sample_errors = 14;
+  string trace_id = 15;
+  int64 version = 16;
+  google.protobuf.Timestamp created_at = 17;
+  google.protobuf.Timestamp updated_at = 18;
+}
+
+message StartImportRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string format = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "csv",
+        "xlsx"
+      ]
+    }
+  ];
+  string source_file_id = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  bool dry_run = 4;
+}
+
+message StartImportResponse {
+  BulkJob job = 1;
+}
+
+message StartExportRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string format = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "csv",
+        "xlsx"
+      ]
+    }
+  ];
+  string filter_json = 3 [(buf.validate.field).string.max_len = 16384];
+}
+
+message StartExportResponse {
+  BulkJob job = 1;
+}
+
+message GetBulkJobRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message GetBulkJobResponse {
+  BulkJob job = 1;
+}
+
+message ListBulkJobsRequest {
+  string entity_type = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.max_len = 128
+  ];
+  string status = 2 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string = {
+      in: [
+        "queued",
+        "running",
+        "completed",
+        "completed_with_errors",
+        "failed"
+      ]
+    }
+  ];
+  int32 limit = 3 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListBulkJobsResponse {
+  repeated BulkJob items = 1;
+}
+
+service BulkIOService {
+  rpc StartImport(StartImportRequest) returns (StartImportResponse);
+  rpc StartExport(StartExportRequest) returns (StartExportResponse);
+  rpc GetBulkJob(GetBulkJobRequest) returns (GetBulkJobResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ListBulkJobs(ListBulkJobsRequest) returns (ListBulkJobsResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+}
