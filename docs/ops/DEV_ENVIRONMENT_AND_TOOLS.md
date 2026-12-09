@@ -28,7 +28,7 @@ Dokumen ini menjadi acuan bagi **Setup Agent** maupun developer untuk memeriksa,
 
 | Nama | Status / Peran | Target Pengguna | Catatan |
 |---|---|---|---|
-| **RunBay MCP** | Terpasang | Semua Agent | **Wajib diprioritaskan** untuk menjalankan server dev, build, test lokal, dan skrip PowerShell (`list_apps`, `run_action`, `run_once`, `read_output`, `stop_run`) agar log & lifecycle proses selalu terlihat dan bisa dikontrol di GUI RunBay. |
+| **RunBay MCP** | Terpasang | Semua Agent | **WAJIB untuk semua aktivitas terminal** (server dev, build, codegen, test lokal, skrip PowerShell, & pemantauan CI) melalui `run_action` / `run_once` agar cukup klik ulang di GUI RunBay dan hemat token. Agent/subagent fokus tulis & edit kode saja. |
 | **VectorCraft MCP** | Terpasang | Logo / Brand Agent | Membuat & mengekspor aset vektor logo/brand (`design/brand/`) dengan live preview via `vectorcraft --control 7979` atau mode headless. |
 | **Figcraft MCP** | Terpasang | Assistant & UI Agent | Membaca desain dari `design/mockup/Ui.figcraft` untuk ekstraksi design token & layout. |
 | **Context7** | Terpasang | Semua Agent | Menarik dokumentasi versi terbaru (`Svelte 5`, `Tailwind v4`, `Bits UI`, `ConnectRPC`, `cedar-go`, `River`, `Tauri v2`). |
