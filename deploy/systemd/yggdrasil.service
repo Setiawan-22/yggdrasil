@@ -1,0 +1,23 @@
+[Unit]
+Description=Yggdrasil Engine Application Server
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=yggdrasil
+Group=yggdrasil
+WorkingDirectory=/opt/yggdrasil
+EnvironmentFile=/etc/yggdrasil/yggdrasil.env
+ExecStart=/usr/local/bin/ygg-server
+Restart=on-failure
+RestartSec=3s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/yggdrasil
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
