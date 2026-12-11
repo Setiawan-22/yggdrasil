@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package ygg.backup.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message BackupSchedule {
+  string id = 1;
+  string name = 2;
+  string cron_expr = 3;
+  int32 retention_count = 4;
+  string storage_prefix = 5;
+  bool include_globals = 6;
+  bool is_active = 7;
+  int64 version = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message BackupRun {
+  string id = 1;
+  string schedule_id = 2;
+  string trigger_kind = 3;
+  string status = 4;
+  string object_key = 5;
+  int64 size_bytes = 6;
+  string sha256_checksum = 7;
+  string pg_version = 8;
+  google.protobuf.Timestamp started_at = 9;
+  google.protobuf.Timestamp finished_at = 10;
+  string error_message = 11;
+  int64 version = 12;
+  google.protobuf.Timestamp created_at = 13;
+}
+
+message UpsertBackupScheduleRequest {
+  string name = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 64
+      pattern: "^[a-zA-Z0-9._-]+$"
+    }
+  ];
+  string cron_expr = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 5
+      max_len: 64
+    }
+  ];
+  int32 retention_count = 3 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 365
+  }];
+  string storage_prefix = 4 [(buf.validate.field).string = {max_len: 256}];
+  bool include_globals = 5;
+  bool is_active = 6;
+}
+
+message UpsertBackupScheduleResponse {
+  BackupSchedule schedule = 1;
+}
+
+message ListBackupSchedulesRequest {}
+
+message ListBackupSchedulesResponse {
+  repeated BackupSchedule items = 1;
+}
+
+message TriggerBackupRequest {
+  string schedule_id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message TriggerBackupResponse {
+  BackupRun run = 1;
+}
+
+message ListBackupRunsRequest {
+  string status = 1 [(buf.validate.field).string = {max_len: 32}];
+  int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListBackupRunsResponse {
+  repeated BackupRun items = 1;
+}
+
+message RestoreBackupRequest {
+  string run_id = 1 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
+  string object_key = 2 [(buf.validate.field).string = {max_len: 512}];
+  string expected_sha256 = 3 [(buf.validate.field).string = {max_len: 64}];
+  bool confirm = 4;
+}
+
+message RestoreBackupResponse {
+  bool restored = 1;
+  string verified_sha256 = 2;
+}
+
+service BackupService {
+  rpc UpsertBackupSchedule(UpsertBackupScheduleRequest) returns (UpsertBackupScheduleResponse);
+  rpc ListBackupSchedules(ListBackupSchedulesRequest) returns (ListBackupSchedulesResponse);
+  rpc TriggerBackup(TriggerBackupRequest) returns (TriggerBackupResponse);
+  rpc ListBackupRuns(ListBackupRunsRequest) returns (ListBackupRunsResponse);
+  rpc RestoreBackup(RestoreBackupRequest) returns (RestoreBackupResponse);
+}

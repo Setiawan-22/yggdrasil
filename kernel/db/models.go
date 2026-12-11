@@ -205,6 +205,40 @@ type CoreAuthToken struct {
 	CreatedBy  uuid.NullUUID
 }
 
+type CoreBackupRun struct {
+	ID             uuid.UUID
+	ScheduleID     uuid.NullUUID
+	TriggerKind    string
+	Status         string
+	ObjectKey      string
+	SizeBytes      int64
+	Sha256Checksum string
+	PgVersion      string
+	StartedAt      pgtype.Timestamptz
+	FinishedAt     pgtype.Timestamptz
+	ErrorMessage   pgtype.Text
+	Version        int64
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+	TriggeredBy    uuid.NullUUID
+}
+
+type CoreBackupSchedule struct {
+	ID             uuid.UUID
+	Name           string
+	CronExpr       string
+	RetentionCount int32
+	StoragePrefix  string
+	IncludeGlobals bool
+	IsActive       bool
+	Version        int64
+	CreatedAt      pgtype.Timestamptz
+	UpdatedAt      pgtype.Timestamptz
+	CreatedBy      uuid.NullUUID
+	UpdatedBy      uuid.NullUUID
+	DeletedAt      pgtype.Timestamptz
+}
+
 type CoreBulkJob struct {
 	ID               uuid.UUID
 	TenantID         uuid.UUID
@@ -365,6 +399,22 @@ type CoreErasureRequest struct {
 	CreatedAt    pgtype.Timestamptz
 	UpdatedAt    pgtype.Timestamptz
 	DeletedAt    pgtype.Timestamptz
+}
+
+type CoreExternalModule struct {
+	ID                   uuid.UUID
+	ModuleKey            string
+	DisplayName          string
+	EndpointUrl          string
+	Capabilities         []string
+	AuthSecretCiphertext []byte
+	Status               string
+	LastHealthAt         pgtype.Timestamptz
+	LastHealthError      pgtype.Text
+	Version              int64
+	CreatedAt            pgtype.Timestamptz
+	UpdatedAt            pgtype.Timestamptz
+	DeletedAt            pgtype.Timestamptz
 }
 
 type CoreFile struct {

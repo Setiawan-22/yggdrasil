@@ -117,6 +117,8 @@ permit (
         Ygg::Action::"core.iam.impersonate",
         Ygg::Action::"core.privacy.read",
         Ygg::Action::"core.privacy.manage",
+        Ygg::Action::"core.admin.backup.manage",
+        Ygg::Action::"core.admin.module.manage",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.iam.api_keys.read",
         Ygg::Action::"core.iam.api_keys.manage",
@@ -178,7 +180,9 @@ permit (
     principal is Ygg::User,
     action in [
         Ygg::Action::"core.tenant.provision",
-        Ygg::Action::"core.tenant.manage"
+        Ygg::Action::"core.tenant.manage",
+        Ygg::Action::"core.admin.backup.manage",
+        Ygg::Action::"core.admin.module.manage"
     ],
     resource is Ygg::Tenant
 ) when {
@@ -221,6 +225,8 @@ permit (
         Ygg::Action::"core.iam.impersonate",
         Ygg::Action::"core.privacy.read",
         Ygg::Action::"core.privacy.manage",
+        Ygg::Action::"core.admin.backup.manage",
+        Ygg::Action::"core.admin.module.manage",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.users.manage",
@@ -247,6 +253,8 @@ permit (
     action in [
         Ygg::Action::"core.tenant.provision",
         Ygg::Action::"core.tenant.manage",
+        Ygg::Action::"core.admin.backup.manage",
+        Ygg::Action::"core.admin.module.manage",
         Ygg::Action::"core.tenant.quota.read",
         Ygg::Action::"core.tenant.quota.manage",
         Ygg::Action::"core.iam.api_keys.read",
@@ -266,6 +274,8 @@ permit (
         Ygg::Action::"core.barcode.render",
         Ygg::Action::"core.privacy.read",
         Ygg::Action::"core.privacy.manage",
+        Ygg::Action::"core.admin.backup.manage",
+        Ygg::Action::"core.admin.module.manage",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.users.manage",
@@ -308,10 +318,14 @@ forbid (
         Ygg::Action::"core.iam.impersonate",
         Ygg::Action::"core.privacy.read",
         Ygg::Action::"core.privacy.manage",
+        Ygg::Action::"core.admin.backup.manage",
+        Ygg::Action::"core.admin.module.manage",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.iam.api_keys.manage",
         Ygg::Action::"core.tenant.provision",
         Ygg::Action::"core.tenant.manage",
+        Ygg::Action::"core.admin.backup.manage",
+        Ygg::Action::"core.admin.module.manage",
         Ygg::Action::"iam.password.change",
         Ygg::Action::"core.admin.users.manage",
         Ygg::Action::"core.admin.roles.manage"
