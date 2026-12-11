@@ -115,6 +115,8 @@ permit (
     principal is Ygg::User,
     action in [
         Ygg::Action::"core.iam.impersonate",
+        Ygg::Action::"core.privacy.read",
+        Ygg::Action::"core.privacy.manage",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.iam.api_keys.read",
         Ygg::Action::"core.iam.api_keys.manage",
@@ -140,6 +142,8 @@ permit (
         Ygg::Action::"core.admin.workflows.manage",
         Ygg::Action::"core.admin.config.manage",
         Ygg::Action::"core.admin.audit.read",
+        Ygg::Action::"core.privacy.read",
+        Ygg::Action::"core.privacy.manage",
         Ygg::Action::"core.admin.jobs.manage"
     ],
     resource is Ygg::Tenant
@@ -200,6 +204,7 @@ permit (
         Ygg::Action::"core.report.manage",
         Ygg::Action::"core.report.run",
         Ygg::Action::"core.barcode.render",
+        Ygg::Action::"core.privacy.read",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.audit.read"
     ],
@@ -214,6 +219,8 @@ permit (
     principal is Ygg::User,
     action in [
         Ygg::Action::"core.iam.impersonate",
+        Ygg::Action::"core.privacy.read",
+        Ygg::Action::"core.privacy.manage",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.users.manage",
@@ -222,6 +229,8 @@ permit (
         Ygg::Action::"core.admin.workflows.manage",
         Ygg::Action::"core.admin.config.manage",
         Ygg::Action::"core.admin.audit.read",
+        Ygg::Action::"core.privacy.read",
+        Ygg::Action::"core.privacy.manage",
         Ygg::Action::"core.admin.jobs.manage"
     ],
     resource is Ygg::OrgUnit
@@ -255,6 +264,8 @@ permit (
         Ygg::Action::"core.report.manage",
         Ygg::Action::"core.report.run",
         Ygg::Action::"core.barcode.render",
+        Ygg::Action::"core.privacy.read",
+        Ygg::Action::"core.privacy.manage",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.admin.users.read",
         Ygg::Action::"core.admin.users.manage",
@@ -263,6 +274,8 @@ permit (
         Ygg::Action::"core.admin.workflows.manage",
         Ygg::Action::"core.admin.config.manage",
         Ygg::Action::"core.admin.audit.read",
+        Ygg::Action::"core.privacy.read",
+        Ygg::Action::"core.privacy.manage",
         Ygg::Action::"core.admin.jobs.manage"
     ],
     resource is Ygg::Tenant
@@ -293,6 +306,8 @@ forbid (
     principal is Ygg::User,
     action in [
         Ygg::Action::"core.iam.impersonate",
+        Ygg::Action::"core.privacy.read",
+        Ygg::Action::"core.privacy.manage",
         Ygg::Action::"core.iam.sessions.manage",
         Ygg::Action::"core.iam.api_keys.manage",
         Ygg::Action::"core.tenant.provision",

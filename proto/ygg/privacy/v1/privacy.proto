@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package ygg.privacy.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message RetentionPolicy {
+  string id = 1;
+  string tenant_id = 2;
+  string entity_type = 3;
+  int32 retention_days = 4;
+  string action = 5;
+  bool is_active = 6;
+  int64 version = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message ErasureRequest {
+  string id = 1;
+  string tenant_id = 2;
+  string subject_type = 3;
+  string subject_id = 4;
+  string reason = 5;
+  string status = 6;
+  string requested_by = 7;
+  string approved_by = 8;
+  google.protobuf.Timestamp completed_at = 9;
+  string error_message = 10;
+  int64 version = 11;
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+}
+
+message UpsertRetentionPolicyRequest {
+  string entity_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+      pattern: "^[a-z][a-z0-9._-]+$"
+    }
+  ];
+  int32 retention_days = 2 [(buf.validate.field).int32 = {
+    gte: 1
+    lte: 36500
+  }];
+  string action = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "anonymize",
+        "soft_delete",
+        "purge",
+        "crypto_shred"
+      ]
+    }
+  ];
+  bool is_active = 4;
+}
+
+message UpsertRetentionPolicyResponse {
+  RetentionPolicy policy = 1;
+}
+
+message ListRetentionPoliciesRequest {}
+
+message ListRetentionPoliciesResponse {
+  repeated RetentionPolicy items = 1;
+}
+
+message RequestErasureRequest {
+  string subject_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 64
+      pattern: "^[a-z][a-z0-9._-]+$"
+    }
+  ];
+  string subject_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string reason = 3 [(buf.validate.field).string = {max_len: 1000}];
+}
+
+message RequestErasureResponse {
+  ErasureRequest request = 1;
+}
+
+message ApproveErasureRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message ApproveErasureResponse {
+  ErasureRequest request = 1;
+}
+
+message ListErasureRequestsRequest {
+  string status = 1 [(buf.validate.field).string = {max_len: 32}];
+  int32 limit = 2 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 200
+  }];
+}
+
+message ListErasureRequestsResponse {
+  repeated ErasureRequest items = 1;
+}
+
+message CryptoShredSubjectRequest {
+  string subject_type = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 64
+      pattern: "^[a-z][a-z0-9._-]+$"
+    }
+  ];
+  string subject_id = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message CryptoShredSubjectResponse {
+  bool shredded = 1;
+  google.protobuf.Timestamp shredded_at = 2;
+}
+
+service PrivacyService {
+  rpc UpsertRetentionPolicy(UpsertRetentionPolicyRequest) returns (UpsertRetentionPolicyResponse);
+  rpc ListRetentionPolicies(ListRetentionPoliciesRequest) returns (ListRetentionPoliciesResponse);
+  rpc RequestErasure(RequestErasureRequest) returns (RequestErasureResponse);
+  rpc ApproveErasure(ApproveErasureRequest) returns (ApproveErasureResponse);
+  rpc ListErasureRequests(ListErasureRequestsRequest) returns (ListErasureRequestsResponse);
+  rpc CryptoShredSubject(CryptoShredSubjectRequest) returns (CryptoShredSubjectResponse);
+}
