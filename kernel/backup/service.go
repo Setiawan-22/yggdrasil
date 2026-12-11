@@ -409,6 +409,7 @@ func (s *Service) RestoreBackup(ctx context.Context, traceID string, actorID, ru
 			run, err := q.GetBackupRunByID(ctx, runID)
 			if err != nil {
 				if errors.Is(err, pgx.ErrNoRows) {
+					s.logger.WarnContext(ctx, "restore backup run not found", "run_id", runID.String())
 					return errcontract.NotFound("err.backup.run_not_found").WithCause(err)
 				}
 				return err
@@ -437,6 +438,7 @@ func (s *Service) RestoreBackup(ctx context.Context, traceID string, actorID, ru
 	}
 	rc, err := s.storage.Get(ctx, resolvedKey)
 	if err != nil {
+		s.logger.WarnContext(ctx, "restore backup archive not found", "run_id", runID.String(), "object_key", resolvedKey, "error", err)
 		return "", errcontract.NotFound("err.backup.archive_not_found").WithCause(fmt.Errorf("key=%s: %w", resolvedKey, err))
 	}
 	defer func() { _ = rc.Close() }()

@@ -3,6 +3,7 @@ package backup_test
 import (
 	"context"
 	"io"
+	"log/slog"
 	"net/http/httptest"
 	"os"
 	"strings"
@@ -54,7 +55,8 @@ func TestBackupScheduleRunChecksumRetentionRestoreAndRBAC(t *testing.T) {
 	defer cancel()
 
 	env := testkit.NewEnv(t)
-	logger := obs.NewLogger(io.Discard, 0)
+	logger := obs.NewLogger(os.Stderr, slog.LevelWarn)
+	_ = io.Discard
 
 	ten := testkit.CreateTenant(t, ctx, env)
 	sysCtx := txmanager.TxContext{
