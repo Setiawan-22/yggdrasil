@@ -346,7 +346,7 @@ func (s *Service) ExecuteRun(ctx context.Context, traceID string, runID, schedul
 		return db.CoreBackupRun{}, hashErr
 	}
 
-	objectKey := fmt.Sprintf("%s/%s-%s.dump", prefix, s.nowFn().UTC().Format("20060102-150405"), runID.String()[:8])
+	objectKey := fmt.Sprintf("%s/%s-%s.dump", prefix, s.nowFn().UTC().Format("20060102-150405"), runID.String())
 	if err := storage.ValidateObjectKey(objectKey); err != nil {
 		_ = s.failRun(ctx, traceID, runID, err.Error())
 		return db.CoreBackupRun{}, err
