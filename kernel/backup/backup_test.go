@@ -216,11 +216,12 @@ func TestBackupScheduleRunChecksumRetentionRestoreAndRBAC(t *testing.T) {
 		t.Fatalf("unexpected completed run metadata: %+v", latestRun)
 	}
 
-	// Wait for retention pruning to keep only 1 run.
+	// Wait for retention pruning to keep only 1 run and re-read latestRun.
 	pruneDeadline := time.Now().Add(3 * time.Second)
 	for time.Now().Before(pruneDeadline) {
 		runsResp, rErr := bkpClient.ListBackupRuns(withBearer(tokSuper), &backupv1.ListBackupRunsRequest{})
 		if rErr == nil && len(runsResp.GetItems()) == 1 {
+			latestRun = runsResp.GetItems()[0]
 			break
 		}
 		time.Sleep(50 * time.Millisecond)
