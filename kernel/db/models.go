@@ -272,6 +272,19 @@ type CoreCustomFieldDefinition struct {
 	DeletedAt    pgtype.Timestamptz
 }
 
+type CoreDataRetentionPolicy struct {
+	ID            uuid.UUID
+	TenantID      uuid.UUID
+	EntityType    string
+	RetentionDays int32
+	Action        string
+	IsActive      bool
+	Version       int64
+	CreatedAt     pgtype.Timestamptz
+	UpdatedAt     pgtype.Timestamptz
+	DeletedAt     pgtype.Timestamptz
+}
+
 type CoreDynamicConfig struct {
 	ID            uuid.UUID
 	TenantID      uuid.NullUUID
@@ -335,6 +348,23 @@ type CoreEntityComment struct {
 	CreatedBy          uuid.NullUUID
 	UpdatedBy          uuid.NullUUID
 	DeletedAt          pgtype.Timestamptz
+}
+
+type CoreErasureRequest struct {
+	ID           uuid.UUID
+	TenantID     uuid.UUID
+	SubjectType  string
+	SubjectID    uuid.UUID
+	Reason       string
+	Status       string
+	RequestedBy  uuid.NullUUID
+	ApprovedBy   uuid.NullUUID
+	CompletedAt  pgtype.Timestamptz
+	ErrorMessage pgtype.Text
+	Version      int64
+	CreatedAt    pgtype.Timestamptz
+	UpdatedAt    pgtype.Timestamptz
+	DeletedAt    pgtype.Timestamptz
 }
 
 type CoreFile struct {
@@ -461,6 +491,21 @@ type CorePermission struct {
 	Action      string
 	Description string
 	CreatedAt   pgtype.Timestamptz
+}
+
+type CorePiiKeyRing struct {
+	ID                   uuid.UUID
+	TenantID             uuid.UUID
+	SubjectType          string
+	SubjectID            uuid.UUID
+	KeyVersion           int32
+	WrappedDekCiphertext []byte
+	DekNonce             []byte
+	ShreddedAt           pgtype.Timestamptz
+	Version              int64
+	CreatedAt            pgtype.Timestamptz
+	UpdatedAt            pgtype.Timestamptz
+	DeletedAt            pgtype.Timestamptz
 }
 
 type CoreReferenceRegistry struct {
