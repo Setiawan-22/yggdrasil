@@ -490,10 +490,11 @@ func (s *Service) pruneOldRuns(ctx context.Context, traceID string, keepCount in
 		return err
 	}
 	for _, r := range toDelete {
-		_ = s.storage.Delete(ctx, r.ObjectKey)
-		_ = s.txManager.WithinSystemTx(ctx, traceID, systemActorID, func(tx pgx.Tx) error {
+		if dErr := s.txManager.WithinSystemTx(ctx, traceID, systemActorID, func(tx pgx.Tx) error {
 			return db.New(tx).DeleteBackupRun(ctx, r.ID)
-		})
+		}); dErr == nil {
+			_ = s.storage.Delete(ctx, r.ObjectKey)
+		}
 	}
 	return nil
 }

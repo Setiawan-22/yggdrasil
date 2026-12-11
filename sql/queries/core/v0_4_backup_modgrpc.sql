@@ -108,7 +108,7 @@ LIMIT 1;
 SELECT *
 FROM core.backup_runs
 WHERE (sqlc.arg(status_filter)::text = '' OR status = sqlc.arg(status_filter)::text)
-ORDER BY created_at DESC
+ORDER BY created_at DESC, id DESC
 LIMIT sqlc.arg(row_limit);
 
 -- name: ListCompletedBackupRunsOldest :many
@@ -116,7 +116,7 @@ SELECT *
 FROM core.backup_runs
 WHERE status = 'completed'
   AND object_key <> ''
-ORDER BY created_at DESC
+ORDER BY created_at DESC, id DESC
 OFFSET sqlc.arg(keep_count);
 
 -- name: DeleteBackupRun :exec

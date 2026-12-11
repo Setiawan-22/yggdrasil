@@ -289,7 +289,7 @@ const listBackupRuns = `-- name: ListBackupRuns :many
 SELECT id, schedule_id, trigger_kind, status, object_key, size_bytes, sha256_checksum, pg_version, started_at, finished_at, error_message, version, created_at, updated_at, triggered_by
 FROM core.backup_runs
 WHERE ($1::text = '' OR status = $1::text)
-ORDER BY created_at DESC
+ORDER BY created_at DESC, id DESC
 LIMIT $2
 `
 
@@ -380,7 +380,7 @@ SELECT id, schedule_id, trigger_kind, status, object_key, size_bytes, sha256_che
 FROM core.backup_runs
 WHERE status = 'completed'
   AND object_key <> ''
-ORDER BY created_at DESC
+ORDER BY created_at DESC, id DESC
 OFFSET $1
 `
 
