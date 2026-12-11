@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package ygg.modgrpc.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+message ExternalModule {
+  string id = 1;
+  string module_key = 2;
+  string display_name = 3;
+  string endpoint_url = 4;
+  repeated string capabilities = 5;
+  string status = 6;
+  google.protobuf.Timestamp last_health_at = 7;
+  string last_health_error = 8;
+  int64 version = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message RegisterExternalModuleRequest {
+  string module_key = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 64
+      pattern: "^[a-z][a-z0-9._-]+$"
+    }
+  ];
+  string display_name = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 2
+      max_len: 128
+    }
+  ];
+  string endpoint_url = 3 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      min_len: 8
+      max_len: 512
+    }
+  ];
+  repeated string capabilities = 4;
+  string auth_secret = 5 [(buf.validate.field).string = {max_len: 512}];
+}
+
+message RegisterExternalModuleResponse {
+  ExternalModule module = 1;
+}
+
+message ListExternalModulesRequest {}
+
+message ListExternalModulesResponse {
+  repeated ExternalModule items = 1;
+}
+
+message CheckModuleHealthRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+}
+
+message CheckModuleHealthResponse {
+  ExternalModule module = 1;
+  bool healthy = 2;
+}
+
+message SetModuleStatusRequest {
+  string id = 1 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string.uuid = true
+  ];
+  string status = 2 [
+    (buf.validate.field).required = true,
+    (buf.validate.field).string = {
+      in: [
+        "active",
+        "disabled"
+      ]
+    }
+  ];
+}
+
+message SetModuleStatusResponse {
+  ExternalModule module = 1;
+}
+
+service ModuleRegistryService {
+  rpc RegisterExternalModule(RegisterExternalModuleRequest) returns (RegisterExternalModuleResponse);
+  rpc ListExternalModules(ListExternalModulesRequest) returns (ListExternalModulesResponse);
+  rpc CheckModuleHealth(CheckModuleHealthRequest) returns (CheckModuleHealthResponse);
+  rpc SetModuleStatus(SetModuleStatusRequest) returns (SetModuleStatusResponse);
+}
