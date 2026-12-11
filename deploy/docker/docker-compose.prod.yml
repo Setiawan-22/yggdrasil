@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ygg_migrator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-yggdrasil}
+    volumes:
+      - ygg_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ygg_migrator} -d ${POSTGRES_DB:-yggdrasil}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  yggdrasil:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      YGG_LISTEN_ADDR: ":8080"
+      YGG_DATABASE_URL: ${YGG_DATABASE_URL:?set YGG_DATABASE_URL}
+      YGG_JWT_SECRET: ${YGG_JWT_SECRET:?set YGG_JWT_SECRET}
+      YGG_VAULT_MASTER_KEY: ${YGG_VAULT_MASTER_KEY:?set YGG_VAULT_MASTER_KEY}
+      YGG_ALLOWED_ORIGINS: ${YGG_ALLOWED_ORIGINS:-http://localhost:8080}
+      YGG_STORAGE_DIR: /var/lib/yggdrasil/storage
+    volumes:
+      - ygg_storage:/var/lib/yggdrasil/storage
+
+volumes:
+  ygg_pgdata:
+  ygg_storage:

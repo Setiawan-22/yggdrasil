@@ -57,6 +57,8 @@
     { href: "/admin/webhooks", icon: "key", key: "admin.nav.webhooks", action: "core.webhook.read" },
     { href: "/admin/custom-fields", icon: "layers", key: "admin.nav.custom_fields", action: "core.customfield.read" },
     { href: "/admin/reports", icon: "printer", key: "admin.nav.reports", action: "core.report.read" },
+    { href: "/admin/backups", icon: "database", key: "admin.nav.backups", action: "core.admin.backup.manage" },
+    { href: "/admin/privacy", icon: "lock", key: "admin.nav.privacy", action: "core.privacy.read" },
   ] as const;
 
   const isAdminRole = $derived(

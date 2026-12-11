@@ -22,6 +22,8 @@
     { href: "/admin/webhooks", icon: "key", key: "admin.nav.webhooks" },
     { href: "/admin/custom-fields", icon: "layers", key: "admin.nav.custom_fields" },
     { href: "/admin/reports", icon: "printer", key: "admin.nav.reports" },
+    { href: "/admin/backups", icon: "database", key: "admin.nav.backups" },
+    { href: "/admin/privacy", icon: "lock", key: "admin.nav.privacy" },
   ] as const;
 
   const activeLocale = $derived(authStore.locale);

@@ -20,6 +20,7 @@ import (
 	"github.com/Setiawan-22/yggdrasil/gen/go/helpdesk/v1"
 	"github.com/Setiawan-22/yggdrasil/kernel/admin"
 	"github.com/Setiawan-22/yggdrasil/kernel/app"
+	"github.com/Setiawan-22/yggdrasil/kernel/backup"
 	"github.com/Setiawan-22/yggdrasil/kernel/bulkio"
 	"github.com/Setiawan-22/yggdrasil/kernel/collab"
 	"github.com/Setiawan-22/yggdrasil/kernel/config"
@@ -27,9 +28,11 @@ import (
 	"github.com/Setiawan-22/yggdrasil/kernel/ha"
 	"github.com/Setiawan-22/yggdrasil/kernel/iam"
 	"github.com/Setiawan-22/yggdrasil/kernel/jobs"
+	"github.com/Setiawan-22/yggdrasil/kernel/modgrpc"
 	"github.com/Setiawan-22/yggdrasil/kernel/notify"
 	"github.com/Setiawan-22/yggdrasil/kernel/obs"
 	"github.com/Setiawan-22/yggdrasil/kernel/outbox"
+	"github.com/Setiawan-22/yggdrasil/kernel/privacy"
 	"github.com/Setiawan-22/yggdrasil/kernel/realtime"
 	"github.com/Setiawan-22/yggdrasil/kernel/refregistry"
 	"github.com/Setiawan-22/yggdrasil/kernel/report"
@@ -97,6 +100,9 @@ type ServerRuntime struct {
 	BulkIO       *bulkio.Service
 	Collab       *collab.Service
 	Report       *report.Service
+	Privacy      *privacy.Service
+	Backup       *backup.Service
+	ModGRPC      *modgrpc.Service
 	Helpdesk     *Service
 	Jobs         *jobs.Service
 	Dispatcher   *outbox.Dispatcher
@@ -708,6 +714,81 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 		cleanupOnErr(rt)
 		return nil, fmt.Errorf("helpdesk: init report RPC: %w", err)
 	}
+
+	privacySvc, err := privacy.NewService(privacy.ServiceConfig{
+		TxManager:   tm,
+		KeyProvider: keyProvider,
+		Jobs:        jobSvc,
+		Cedar:       cedarEng,
+		Logger:      logger,
+		Now:         cfg.Now,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init privacy service: %w", err)
+	}
+	if err := privacySvc.RegisterWorkers(jobSvc); err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: register privacy workers: %w", err)
+	}
+	rt.Privacy = privacySvc
+
+	privacyRPC, err := privacy.NewRPCHandler(privacy.RPCHandlerConfig{
+		Service: privacySvc,
+		Logger:  logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init privacy RPC: %w", err)
+	}
+
+	backupSvc, err := backup.NewService(backup.ServiceConfig{
+		TxManager: tm,
+		Storage:   storageDriver,
+		Jobs:      jobSvc,
+		Cedar:     cedarEng,
+		DSN:       cfg.DSN,
+		Logger:    logger,
+		Now:       cfg.Now,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init backup service: %w", err)
+	}
+	if err := backupSvc.RegisterWorkers(jobSvc); err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: register backup workers: %w", err)
+	}
+	rt.Backup = backupSvc
+
+	backupRPC, err := backup.NewRPCHandler(backup.RPCHandlerConfig{
+		Service: backupSvc,
+		Logger:  logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init backup RPC: %w", err)
+	}
+
+	modgrpcSvc, err := modgrpc.NewService(modgrpc.ServiceConfig{
+		TxManager: tm,
+		Cedar:     cedarEng,
+		Logger:    logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init modgrpc service: %w", err)
+	}
+	rt.ModGRPC = modgrpcSvc
+
+	modgrpcRPC, err := modgrpc.NewRPCHandler(modgrpc.RPCHandlerConfig{
+		Service: modgrpcSvc,
+		Logger:  logger,
+	})
+	if err != nil {
+		cleanupOnErr(rt)
+		return nil, fmt.Errorf("helpdesk: init modgrpc RPC: %w", err)
+	}
 	seqSvc, err := sequence.New(tm)
 	if err != nil {
 		cleanupOnErr(rt)
@@ -782,6 +863,9 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 		bulkioRPC,
 		collabRPC,
 		reportRPC,
+		privacyRPC,
+		backupRPC,
+		modgrpcRPC,
 		helpdeskMod,
 	); err != nil {
 		cleanupOnErr(rt)

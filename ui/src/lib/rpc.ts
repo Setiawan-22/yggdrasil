@@ -2,13 +2,16 @@ import { fromJson, type JsonObject } from "@bufbuild/protobuf";
 import { Code, ConnectError, createClient, type Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { AdminService } from "$gen/ygg/admin/v1/admin_pb";
+import { BackupService } from "$gen/ygg/backup/v1/backup_pb";
 import { BulkIOService } from "$gen/ygg/bulkio/v1/bulkio_pb";
 import { CollabService } from "$gen/ygg/collab/v1/collab_pb";
 import { ConfigService } from "$gen/ygg/config/v1/config_pb";
 import { CustomFieldService } from "$gen/ygg/customfield/v1/customfield_pb";
 import { ErrorDetailSchema } from "$gen/ygg/err/v1/error_pb";
 import { AuthService, IAMService } from "$gen/ygg/iam/v1/iam_pb";
+import { ModuleRegistryService } from "$gen/ygg/modgrpc/v1/modgrpc_pb";
 import { NotificationService } from "$gen/ygg/notify/v1/notify_pb";
+import { PrivacyService } from "$gen/ygg/privacy/v1/privacy_pb";
 import { ReportService } from "$gen/ygg/report/v1/report_pb";
 import { ShellService } from "$gen/ygg/shell/v1/shell_pb";
 import { TenantService } from "$gen/ygg/tenant/v1/tenant_pb";
@@ -140,6 +143,9 @@ export const customFieldClient = createClient(CustomFieldService, transport);
 export const bulkioClient = createClient(BulkIOService, transport);
 export const collabClient = createClient(CollabService, transport);
 export const reportClient = createClient(ReportService, transport);
+export const privacyClient = createClient(PrivacyService, transport);
+export const backupClient = createClient(BackupService, transport);
+export const modgrpcClient = createClient(ModuleRegistryService, transport);
 
 /**
  * Validates that a redirect target is a safe relative application path (starts with `/`,

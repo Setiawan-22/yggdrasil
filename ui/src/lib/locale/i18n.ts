@@ -204,6 +204,8 @@ const DEFAULT_MESSAGES: Record<string, Record<string, string>> = {
     "admin.nav.webhooks": "Webhooks & API Keys",
     "admin.nav.custom_fields": "Custom Fields",
     "admin.nav.reports": "Report Designer",
+    "admin.nav.backups": "Backup & Restore",
+    "admin.nav.privacy": "Privacy & PDP",
 
     "admin.users.title": "Users & Branch Structure",
     "admin.users.subtitle": "Manage organization branches, staff memberships, roles, and passwords.",
@@ -555,6 +557,8 @@ const DEFAULT_MESSAGES: Record<string, Record<string, string>> = {
     "admin.nav.webhooks": "Webhook & Kunci API",
     "admin.nav.custom_fields": "Kolom Kustom",
     "admin.nav.reports": "Desainer Laporan",
+    "admin.nav.backups": "Cadangan & Pulihkan",
+    "admin.nav.privacy": "Privasi & UU PDP",
 
     "admin.users.title": "Pengguna & Struktur Cabang",
     "admin.users.subtitle": "Kelola cabang organisasi, keanggotaan staf, peran, dan pengaturan ulang kata sandi.",

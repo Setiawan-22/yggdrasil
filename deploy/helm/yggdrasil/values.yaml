@@ -1,0 +1,24 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/setiawan-22/yggdrasil
+  tag: "0.4.0-rc"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+env:
+  YGG_LISTEN_ADDR: ":8080"
+  YGG_ALLOWED_ORIGINS: "https://app.example.com"
+
+existingSecret: yggdrasil-secrets
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 1000m
+    memory: 512Mi
