@@ -8,18 +8,18 @@ File ini dibaca otomatis oleh AI coding agent (Antigravity, Claude Code, Codex, 
 
 **Yggdrasil Engine** — engine aplikasi *code-first* untuk aplikasi bisnis multi-tenant: **Go (kernel) + PostgreSQL 17 + Protobuf/ConnectRPC + SvelteKit SPA (Svelte 5)**, dibangun jadi **1 binary** (`go:embed`).
 
-- Status: **v0.2-alpha selesai** (Workflow & Approval, Notification, SSE, Config/Vault, HA, Resiliency, Impersonasi, Admin Console v1) → **v0.2-beta (QA)**.
+- Status: **v0.4 selesai (RC)** — Kernel & UI Kit lengkap (IAM/RBAC, Workflow & Approval, Notification, SSE, Config/Vault, HA, Resiliency, Extensibility/Collab/Report/Barcode, Privacy/UU PDP, Backup/Restore, Out-of-Process gRPC Modules, Admin Console v1–v3, Docker/Helm/systemd, Supply-Chain CI).
 - Aplikasi referensi: `examples/helpdesk` — dibangun **hanya** dari API publik `kernel/` + `ui/`. Jadikan contoh saat membuat modul baru.
 
 ## 2. Peta Repo
 
 | Path | Isi |
 |---|---|
-| `kernel/` | Paket publik Go: `txmanager`, `iam` (authn + policy engine), `workflow`, `notify`, `realtime` (SSE), `config`, `vault`, `ha`, `resiliency`, `admin`, `outbox`, `jobs`, `query`, `errcontract`, `testkit`, dst. |
+| `kernel/` | Paket publik Go: `txmanager`, `iam` (authn + policy engine), `workflow`, `notify`, `realtime` (SSE), `config`, `vault`, `ha`, `resiliency`, `admin`, `privacy`, `backup`, `modgrpc`, `storage`, `report`, `bulkio`, `collab`, `customfield`, `webhook`, `barcode`, `outbox`, `jobs`, `query`, `errcontract`, `testkit`, dst. |
 | `migrations/core/` | Migrasi SQL schema `core` (berurutan `00N_*.sql`, expand-only). |
 | `sql/queries/core/` → `kernel/db/` | Query `sqlc` → kode Go hasil generate (**jangan edit `kernel/db/` manual**). |
 | `proto/ygg/` → `gen/go`, `gen/ts` | Kontrak API Protobuf → hasil `buf generate` (**jangan edit `gen/` manual**). |
-| `ui/` | Yggdrasil UI Kit + App Shell (Svelte 5 Runes, Tailwind v4, Bits UI, `DynamicForm`/`DynamicGrid`/`WorkflowDiagram`, Admin Console di `ui/src/routes/admin/`). |
+| `ui/` | Yggdrasil UI Kit + App Shell (Svelte 5 Runes, Tailwind v4, Bits UI, `DynamicForm`/`DynamicGrid`/`WorkflowDiagram`, Admin Console v1–v3 di `ui/src/routes/admin/`). |
 | `cmd/ygg/` | CLI `ygg` (`new`, `gen`, `migrate`, `dev`, `build`). |
 | `examples/helpdesk/` | App referensi (migrasi, proto, query, service, workflow, seeder, test HA & E2E). |
 | `design/` | `erd/`, `mockup/` (Ui.figcraft + `tokens.md`), `brand/` (logo VectorCraft + SVG). |
@@ -76,7 +76,7 @@ pnpm --dir ui build
 
 ## 5. Alur Kerja
 
-1. Baca PRD fase aktif (`docs/prd/v0.2-operasional.md`) dan ERD terkait sebelum menulis kode.
+1. Baca PRD fase terkait (`docs/prd/v0.4-hardening-rc.md` / fase aktif) dan ERD terkait (`docs/blueprint/ERD_V0_1.md`–`ERD_V0_4.md`) sebelum menulis kode.
 2. Branch dari `main`: `feat/…`, `fix/…`, `docs/…`, `chore/…`, `ci/…`. **Dilarang push langsung ke `main`** — semua lewat PR, CI wajib hijau (lihat [CONTRIBUTING.md](CONTRIBUTING.md)).
 3. Commit: Conventional Commits, mis. `feat(kernel): …`, `fix(ui): …`.
 4. Sebelum PR: jalankan perintah §4 dan checklist skill `yggdrasil-qc`.
