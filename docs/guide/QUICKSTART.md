@@ -5,7 +5,7 @@ Panduan cepat (<15 menit) untuk membuat aplikasi bisnis multi-tenant baru di ata
 ---
 
 ## 1. Prasyarat
-- **Go 1.25+**, **Node.js 22+ & pnpm 9+**, **Docker** (PostgreSQL 17 + Mailpit), **sqlc**, dan **buf**.
+- **Go 1.27+**, **Node.js 22+ & pnpm 12+**, **Docker** (PostgreSQL 17 + Mailpit), **sqlc**, dan **buf**.
 
 ## 2. Jalankan Infrastruktur Lokal & Aplikasi Referensi
 ```bash
