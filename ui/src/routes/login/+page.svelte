@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { BrandLogo, Button, Card, Icon, Input } from "$lib/components/ui";
   import type { FieldErrorInfo } from "$lib/contracts";
   import { translate } from "$lib/locale/i18n";
-  import { isSafeRedirectPath, parseConnectError } from "$lib/rpc";
+  import { isSafeRedirectPath, parseConnectError, shellClient } from "$lib/rpc";
   import { authStore } from "$lib/stores/auth.svelte";
   import { themeStore } from "$lib/stores/theme.svelte";
 
@@ -13,6 +13,16 @@
   let password = $state("");
   let tenantSlug = $state("");
   let showPassword = $state(false);
+  let singleTenant = $state(false);
+
+  onMount(async () => {
+    try {
+      const cfg = await shellClient.getPublicConfig({});
+      singleTenant = cfg.singleTenant;
+    } catch {
+      // Fallback to multi-tenant login form if public config is unavailable.
+    }
+  });
 
   let fieldErrors = $state<Record<string, FieldErrorInfo[]>>({});
   let formError = $state("");
@@ -225,17 +235,19 @@
         {/snippet}
       </Input>
 
-      <Input
-        bind:inputRef={tenantSlugRef}
-        name="tenant_slug"
-        type="text"
-        label={translate("auth.login.tenant_slug", {}, undefined, activeLocale)}
-        placeholder={translate("auth.login.tenant_slug_placeholder", {}, undefined, activeLocale)}
-        autocomplete="organization"
-        bind:value={tenantSlug}
-        errors={errorsFor("tenant_slug", "tenantSlug")}
-        oninput={() => clearFieldError("tenant_slug", "tenantSlug")}
-      />
+      {#if !singleTenant}
+        <Input
+          bind:inputRef={tenantSlugRef}
+          name="tenant_slug"
+          type="text"
+          label={translate("auth.login.tenant_slug", {}, undefined, activeLocale)}
+          placeholder={translate("auth.login.tenant_slug_placeholder", {}, undefined, activeLocale)}
+          autocomplete="organization"
+          bind:value={tenantSlug}
+          errors={errorsFor("tenant_slug", "tenantSlug")}
+          oninput={() => clearFieldError("tenant_slug", "tenantSlug")}
+        />
+      {/if}
 
       <Button type="submit" variant="primary" loading={authStore.loading} class="mt-1 w-full">
         {translate(

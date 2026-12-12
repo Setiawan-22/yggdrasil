@@ -22,6 +22,10 @@ class ShellStore {
 
   private grantedPermissionsSet = $derived(new Set(this.manifest?.grantedPermissions ?? []));
 
+  get singleTenant(): boolean {
+    return Boolean(this.manifest?.singleTenant);
+  }
+
   hasPermission(action: string): boolean {
     if (!action) return false;
     return this.grantedPermissionsSet.has(action) || this.grantedPermissionsSet.has("*");

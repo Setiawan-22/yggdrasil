@@ -50,8 +50,20 @@ message GetManifestResponse {
   TenantContext active_tenant = 6;
   repeated NavItem navigation = 7;
   repeated string granted_permissions = 8;
+  bool single_tenant = 9;
+}
+
+message GetPublicConfigRequest {}
+
+message GetPublicConfigResponse {
+  string app_name = 1;
+  string server_version = 2;
+  bool single_tenant = 3;
 }
 
 service ShellService {
   rpc GetManifest(GetManifestRequest) returns (GetManifestResponse);
+  rpc GetPublicConfig(GetPublicConfigRequest) returns (GetPublicConfigResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
 }

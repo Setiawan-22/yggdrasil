@@ -360,6 +360,7 @@ type GetManifestResponse struct {
 	ActiveTenant       *TenantContext         `protobuf:"bytes,6,opt,name=active_tenant,json=activeTenant,proto3" json:"active_tenant,omitempty"`
 	Navigation         []*NavItem             `protobuf:"bytes,7,rep,name=navigation,proto3" json:"navigation,omitempty"`
 	GrantedPermissions []string               `protobuf:"bytes,8,rep,name=granted_permissions,json=grantedPermissions,proto3" json:"granted_permissions,omitempty"`
+	SingleTenant       bool                   `protobuf:"varint,9,opt,name=single_tenant,json=singleTenant,proto3" json:"single_tenant,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -450,6 +451,109 @@ func (x *GetManifestResponse) GetGrantedPermissions() []string {
 	return nil
 }
 
+func (x *GetManifestResponse) GetSingleTenant() bool {
+	if x != nil {
+		return x.SingleTenant
+	}
+	return false
+}
+
+type GetPublicConfigRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPublicConfigRequest) Reset() {
+	*x = GetPublicConfigRequest{}
+	mi := &file_ygg_shell_v1_shell_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPublicConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPublicConfigRequest) ProtoMessage() {}
+
+func (x *GetPublicConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_shell_v1_shell_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPublicConfigRequest.ProtoReflect.Descriptor instead.
+func (*GetPublicConfigRequest) Descriptor() ([]byte, []int) {
+	return file_ygg_shell_v1_shell_proto_rawDescGZIP(), []int{4}
+}
+
+type GetPublicConfigResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AppName       string                 `protobuf:"bytes,1,opt,name=app_name,json=appName,proto3" json:"app_name,omitempty"`
+	ServerVersion string                 `protobuf:"bytes,2,opt,name=server_version,json=serverVersion,proto3" json:"server_version,omitempty"`
+	SingleTenant  bool                   `protobuf:"varint,3,opt,name=single_tenant,json=singleTenant,proto3" json:"single_tenant,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPublicConfigResponse) Reset() {
+	*x = GetPublicConfigResponse{}
+	mi := &file_ygg_shell_v1_shell_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPublicConfigResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPublicConfigResponse) ProtoMessage() {}
+
+func (x *GetPublicConfigResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_ygg_shell_v1_shell_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPublicConfigResponse.ProtoReflect.Descriptor instead.
+func (*GetPublicConfigResponse) Descriptor() ([]byte, []int) {
+	return file_ygg_shell_v1_shell_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetPublicConfigResponse) GetAppName() string {
+	if x != nil {
+		return x.AppName
+	}
+	return ""
+}
+
+func (x *GetPublicConfigResponse) GetServerVersion() string {
+	if x != nil {
+		return x.ServerVersion
+	}
+	return ""
+}
+
+func (x *GetPublicConfigResponse) GetSingleTenant() bool {
+	if x != nil {
+		return x.SingleTenant
+	}
+	return false
+}
+
 var File_ygg_shell_v1_shell_proto protoreflect.FileDescriptor
 
 const file_ygg_shell_v1_shell_proto_rawDesc = "" +
@@ -486,7 +590,7 @@ const file_ygg_shell_v1_shell_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"r\n" +
 	"\x12GetManifestRequest\x12.\n" +
 	"\x0eclient_version\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18 R\rclientVersion\x12,\n" +
-	"\fcapabilities\x18\x02 \x03(\tB\b\xbaH\x05\x92\x01\x02\x10@R\fcapabilities\"\xe6\x02\n" +
+	"\fcapabilities\x18\x02 \x03(\tB\b\xbaH\x05\x92\x01\x02\x10@R\fcapabilities\"\x8b\x03\n" +
 	"\x13GetManifestResponse\x12\x19\n" +
 	"\bapp_name\x18\x01 \x01(\tR\aappName\x12%\n" +
 	"\x0eserver_version\x18\x02 \x01(\tR\rserverVersion\x12,\n" +
@@ -497,15 +601,22 @@ const file_ygg_shell_v1_shell_proto_rawDesc = "" +
 	"\n" +
 	"navigation\x18\a \x03(\v2\x15.ygg.shell.v1.NavItemR\n" +
 	"navigation\x12/\n" +
-	"\x13granted_permissions\x18\b \x03(\tR\x12grantedPermissions*r\n" +
+	"\x13granted_permissions\x18\b \x03(\tR\x12grantedPermissions\x12#\n" +
+	"\rsingle_tenant\x18\t \x01(\bR\fsingleTenant\"\x18\n" +
+	"\x16GetPublicConfigRequest\"\x80\x01\n" +
+	"\x17GetPublicConfigResponse\x12\x19\n" +
+	"\bapp_name\x18\x01 \x01(\tR\aappName\x12%\n" +
+	"\x0eserver_version\x18\x02 \x01(\tR\rserverVersion\x12#\n" +
+	"\rsingle_tenant\x18\x03 \x01(\bR\fsingleTenant*r\n" +
 	"\n" +
 	"RenderMode\x12\x1b\n" +
 	"\x17RENDER_MODE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12RENDER_MODE_SCHEMA\x10\x01\x12\x17\n" +
 	"\x13RENDER_MODE_BUILTIN\x10\x02\x12\x16\n" +
-	"\x12RENDER_MODE_REMOTE\x10\x032b\n" +
+	"\x12RENDER_MODE_REMOTE\x10\x032\xc7\x01\n" +
 	"\fShellService\x12R\n" +
-	"\vGetManifest\x12 .ygg.shell.v1.GetManifestRequest\x1a!.ygg.shell.v1.GetManifestResponseB\xae\x01\n" +
+	"\vGetManifest\x12 .ygg.shell.v1.GetManifestRequest\x1a!.ygg.shell.v1.GetManifestResponse\x12c\n" +
+	"\x0fGetPublicConfig\x12$.ygg.shell.v1.GetPublicConfigRequest\x1a%.ygg.shell.v1.GetPublicConfigResponse\"\x03\x90\x02\x01B\xae\x01\n" +
 	"\x10com.ygg.shell.v1B\n" +
 	"ShellProtoP\x01Z<github.com/Setiawan-22/yggdrasil/gen/go/ygg/shell/v1;shellv1\xa2\x02\x03YSX\xaa\x02\fYgg.Shell.V1\xca\x02\fYgg\\Shell\\V1\xe2\x02\x18Ygg\\Shell\\V1\\GPBMetadata\xea\x02\x0eYgg::Shell::V1b\x06proto3"
 
@@ -522,25 +633,29 @@ func file_ygg_shell_v1_shell_proto_rawDescGZIP() []byte {
 }
 
 var file_ygg_shell_v1_shell_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_ygg_shell_v1_shell_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_ygg_shell_v1_shell_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_ygg_shell_v1_shell_proto_goTypes = []any{
-	(RenderMode)(0),             // 0: ygg.shell.v1.RenderMode
-	(*NavItem)(nil),             // 1: ygg.shell.v1.NavItem
-	(*TenantContext)(nil),       // 2: ygg.shell.v1.TenantContext
-	(*GetManifestRequest)(nil),  // 3: ygg.shell.v1.GetManifestRequest
-	(*GetManifestResponse)(nil), // 4: ygg.shell.v1.GetManifestResponse
-	nil,                         // 5: ygg.shell.v1.TenantContext.ThemeTokensEntry
+	(RenderMode)(0),                 // 0: ygg.shell.v1.RenderMode
+	(*NavItem)(nil),                 // 1: ygg.shell.v1.NavItem
+	(*TenantContext)(nil),           // 2: ygg.shell.v1.TenantContext
+	(*GetManifestRequest)(nil),      // 3: ygg.shell.v1.GetManifestRequest
+	(*GetManifestResponse)(nil),     // 4: ygg.shell.v1.GetManifestResponse
+	(*GetPublicConfigRequest)(nil),  // 5: ygg.shell.v1.GetPublicConfigRequest
+	(*GetPublicConfigResponse)(nil), // 6: ygg.shell.v1.GetPublicConfigResponse
+	nil,                             // 7: ygg.shell.v1.TenantContext.ThemeTokensEntry
 }
 var file_ygg_shell_v1_shell_proto_depIdxs = []int32{
 	0, // 0: ygg.shell.v1.NavItem.render_mode:type_name -> ygg.shell.v1.RenderMode
 	1, // 1: ygg.shell.v1.NavItem.children:type_name -> ygg.shell.v1.NavItem
-	5, // 2: ygg.shell.v1.TenantContext.theme_tokens:type_name -> ygg.shell.v1.TenantContext.ThemeTokensEntry
+	7, // 2: ygg.shell.v1.TenantContext.theme_tokens:type_name -> ygg.shell.v1.TenantContext.ThemeTokensEntry
 	2, // 3: ygg.shell.v1.GetManifestResponse.active_tenant:type_name -> ygg.shell.v1.TenantContext
 	1, // 4: ygg.shell.v1.GetManifestResponse.navigation:type_name -> ygg.shell.v1.NavItem
 	3, // 5: ygg.shell.v1.ShellService.GetManifest:input_type -> ygg.shell.v1.GetManifestRequest
-	4, // 6: ygg.shell.v1.ShellService.GetManifest:output_type -> ygg.shell.v1.GetManifestResponse
-	6, // [6:7] is the sub-list for method output_type
-	5, // [5:6] is the sub-list for method input_type
+	5, // 6: ygg.shell.v1.ShellService.GetPublicConfig:input_type -> ygg.shell.v1.GetPublicConfigRequest
+	4, // 7: ygg.shell.v1.ShellService.GetManifest:output_type -> ygg.shell.v1.GetManifestResponse
+	6, // 8: ygg.shell.v1.ShellService.GetPublicConfig:output_type -> ygg.shell.v1.GetPublicConfigResponse
+	7, // [7:9] is the sub-list for method output_type
+	5, // [5:7] is the sub-list for method input_type
 	5, // [5:5] is the sub-list for extension type_name
 	5, // [5:5] is the sub-list for extension extendee
 	0, // [0:5] is the sub-list for field type_name
@@ -557,7 +672,7 @@ func file_ygg_shell_v1_shell_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ygg_shell_v1_shell_proto_rawDesc), len(file_ygg_shell_v1_shell_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

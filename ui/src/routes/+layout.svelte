@@ -73,6 +73,7 @@
     );
     const granted = new Set(shellStore.manifest?.grantedPermissions ?? []);
     return ADMIN_NAV_LINKS.filter((link) => {
+      if (shellStore.singleTenant && link.href === "/admin/tenants") return false;
       if (manifestRoutes.has(link.href)) return false;
       return isAdminRole || granted.has(link.action);
     });
@@ -380,42 +381,46 @@
                     </button>
                   {/each}
                 </div>
-                <div class="my-1 h-px bg-ygg-border"></div>
+                {#if !shellStore.singleTenant}
+                  <div class="my-1 h-px bg-ygg-border"></div>
+                {/if}
               {/if}
-              <div class="px-2 py-1.5 text-[11px] font-semibold tracking-wider text-ygg-text-muted uppercase">
-                {translate("shell.select_tenant_branch", {}, undefined, activeLocale)}
-              </div>
-              <div class="flex max-h-64 flex-col gap-1 overflow-y-auto py-1">
-                {#each authStore.memberships as m (m.membershipId)}
-                  {@const isCurrent = m.tenantId === authStore.principal?.activeTenantId}
-                  <button
-                    type="button"
-                    data-testid={`switch-tenant-${m.tenantSlug}`}
-                    onclick={() => quickSwitchTenant(m.tenantId, m.defaultOrgUnitId)}
-                    class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition {isCurrent ? 'bg-ygg-primary-subtle font-semibold text-ygg-primary' : 'text-ygg-text hover:bg-ygg-surface-muted'}"
+              {#if !shellStore.singleTenant}
+                <div class="px-2 py-1.5 text-[11px] font-semibold tracking-wider text-ygg-text-muted uppercase">
+                  {translate("shell.select_tenant_branch", {}, undefined, activeLocale)}
+                </div>
+                <div class="flex max-h-64 flex-col gap-1 overflow-y-auto py-1">
+                  {#each authStore.memberships as m (m.membershipId)}
+                    {@const isCurrent = m.tenantId === authStore.principal?.activeTenantId}
+                    <button
+                      type="button"
+                      data-testid={`switch-tenant-${m.tenantSlug}`}
+                      onclick={() => quickSwitchTenant(m.tenantId, m.defaultOrgUnitId)}
+                      class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-left text-xs transition {isCurrent ? 'bg-ygg-primary-subtle font-semibold text-ygg-primary' : 'text-ygg-text hover:bg-ygg-surface-muted'}"
+                    >
+                      <span class="min-w-0">
+                        <span class="block truncate">{m.tenantName}</span>
+                        <span class="block truncate text-[11px] text-ygg-text-muted">{m.tenantSlug}</span>
+                      </span>
+                      {#if isCurrent}
+                        <Icon name="check" size={14} class="text-ygg-primary" />
+                      {/if}
+                    </button>
+                  {/each}
+                </div>
+                <div class="mt-1 border-t border-ygg-border pt-1.5">
+                  <a
+                    href="/select-tenant"
+                    onclick={() => {
+                      switcherOpen = false;
+                    }}
+                    class="flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium text-ygg-primary hover:bg-ygg-primary-subtle"
                   >
-                    <span class="min-w-0">
-                      <span class="block truncate">{m.tenantName}</span>
-                      <span class="block truncate text-[11px] text-ygg-text-muted">{m.tenantSlug}</span>
-                    </span>
-                    {#if isCurrent}
-                      <Icon name="check" size={14} class="text-ygg-primary" />
-                    {/if}
-                  </button>
-                {/each}
-              </div>
-              <div class="mt-1 border-t border-ygg-border pt-1.5">
-                <a
-                  href="/select-tenant"
-                  onclick={() => {
-                    switcherOpen = false;
-                  }}
-                  class="flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium text-ygg-primary hover:bg-ygg-primary-subtle"
-                >
-                  <span>{translate("shell.user.switch_workspace", {}, undefined, activeLocale)}</span>
-                  <Icon name="chevron-right" size={13} />
-                </a>
-              </div>
+                    <span>{translate("shell.user.switch_workspace", {}, undefined, activeLocale)}</span>
+                    <Icon name="chevron-right" size={13} />
+                  </a>
+                </div>
+              {/if}
             </Popover.Content>
           </Popover.Portal>
         </Popover.Root>
@@ -493,14 +498,16 @@
                   <p class="truncate text-[11px] text-ygg-text-muted">{authStore.principal.email}</p>
                 </div>
               {/if}
-              <DropdownMenu.Item
-                onSelect={() => goto("/select-tenant")}
-                class="mt-1 flex cursor-pointer items-center gap-2 rounded px-2.5 py-2 text-xs text-ygg-text outline-none data-[highlighted]:bg-ygg-surface-muted"
-              >
-                <Icon name="building" size={14} />
-                <span>{translate("shell.user.switch_workspace", {}, undefined, activeLocale)}</span>
-              </DropdownMenu.Item>
-              <DropdownMenu.Separator class="my-1 h-px bg-ygg-border" />
+              {#if !shellStore.singleTenant}
+                <DropdownMenu.Item
+                  onSelect={() => goto("/select-tenant")}
+                  class="mt-1 flex cursor-pointer items-center gap-2 rounded px-2.5 py-2 text-xs text-ygg-text outline-none data-[highlighted]:bg-ygg-surface-muted"
+                >
+                  <Icon name="building" size={14} />
+                  <span>{translate("shell.user.switch_workspace", {}, undefined, activeLocale)}</span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator class="my-1 h-px bg-ygg-border" />
+              {/if}
               <DropdownMenu.Item
                 onSelect={handleSignOut}
                 class="flex cursor-pointer items-center gap-2 rounded px-2.5 py-2 text-xs text-ygg-danger outline-none data-[highlighted]:bg-ygg-danger-bg"

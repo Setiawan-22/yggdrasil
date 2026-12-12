@@ -50,6 +50,7 @@ type Config struct {
 	AppName          string
 	ServerVersion    string
 	MinClientVersion string
+	SingleTenant     bool
 	AllowedOrigins   []string
 	TxManager        *txmanager.TxManager
 	Cedar            *iam.CedarEngine
@@ -122,6 +123,7 @@ func New(cfg Config) (*App, error) {
 		AppName:          cfg.AppName,
 		ServerVersion:    cfg.ServerVersion,
 		MinClientVersion: cfg.MinClientVersion,
+		SingleTenant:     cfg.SingleTenant,
 		TxManager:        cfg.TxManager,
 		Cedar:            cedarEng,
 		NavItems:         cfg.NavItems,
@@ -338,6 +340,7 @@ type ShellServiceConfig struct {
 	AppName          string
 	ServerVersion    string
 	MinClientVersion string
+	SingleTenant     bool
 	TxManager        *txmanager.TxManager
 	Cedar            *iam.CedarEngine
 	NavItems         []*shellv1.NavItem
@@ -352,6 +355,7 @@ type ShellService struct {
 	appName          string
 	serverVersion    string
 	minClientVersion string
+	singleTenant     bool
 	txManager        *txmanager.TxManager
 	cedar            *iam.CedarEngine
 	validator        protovalidate.Validator
@@ -403,6 +407,7 @@ func NewShellService(cfg ShellServiceConfig) (*ShellService, error) {
 		appName:          cfg.AppName,
 		serverVersion:    cfg.ServerVersion,
 		minClientVersion: cfg.MinClientVersion,
+		singleTenant:     cfg.SingleTenant,
 		txManager:        cfg.TxManager,
 		cedar:            cedarEng,
 		validator:        validator,
@@ -432,6 +437,16 @@ func (s *ShellService) AddActionProbes(actions ...string) {
 			s.actionProbes = append(s.actionProbes, trimmed)
 		}
 	}
+}
+
+// GetPublicConfig returns non-sensitive bootstrap metadata (including single-tenant mode)
+// for unauthenticated clients such as the login screen.
+func (s *ShellService) GetPublicConfig(_ context.Context, _ *shellv1.GetPublicConfigRequest) (*shellv1.GetPublicConfigResponse, error) {
+	return &shellv1.GetPublicConfigResponse{
+		AppName:       s.appName,
+		ServerVersion: s.serverVersion,
+		SingleTenant:  s.singleTenant,
+	}, nil
 }
 
 // GetManifest returns the tenant context and Cedar-filtered navigation manifest.
@@ -492,6 +507,7 @@ func (s *ShellService) GetManifest(ctx context.Context, req *shellv1.GetManifest
 		ActiveTenant:       tenantCtx,
 		Navigation:         filteredNav,
 		GrantedPermissions: granted,
+		SingleTenant:       s.singleTenant,
 	}
 	resp.Etag = computeManifestETag(resp)
 	return resp, nil
