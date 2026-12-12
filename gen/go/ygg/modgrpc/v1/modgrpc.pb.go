@@ -559,15 +559,15 @@ const file_ygg_modgrpc_v1_modgrpc_proto_rawDesc = "" +
 	"created_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x94\x02\n" +
+	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xa7\x02\n" +
 	"\x1dRegisterExternalModuleRequest\x12@\n" +
 	"\n" +
 	"module_key\x18\x01 \x01(\tB!\xbaH\x1e\xc8\x01\x01r\x19\x10\x02\x18@2\x13^[a-z][a-z0-9._-]+$R\tmoduleKey\x120\n" +
 	"\fdisplay_name\x18\x02 \x01(\tB\r\xbaH\n" +
 	"\xc8\x01\x01r\x05\x10\x02\x18\x80\x01R\vdisplayName\x120\n" +
 	"\fendpoint_url\x18\x03 \x01(\tB\r\xbaH\n" +
-	"\xc8\x01\x01r\x05\x10\b\x18\x80\x04R\vendpointUrl\x12\"\n" +
-	"\fcapabilities\x18\x04 \x03(\tR\fcapabilities\x12)\n" +
+	"\xc8\x01\x01r\x05\x10\b\x18\x80\x04R\vendpointUrl\x125\n" +
+	"\fcapabilities\x18\x04 \x03(\tB\x11\xbaH\x0e\x92\x01\v\x10@\"\ar\x05\x10\x01\x18\x80\x01R\fcapabilities\x12)\n" +
 	"\vauth_secret\x18\x05 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x04R\n" +
 	"authSecret\"X\n" +
 	"\x1eRegisterExternalModuleResponse\x126\n" +

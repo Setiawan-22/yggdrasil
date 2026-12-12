@@ -74,6 +74,7 @@ func TestBackupScheduleRunChecksumRetentionRestoreAndRBAC(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewLocalDriver: %v", err)
 	}
+	t.Cleanup(func() { _ = drv.Close() })
 
 	queueName := "bkp_" + uuid.NewString()[:8]
 	jobSvc, err := jobs.New(jobs.Config{
@@ -254,5 +255,22 @@ func TestBackupScheduleRunChecksumRetentionRestoreAndRBAC(t *testing.T) {
 	}
 	if runner.restoreCalls.Load() != 1 {
 		t.Fatalf("expected restoreCalls=1, got %d", runner.restoreCalls.Load())
+	}
+
+	// 4. Reject path-traversal storage_prefix and unverified object_key restore without expected_sha256.
+	if _, err := bkpClient.UpsertBackupSchedule(withBearer(tokSuper), &backupv1.UpsertBackupScheduleRequest{
+		Name:          "bad-prefix",
+		CronExpr:      "0 2 * * *",
+		StoragePrefix: "../../escape",
+		IsActive:      true,
+	}); connect.CodeOf(err) != connect.CodeInvalidArgument {
+		t.Fatalf("expected InvalidArgument for traversal storage_prefix, got %v", err)
+	}
+
+	if _, err := bkpClient.RestoreBackup(withBearer(tokSuper), &backupv1.RestoreBackupRequest{
+		ObjectKey: "backups/untracked.dump",
+		Confirm:   true,
+	}); connect.CodeOf(err) != connect.CodeInvalidArgument {
+		t.Fatalf("expected InvalidArgument when object_key has no recorded checksum and expected_sha256 is empty, got %v", err)
 	}
 }

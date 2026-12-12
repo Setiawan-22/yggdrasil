@@ -1,6 +1,7 @@
 package modgrpc_test
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"net/http"
@@ -21,6 +22,7 @@ import (
 	"github.com/Setiawan-22/yggdrasil/kernel/obs"
 	"github.com/Setiawan-22/yggdrasil/kernel/testkit"
 	"github.com/Setiawan-22/yggdrasil/kernel/txmanager"
+	"github.com/Setiawan-22/yggdrasil/kernel/vault"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
@@ -72,9 +74,17 @@ func TestExternalModuleRegistryHealthAndSSRF(t *testing.T) {
 		t.Fatal("expected SSRF rejection for 127.0.0.1 when AllowPrivateEndpoints=false")
 	}
 
+	kp, err := vault.NewEnvKeyProvider(1, map[int32][]byte{
+		1: bytes.Repeat([]byte{0x42}, 32),
+	})
+	if err != nil {
+		t.Fatalf("NewEnvKeyProvider: %v", err)
+	}
+
 	// Sidecar-enabled registry allows local sidecar endpoint for testing.
 	svc, err := modgrpc.NewService(modgrpc.ServiceConfig{
 		TxManager:             env.TxManager,
+		KeyProvider:           kp,
 		AllowPrivateEndpoints: true,
 		Logger:                logger,
 	})
@@ -187,5 +197,25 @@ func TestExternalModuleRegistryHealthAndSSRF(t *testing.T) {
 	}
 	if redactedCount == 0 {
 		t.Fatal("expected redacted auth_secret_ciphertext in core.audit_logs")
+	}
+
+	// 4. RegisterModule with authSecret must fail closed without KeyProvider and encrypt with KeyProvider.
+	noKPSvc, err := modgrpc.NewService(modgrpc.ServiceConfig{
+		TxManager:             env.TxManager,
+		AllowPrivateEndpoints: true,
+		Logger:                logger,
+	})
+	if err != nil {
+		t.Fatalf("noKPSvc NewService: %v", err)
+	}
+	if _, err := noKPSvc.RegisterModule(ctx, testkit.NewTraceID("mod-nokp"), superAdmin.ID, "ext.secret", "Secret Mod", sidecar.URL, nil, "raw-secret-token"); err == nil {
+		t.Fatal("expected RegisterModule with authSecret to fail when KeyProvider is nil")
+	}
+	encMod, err := svc.RegisterModule(ctx, testkit.NewTraceID("mod-enc"), superAdmin.ID, "ext.secret", "Secret Mod", sidecar.URL, []string{"orders.read"}, "raw-secret-token")
+	if err != nil {
+		t.Fatalf("RegisterModule with KeyProvider: %v", err)
+	}
+	if len(encMod.AuthSecretCiphertext) == 0 || bytes.Contains(encMod.AuthSecretCiphertext, []byte("raw-secret-token")) {
+		t.Fatalf("expected encrypted auth_secret_ciphertext without plaintext, got %q", string(encMod.AuthSecretCiphertext))
 	}
 }
