@@ -42,7 +42,17 @@ message RegisterExternalModuleRequest {
       max_len: 512
     }
   ];
-  repeated string capabilities = 4;
+  repeated string capabilities = 4 [
+    (buf.validate.field).repeated = {
+      max_items: 64
+      items: {
+        string: {
+          min_len: 1
+          max_len: 128
+        }
+      }
+    }
+  ];
   string auth_secret = 5 [(buf.validate.field).string = {max_len: 512}];
 }
 

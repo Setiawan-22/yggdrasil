@@ -4,8 +4,13 @@ package modgrpc
 
 import (
 	"context"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/rand"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -17,6 +22,7 @@ import (
 	"github.com/Setiawan-22/yggdrasil/kernel/iam"
 	"github.com/Setiawan-22/yggdrasil/kernel/obs"
 	"github.com/Setiawan-22/yggdrasil/kernel/txmanager"
+	"github.com/Setiawan-22/yggdrasil/kernel/vault"
 	"github.com/Setiawan-22/yggdrasil/kernel/webhook"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -30,6 +36,7 @@ var systemActorID = uuid.MustParse("00000000-0000-0000-0000-000000000001")
 // ServiceConfig configures K10 external module registry & health probing.
 type ServiceConfig struct {
 	TxManager             *txmanager.TxManager
+	KeyProvider           vault.KeyProvider
 	Cedar                 *iam.CedarEngine
 	HTTPClient            *http.Client
 	AllowPrivateEndpoints bool
@@ -39,6 +46,7 @@ type ServiceConfig struct {
 // Service manages out-of-process gRPC/ConnectRPC external modules.
 type Service struct {
 	txManager             *txmanager.TxManager
+	keyProvider           vault.KeyProvider
 	cedar                 *iam.CedarEngine
 	httpClient            *http.Client
 	allowPrivateEndpoints bool
@@ -68,6 +76,7 @@ func NewService(cfg ServiceConfig) (*Service, error) {
 	}
 	return &Service{
 		txManager:             cfg.TxManager,
+		keyProvider:           cfg.KeyProvider,
 		cedar:                 cedarEng,
 		httpClient:            client,
 		allowPrivateEndpoints: cfg.AllowPrivateEndpoints,
@@ -88,7 +97,11 @@ func (s *Service) RegisterModule(ctx context.Context, traceID string, actorID uu
 
 	var secretBytes []byte
 	if trimmed := strings.TrimSpace(authSecret); trimmed != "" {
-		secretBytes = []byte(trimmed)
+		enc, encErr := encryptModuleSecret(ctx, s.keyProvider, strings.TrimSpace(moduleKey), trimmed)
+		if encErr != nil {
+			return db.CoreExternalModule{}, encErr
+		}
+		secretBytes = enc
 	}
 
 	caps := make([]string, 0, len(capabilities))
@@ -227,4 +240,50 @@ func (s *Service) SetStatus(ctx context.Context, traceID string, actorID, module
 		return nil
 	})
 	return out, err
+}
+
+type encryptedSecretEnvelope struct {
+	KEKVersion   int32  `json:"kek_version"`
+	EncryptedDEK []byte `json:"encrypted_dek"`
+	DEKNonce     []byte `json:"dek_nonce"`
+	DataNonce    []byte `json:"data_nonce"`
+	Ciphertext   []byte `json:"ciphertext"`
+}
+
+func encryptModuleSecret(ctx context.Context, kp vault.KeyProvider, moduleKey, plaintext string) ([]byte, error) {
+	if kp == nil {
+		return nil, errors.New("modgrpc: key provider is required to store auth secret")
+	}
+	dek := make([]byte, 32)
+	if _, err := io.ReadFull(rand.Reader, dek); err != nil {
+		return nil, fmt.Errorf("modgrpc: generate DEK: %w", err)
+	}
+	defer clear(dek)
+
+	kekVersion, encryptedDEK, dekNonce, err := kp.WrapDEK(ctx, dek)
+	if err != nil {
+		return nil, fmt.Errorf("modgrpc: wrap DEK: %w", err)
+	}
+
+	block, err := aes.NewCipher(dek)
+	if err != nil {
+		return nil, fmt.Errorf("modgrpc: aes cipher: %w", err)
+	}
+	aead, err := cipher.NewGCM(block)
+	if err != nil {
+		return nil, fmt.Errorf("modgrpc: gcm: %w", err)
+	}
+	dataNonce := make([]byte, aead.NonceSize())
+	if _, err := io.ReadFull(rand.Reader, dataNonce); err != nil {
+		return nil, fmt.Errorf("modgrpc: nonce: %w", err)
+	}
+	ciphertext := aead.Seal(nil, dataNonce, []byte(plaintext), []byte("modgrpc:"+moduleKey))
+
+	return json.Marshal(encryptedSecretEnvelope{
+		KEKVersion:   kekVersion,
+		EncryptedDEK: encryptedDEK,
+		DEKNonce:     dekNonce,
+		DataNonce:    dataNonce,
+		Ciphertext:   ciphertext,
+	})
 }

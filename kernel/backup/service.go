@@ -182,6 +182,11 @@ func (s *Service) UpsertSchedule(ctx context.Context, traceID string, actorID uu
 	if cleanPrefix == "" {
 		cleanPrefix = defaultPrefix
 	}
+	if err := storage.ValidateObjectKey(cleanPrefix + "/schedule.dump"); err != nil {
+		return db.CoreBackupSchedule{}, errcontract.ValidationFailed("err.validation.failed", &errv1.FieldErrorInfo{
+			Field: "storage_prefix", Code: "INVALID_STORAGE_PREFIX", I18NKey: "err.backup.invalid_storage_prefix",
+		})
+	}
 	if actorID == uuid.Nil {
 		actorID = systemActorID
 	}
@@ -427,6 +432,11 @@ func (s *Service) RestoreBackup(ctx context.Context, traceID string, actorID, ru
 			if run, err := q.GetBackupRunByObjectKey(ctx, resolvedKey); err == nil {
 				resolvedSHA = run.Sha256Checksum
 			}
+		}
+		if resolvedSHA == "" {
+			return errcontract.ValidationFailed("err.backup.checksum_required", &errv1.FieldErrorInfo{
+				Field: "expected_sha256", Code: "CHECKSUM_REQUIRED", I18NKey: "err.backup.checksum_required",
+			})
 		}
 		return nil
 	}); err != nil {

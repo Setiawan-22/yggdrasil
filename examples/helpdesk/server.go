@@ -771,9 +771,10 @@ func BuildServerRuntime(ctx context.Context, cfg ServerRuntimeConfig) (*ServerRu
 	}
 
 	modgrpcSvc, err := modgrpc.NewService(modgrpc.ServiceConfig{
-		TxManager: tm,
-		Cedar:     cedarEng,
-		Logger:    logger,
+		TxManager:   tm,
+		KeyProvider: keyProvider,
+		Cedar:       cedarEng,
+		Logger:      logger,
 	})
 	if err != nil {
 		cleanupOnErr(rt)
