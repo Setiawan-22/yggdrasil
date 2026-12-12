@@ -27,6 +27,11 @@ File ini dibaca otomatis oleh AI coding agent (Antigravity, Claude Code, Codex, 
 
 ## 3. Aturan yang Tidak Boleh Dilanggar
 
+**Batas Modifikasi Inti Engine (Business Module Scope — WAJIB)**
+- Saat membangun aplikasi atau modul bisnis, **DILARANG keras menyentuh, mengubah, atau meng-override inti engine** (`kernel/`, `migrations/core/`, `sql/queries/core/`, `kernel/db/`, `proto/ygg/`, `gen/`, `cmd/ygg/`, maupun komponen inti `ui/src/lib/` & `ui/src/routes/admin/`).
+- Agent harus **fokus sepenuhnya pada modul bisnis** (domain schema, query, proto, service, dan route/halaman aplikasi sendiri) hanya menggunakan API publik `kernel/` dan `ui/` seperti pada `examples/helpdesk/`.
+- Jika ditemukan bug, kekurangan fitur, atau keterbatasan di inti engine: **JANGAN membuat *workaround* atau *patch* internal di modul bisnis** — **hentikan perubahan pada inti engine**, laporkan/catat temuan tersebut agar diperbaiki langsung di repositori/paket inti engine secara terpusat.
+
 **Database & multi-tenancy**
 - Semua query bisnis lewat `TxManager` (`WithinTx` / `WithinSystemTx`), **bukan** `*pgxpool.Pool` langsung.
 - Tabel baru ber-`tenant_id`: `id UUIDv7` (`core.uuidv7()`), `version`, `created_at`, `updated_at`, `deleted_at`, `ENABLE` + `FORCE ROW LEVEL SECURITY` dengan `NULLIF(pg_catalog.current_setting('app.tenant_id', true), '')::uuid`, composite FK `(tenant_id, id)`, index di setiap FK, dan audit trigger.
