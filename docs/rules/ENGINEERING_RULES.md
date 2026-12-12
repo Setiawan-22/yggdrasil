@@ -4,6 +4,12 @@ Aturan ini **WAJIB** dipatuhi oleh seluruh agent koding, reviewer agent, dan dev
 
 ---
 
+## 0. Batas Modifikasi Inti Engine vs Modul Bisnis (CRITICAL)
+1. **Dilarang menyentuh inti engine saat mengembangkan modul bisnis:** ketika membangun aplikasi/modul bisnis, agent maupun developer **hanya boleh** bekerja di direktori modul bisnis/aplikasi dan memanggil API publik `kernel/` serta `ui/`. Area inti engine (`kernel/`, `migrations/core/`, `sql/queries/core/`, `kernel/db/`, `proto/ygg/`, `gen/`, `cmd/ygg/`, dan komponen inti `ui/src/lib/` / `ui/src/routes/admin/`) bersifat **read-only** bagi pengembang modul.
+2. **Dilarang membuat tambalan internal (*local patch/fork/workaround*) untuk bug engine:** jika ditemukan bug atau keterbatasan pada engine saat membangun modul bisnis, **jangan** akali atau tambal di dalam modul bisnis — **laporkan dan perbaiki langsung di sisi inti engine** melalui PR khusus engine agar seluruh aplikasi tetap konsisten dan aman saat upgrade.
+
+---
+
 ## 1. Aturan Database, `TxManager`, & Multi-Tenancy (CRITICAL)
 1. **Dilarang menjalankan query DB bisnis di luar `TxManager`.** Semua repository `sqlc` harus menerima `pgx.Tx` (atau interface `DBTX` dari `TxManager`), bukan `*pgxpool.Pool` langsung.
 2. **`TxManager` wajib menyetel session context di awal setiap transaksi:**

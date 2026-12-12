@@ -31,7 +31,8 @@ ygg gen
 ```
 
 ## 4. Aturan Wajib Pengembang Modul
-1. **Database:** Semua query bisnis lewat `TxManager` (`WithinTx` / `WithinSystemTx`), jangan pernah memanggil `*pgxpool.Pool` secara langsung.
-2. **Tabel Tenant-Scoped:** Wajib memiliki `id UUIDv7`, `tenant_id`, `version`, `created_at`, `updated_at`, `deleted_at`, `ENABLE + FORCE ROW LEVEL SECURITY`, composite FK `(tenant_id, id)`, index di setiap FK, dan `core.audit_trigger_func()`.
-3. **API & UI:** Gunakan `kernel/errcontract` untuk error RPC, dan gunakan client ConnectRPC hasil generate di Svelte 5 (`$state`, `$derived`, `$effect`) dengan token warna `--ygg-*`.
-4. **Verifikasi:** Jalankan `go vet ./...`, `go test -count=1 ./...`, `sqlc diff`, `buf lint`, `pnpm --dir ui check`, dan `pnpm --dir ui test`.
+1. **Jangan Sentuh Inti Engine:** Fokus hanya pada modul bisnis Anda (`modules/...` atau app sendiri). **Dilarang** mengubah `kernel/`, `migrations/core/`, `proto/ygg/`, `cmd/ygg/`, atau komponen inti `ui/`. Jika menemukan bug di engine, jangan ditambal di modul — perbaiki langsung di inti engine.
+2. **Database:** Semua query bisnis lewat `TxManager` (`WithinTx` / `WithinSystemTx`), jangan pernah memanggil `*pgxpool.Pool` secara langsung.
+3. **Tabel Tenant-Scoped:** Wajib memiliki `id UUIDv7`, `tenant_id`, `version`, `created_at`, `updated_at`, `deleted_at`, `ENABLE + FORCE ROW LEVEL SECURITY`, composite FK `(tenant_id, id)`, index di setiap FK, dan `core.audit_trigger_func()`.
+4. **API & UI:** Gunakan `kernel/errcontract` untuk error RPC, dan gunakan client ConnectRPC hasil generate di Svelte 5 (`$state`, `$derived`, `$effect`) dengan token warna `--ygg-*`.
+5. **Verifikasi:** Jalankan `go vet ./...`, `go test -count=1 ./...`, `sqlc diff`, `buf lint`, `pnpm --dir ui check`, dan `pnpm --dir ui test`.
