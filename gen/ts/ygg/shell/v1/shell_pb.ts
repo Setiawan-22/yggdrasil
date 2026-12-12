@@ -11,7 +11,7 @@ import type { Message, UnknownEnum } from "@bufbuild/protobuf";
  * Describes the file ygg/shell/v1/shell.proto.
  */
 export const file_ygg_shell_v1_shell: GenFile = /*@__PURE__*/
-  fileDesc("Chh5Z2cvc2hlbGwvdjEvc2hlbGwucHJvdG8SDHlnZy5zaGVsbC52MSKQAgoHTmF2SXRlbRIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIQCghpMThuX2tleRgDIAEoCRIMCgRpY29uGAQgASgJEg0KBXJvdXRlGAUgASgJEg4KBm1vZHVsZRgGIAEoCRItCgtyZW5kZXJfbW9kZRgHIAEoDjIYLnlnZy5zaGVsbC52MS5SZW5kZXJNb2RlEhUKDWNvbXBvbmVudF9rZXkYCCABKAkSEwoLc2NoZW1hX25hbWUYCSABKAkSDQoFb3JkZXIYCiABKAUSGAoQcmVxdWlyZWRfYWN0aW9ucxgLIAMoCRInCghjaGlsZHJlbhgMIAMoCzIVLnlnZy5zaGVsbC52MS5OYXZJdGVtIocCCg1UZW5hbnRDb250ZXh0EhEKCXRlbmFudF9pZBgBIAEoCRITCgt0ZW5hbnRfc2x1ZxgCIAEoCRITCgt0ZW5hbnRfbmFtZRgDIAEoCRITCgtvcmdfdW5pdF9pZBgEIAEoCRIVCg1vcmdfdW5pdF9jb2RlGAUgASgJEhUKDW9yZ191bml0X25hbWUYBiABKAkSQgoMdGhlbWVfdG9rZW5zGAcgAygLMiwueWdnLnNoZWxsLnYxLlRlbmFudENvbnRleHQuVGhlbWVUb2tlbnNFbnRyeRoyChBUaGVtZVRva2Vuc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiVQoSR2V0TWFuaWZlc3RSZXF1ZXN0Eh8KDmNsaWVudF92ZXJzaW9uGAEgASgJQge6SARyAhggEh4KDGNhcGFiaWxpdGllcxgCIAMoCUIIukgFkgECEEAi+wEKE0dldE1hbmlmZXN0UmVzcG9uc2USEAoIYXBwX25hbWUYASABKAkSFgoOc2VydmVyX3ZlcnNpb24YAiABKAkSGgoSbWluX2NsaWVudF92ZXJzaW9uGAMgASgJEhQKDGZvcmNlX3VwZGF0ZRgEIAEoCBIMCgRldGFnGAUgASgJEjIKDWFjdGl2ZV90ZW5hbnQYBiABKAsyGy55Z2cuc2hlbGwudjEuVGVuYW50Q29udGV4dBIpCgpuYXZpZ2F0aW9uGAcgAygLMhUueWdnLnNoZWxsLnYxLk5hdkl0ZW0SGwoTZ3JhbnRlZF9wZXJtaXNzaW9ucxgIIAMoCSpyCgpSZW5kZXJNb2RlEhsKF1JFTkRFUl9NT0RFX1VOU1BFQ0lGSUVEEAASFgoSUkVOREVSX01PREVfU0NIRU1BEAESFwoTUkVOREVSX01PREVfQlVJTFRJThACEhYKElJFTkRFUl9NT0RFX1JFTU9URRADMmIKDFNoZWxsU2VydmljZRJSCgtHZXRNYW5pZmVzdBIgLnlnZy5zaGVsbC52MS5HZXRNYW5pZmVzdFJlcXVlc3QaIS55Z2cuc2hlbGwudjEuR2V0TWFuaWZlc3RSZXNwb25zZUKuAQoQY29tLnlnZy5zaGVsbC52MUIKU2hlbGxQcm90b1ABWjxnaXRodWIuY29tL1NldGlhd2FuLTIyL3lnZ2RyYXNpbC9nZW4vZ28veWdnL3NoZWxsL3YxO3NoZWxsdjGiAgNZU1iqAgxZZ2cuU2hlbGwuVjHKAgxZZ2dcU2hlbGxcVjHiAhhZZ2dcU2hlbGxcVjFcR1BCTWV0YWRhdGHqAg5ZZ2c6OlNoZWxsOjpWMWIGcHJvdG8z", [file_buf_validate_validate]);
+  fileDesc("Chh5Z2cvc2hlbGwvdjEvc2hlbGwucHJvdG8SDHlnZy5zaGVsbC52MSKQAgoHTmF2SXRlbRIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIQCghpMThuX2tleRgDIAEoCRIMCgRpY29uGAQgASgJEg0KBXJvdXRlGAUgASgJEg4KBm1vZHVsZRgGIAEoCRItCgtyZW5kZXJfbW9kZRgHIAEoDjIYLnlnZy5zaGVsbC52MS5SZW5kZXJNb2RlEhUKDWNvbXBvbmVudF9rZXkYCCABKAkSEwoLc2NoZW1hX25hbWUYCSABKAkSDQoFb3JkZXIYCiABKAUSGAoQcmVxdWlyZWRfYWN0aW9ucxgLIAMoCRInCghjaGlsZHJlbhgMIAMoCzIVLnlnZy5zaGVsbC52MS5OYXZJdGVtIocCCg1UZW5hbnRDb250ZXh0EhEKCXRlbmFudF9pZBgBIAEoCRITCgt0ZW5hbnRfc2x1ZxgCIAEoCRITCgt0ZW5hbnRfbmFtZRgDIAEoCRITCgtvcmdfdW5pdF9pZBgEIAEoCRIVCg1vcmdfdW5pdF9jb2RlGAUgASgJEhUKDW9yZ191bml0X25hbWUYBiABKAkSQgoMdGhlbWVfdG9rZW5zGAcgAygLMiwueWdnLnNoZWxsLnYxLlRlbmFudENvbnRleHQuVGhlbWVUb2tlbnNFbnRyeRoyChBUaGVtZVRva2Vuc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiVQoSR2V0TWFuaWZlc3RSZXF1ZXN0Eh8KDmNsaWVudF92ZXJzaW9uGAEgASgJQge6SARyAhggEh4KDGNhcGFiaWxpdGllcxgCIAMoCUIIukgFkgECEEAikgIKE0dldE1hbmlmZXN0UmVzcG9uc2USEAoIYXBwX25hbWUYASABKAkSFgoOc2VydmVyX3ZlcnNpb24YAiABKAkSGgoSbWluX2NsaWVudF92ZXJzaW9uGAMgASgJEhQKDGZvcmNlX3VwZGF0ZRgEIAEoCBIMCgRldGFnGAUgASgJEjIKDWFjdGl2ZV90ZW5hbnQYBiABKAsyGy55Z2cuc2hlbGwudjEuVGVuYW50Q29udGV4dBIpCgpuYXZpZ2F0aW9uGAcgAygLMhUueWdnLnNoZWxsLnYxLk5hdkl0ZW0SGwoTZ3JhbnRlZF9wZXJtaXNzaW9ucxgIIAMoCRIVCg1zaW5nbGVfdGVuYW50GAkgASgIIhgKFkdldFB1YmxpY0NvbmZpZ1JlcXVlc3QiWgoXR2V0UHVibGljQ29uZmlnUmVzcG9uc2USEAoIYXBwX25hbWUYASABKAkSFgoOc2VydmVyX3ZlcnNpb24YAiABKAkSFQoNc2luZ2xlX3RlbmFudBgDIAEoCCpyCgpSZW5kZXJNb2RlEhsKF1JFTkRFUl9NT0RFX1VOU1BFQ0lGSUVEEAASFgoSUkVOREVSX01PREVfU0NIRU1BEAESFwoTUkVOREVSX01PREVfQlVJTFRJThACEhYKElJFTkRFUl9NT0RFX1JFTU9URRADMscBCgxTaGVsbFNlcnZpY2USUgoLR2V0TWFuaWZlc3QSIC55Z2cuc2hlbGwudjEuR2V0TWFuaWZlc3RSZXF1ZXN0GiEueWdnLnNoZWxsLnYxLkdldE1hbmlmZXN0UmVzcG9uc2USYwoPR2V0UHVibGljQ29uZmlnEiQueWdnLnNoZWxsLnYxLkdldFB1YmxpY0NvbmZpZ1JlcXVlc3QaJS55Z2cuc2hlbGwudjEuR2V0UHVibGljQ29uZmlnUmVzcG9uc2UiA5ACAUKuAQoQY29tLnlnZy5zaGVsbC52MUIKU2hlbGxQcm90b1ABWjxnaXRodWIuY29tL1NldGlhd2FuLTIyL3lnZ2RyYXNpbC9nZW4vZ28veWdnL3NoZWxsL3YxO3NoZWxsdjGiAgNZU1iqAgxZZ2cuU2hlbGwuVjHKAgxZZ2dcU2hlbGxcVjHiAhhZZ2dcU2hlbGxcVjFcR1BCTWV0YWRhdGHqAg5ZZ2c6OlNoZWxsOjpWMWIGcHJvdG8z", [file_buf_validate_validate]);
 
 /**
  * @generated from message ygg.shell.v1.NavItem
@@ -197,6 +197,11 @@ export type GetManifestResponse = Message<"ygg.shell.v1.GetManifestResponse"> & 
    * @generated from field: repeated string granted_permissions = 8;
    */
   grantedPermissions: string[];
+
+  /**
+   * @generated from field: bool single_tenant = 9;
+   */
+  singleTenant: boolean;
 };
 
 /**
@@ -205,6 +210,46 @@ export type GetManifestResponse = Message<"ygg.shell.v1.GetManifestResponse"> & 
  */
 export const GetManifestResponseSchema: GenMessage<GetManifestResponse> = /*@__PURE__*/
   messageDesc(file_ygg_shell_v1_shell, 3);
+
+/**
+ * @generated from message ygg.shell.v1.GetPublicConfigRequest
+ */
+export type GetPublicConfigRequest = Message<"ygg.shell.v1.GetPublicConfigRequest"> & {
+};
+
+/**
+ * Describes the message ygg.shell.v1.GetPublicConfigRequest.
+ * Use `create(GetPublicConfigRequestSchema)` to create a new message.
+ */
+export const GetPublicConfigRequestSchema: GenMessage<GetPublicConfigRequest> = /*@__PURE__*/
+  messageDesc(file_ygg_shell_v1_shell, 4);
+
+/**
+ * @generated from message ygg.shell.v1.GetPublicConfigResponse
+ */
+export type GetPublicConfigResponse = Message<"ygg.shell.v1.GetPublicConfigResponse"> & {
+  /**
+   * @generated from field: string app_name = 1;
+   */
+  appName: string;
+
+  /**
+   * @generated from field: string server_version = 2;
+   */
+  serverVersion: string;
+
+  /**
+   * @generated from field: bool single_tenant = 3;
+   */
+  singleTenant: boolean;
+};
+
+/**
+ * Describes the message ygg.shell.v1.GetPublicConfigResponse.
+ * Use `create(GetPublicConfigResponseSchema)` to create a new message.
+ */
+export const GetPublicConfigResponseSchema: GenMessage<GetPublicConfigResponse> = /*@__PURE__*/
+  messageDesc(file_ygg_shell_v1_shell, 5);
 
 /**
  * @generated from enum ygg.shell.v1.RenderMode
@@ -253,6 +298,14 @@ export const ShellService: GenService<{
     methodKind: "unary";
     input: typeof GetManifestRequestSchema;
     output: typeof GetManifestResponseSchema;
+  },
+  /**
+   * @generated from rpc ygg.shell.v1.ShellService.GetPublicConfig
+   */
+  getPublicConfig: {
+    methodKind: "unary";
+    input: typeof GetPublicConfigRequestSchema;
+    output: typeof GetPublicConfigResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_ygg_shell_v1_shell, 0);

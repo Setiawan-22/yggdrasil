@@ -26,6 +26,9 @@ const (
 const (
 	// ShellServiceGetManifestProcedure is the procedure name of the ShellService's GetManifest RPC.
 	ShellServiceGetManifestProcedure = "/ygg.shell.v1.ShellService/GetManifest"
+	// ShellServiceGetPublicConfigProcedure is the procedure name of the ShellService's GetPublicConfig
+	// RPC.
+	ShellServiceGetPublicConfigProcedure = "/ygg.shell.v1.ShellService/GetPublicConfig"
 )
 
 var (
@@ -36,11 +39,20 @@ var (
 			Procedure:  ShellServiceGetManifestProcedure,
 		}
 	})
+	shellServiceGetPublicConfigSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_ygg_shell_v1_shell_proto.Services().ByName("ShellService").Methods().ByName("GetPublicConfig"),
+			Procedure:        ShellServiceGetPublicConfigProcedure,
+			IdempotencyLevel: connect.IdempotencyNoSideEffects,
+		}
+	})
 )
 
 // ShellServiceClient is a client for the ygg.shell.v1.ShellService service.
 type ShellServiceClient interface {
 	GetManifest(context.Context, *v1.GetManifestRequest) (*v1.GetManifestResponse, error)
+	GetPublicConfig(context.Context, *v1.GetPublicConfigRequest) (*v1.GetPublicConfigResponse, error)
 }
 
 // NewShellServiceClient constructs a client for the ygg.shell.v1.ShellService service. Multiple
@@ -52,6 +64,7 @@ func NewShellServiceClient(client *connect.Client) ShellServiceClient {
 // ShellServiceHandler is an implementation of the ygg.shell.v1.ShellService service.
 type ShellServiceHandler interface {
 	GetManifest(context.Context, *v1.GetManifestRequest) (*v1.GetManifestResponse, error)
+	GetPublicConfig(context.Context, *v1.GetPublicConfigRequest) (*v1.GetPublicConfigResponse, error)
 }
 
 // RegisterShellServiceHandler registers svc as the ygg.shell.v1.ShellService implementation on
@@ -60,6 +73,7 @@ func RegisterShellServiceHandler(server *connect.Server, svc ShellServiceHandler
 	adapter := shellServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: shellServiceGetManifestSpec(), Handler: adapter.getManifest},
+		connect.Method{Spec: shellServiceGetPublicConfigSpec(), Handler: adapter.getPublicConfig},
 	)
 }
 
@@ -68,6 +82,10 @@ type UnimplementedShellServiceHandler struct{}
 
 func (UnimplementedShellServiceHandler) GetManifest(context.Context, *v1.GetManifestRequest) (*v1.GetManifestResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.shell.v1.ShellService.GetManifest is not implemented")
+}
+
+func (UnimplementedShellServiceHandler) GetPublicConfig(context.Context, *v1.GetPublicConfigRequest) (*v1.GetPublicConfigResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "ygg.shell.v1.ShellService.GetPublicConfig is not implemented")
 }
 
 type shellServiceClient struct {
@@ -82,6 +100,14 @@ func (c *shellServiceClient) GetManifest(ctx context.Context, req *v1.GetManifes
 	return &res, nil
 }
 
+func (c *shellServiceClient) GetPublicConfig(ctx context.Context, req *v1.GetPublicConfigRequest) (*v1.GetPublicConfigResponse, error) {
+	var res v1.GetPublicConfigResponse
+	if err := c.client.CallUnary(ctx, shellServiceGetPublicConfigSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 type shellServiceHandler struct{ svc ShellServiceHandler }
 
 func (h shellServiceHandler) getManifest(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
@@ -90,6 +116,18 @@ func (h shellServiceHandler) getManifest(ctx context.Context, _ connect.Spec, st
 		return err
 	}
 	res, err := h.svc.GetManifest(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h shellServiceHandler) getPublicConfig(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPublicConfigRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPublicConfig(ctx, &req)
 	if err != nil {
 		return err
 	}

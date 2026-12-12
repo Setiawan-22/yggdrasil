@@ -385,6 +385,108 @@ permit (
 	}
 }
 
+func TestShellService_SingleTenantAndPublicConfig(t *testing.T) {
+	dsn := os.Getenv("YGG_TEST_APP_DSN")
+	if dsn == "" {
+		dsn = defaultTestAppDSN
+	}
+	cfg, err := pgxpool.ParseConfig(dsn)
+	if err != nil {
+		t.Fatalf("parse dsn: %v", err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
+		t.Fatalf("pgxpool.NewWithConfig: %v", err)
+	}
+	t.Cleanup(pool.Close)
+
+	logger := obs.NewLogger(io.Discard, slog.LevelInfo)
+	tm, err := txmanager.New(pool, logger)
+	if err != nil {
+		t.Fatalf("txmanager.New: %v", err)
+	}
+
+	jwtSecret := []byte("single-tenant-test-jwt-secret-key!!")
+	a, err := app.New(app.Config{
+		AppName:       "single-tenant-app",
+		ServerVersion: "v1.0.0-alpha.1",
+		SingleTenant:  true,
+		TxManager:     tm,
+		AuthConfig: &iam.AuthConfig{
+			JWTSecret: jwtSecret,
+			TxManager: tm,
+		},
+		Logger: logger,
+	})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	handler, err := a.Handler()
+	if err != nil {
+		t.Fatalf("Handler: %v", err)
+	}
+	srv := httptest.NewServer(handler)
+	t.Cleanup(srv.Close)
+
+	client := shellv1connect.NewShellServiceClient(
+		connect.NewClient(connecthttp.NewTransport(srv.Client(), srv.URL)),
+	)
+
+	// GetPublicConfig must be accessible without authentication and return SingleTenant=true.
+	pubResp, err := client.GetPublicConfig(ctx, &shellv1.GetPublicConfigRequest{})
+	if err != nil {
+		t.Fatalf("GetPublicConfig failed: %v", err)
+	}
+	if !pubResp.GetSingleTenant() || pubResp.GetAppName() != "single-tenant-app" {
+		t.Fatalf("unexpected GetPublicConfigResponse: %+v", pubResp)
+	}
+
+	// GetManifest also exposes SingleTenant=true.
+	uid := mustAppV7(t)
+	tid := mustAppV7(t)
+	if err := tm.WithinTx(ctx, txmanager.TxContext{
+		TenantID:      tid,
+		UserID:        uid,
+		TraceID:       "st-test-" + tid.String()[24:],
+		PrincipalType: txmanager.PrincipalSystem,
+	}, func(tx pgx.Tx) error {
+		_, err := db.New(tx).CreateTenant(ctx, db.CreateTenantParams{
+			ID:          tid,
+			Slug:        "single-" + tid.String()[24:],
+			Name:        "Single Tenant",
+			Status:      "active",
+			ThemeTokens: []byte("{}"),
+		})
+		return err
+	}); err != nil {
+		t.Fatalf("seed tenant: %v", err)
+	}
+	now := time.Now().UTC()
+	token, err := iam.SignJWT(iam.JWTClaims{
+		Sub:   uid.String(),
+		Tid:   tid.String(),
+		Pt:    string(txmanager.PrincipalUser),
+		Roles: []string{"admin"},
+		Jti:   mustAppV7(t).String(),
+		Iat:   now.Unix(),
+		Exp:   now.Add(5 * time.Minute).Unix(),
+	}, jwtSecret)
+	if err != nil {
+		t.Fatalf("SignJWT: %v", err)
+	}
+	callCtx, call := connect.NewClientContext(ctx)
+	call.RequestHeader().Set("Authorization", "Bearer "+token)
+	manifestResp, err := client.GetManifest(callCtx, &shellv1.GetManifestRequest{})
+	if err != nil {
+		t.Fatalf("GetManifest failed: %v", err)
+	}
+	if !manifestResp.GetSingleTenant() {
+		t.Fatalf("expected GetManifestResponse.SingleTenant=true, got false")
+	}
+}
+
 func TestCORSMiddleware_StrictAllowlist(t *testing.T) {
 	t.Parallel()
 

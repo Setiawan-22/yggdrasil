@@ -33,6 +33,10 @@ func (stubShellHandler) GetManifest(_ context.Context, _ *shellv1.GetManifestReq
 	return &shellv1.GetManifestResponse{AppName: "resiliency-test"}, nil
 }
 
+func (stubShellHandler) GetPublicConfig(_ context.Context, _ *shellv1.GetPublicConfigRequest) (*shellv1.GetPublicConfigResponse, error) {
+	return &shellv1.GetPublicConfigResponse{AppName: "resiliency-test"}, nil
+}
+
 func TestRateLimiter_ScopesRefillAndProxyTrust(t *testing.T) {
 	now := time.Unix(1700000000, 0).UTC()
 	var mu sync.Mutex

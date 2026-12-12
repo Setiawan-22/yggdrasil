@@ -52,7 +52,8 @@ func (c AuthConfig) logger() *slog.Logger {
 
 func (c AuthConfig) isPublicProcedure(procedure string) bool {
 	if procedure == iamv1connect.AuthServiceLoginProcedure ||
-		procedure == iamv1connect.AuthServiceRefreshProcedure {
+		procedure == iamv1connect.AuthServiceRefreshProcedure ||
+		procedure == shellv1connect.ShellServiceGetPublicConfigProcedure {
 		return true
 	}
 	return c.PublicPaths[procedure]
@@ -60,7 +61,8 @@ func (c AuthConfig) isPublicProcedure(procedure string) bool {
 
 func (c AuthConfig) isPublicHTTPPath(path string) bool {
 	if path == iamv1connect.AuthServiceLoginProcedure ||
-		path == iamv1connect.AuthServiceRefreshProcedure {
+		path == iamv1connect.AuthServiceRefreshProcedure ||
+		path == shellv1connect.ShellServiceGetPublicConfigProcedure {
 		return true
 	}
 	return c.PublicPaths[path]
@@ -74,7 +76,8 @@ func (c AuthConfig) isCSRFSafeProcedure(ctx context.Context, spec connect.Spec) 
 		}
 	}
 	if spec.Procedure == iamv1connect.AuthServiceMeProcedure ||
-		spec.Procedure == shellv1connect.ShellServiceGetManifestProcedure {
+		spec.Procedure == shellv1connect.ShellServiceGetManifestProcedure ||
+		spec.Procedure == shellv1connect.ShellServiceGetPublicConfigProcedure {
 		return true
 	}
 	if c.CSRFSafePaths[spec.Procedure] {
@@ -96,7 +99,8 @@ func (c AuthConfig) isCSRFSafeHTTPRequest(r *http.Request) bool {
 		return true
 	}
 	if r.URL.Path == iamv1connect.AuthServiceMeProcedure ||
-		r.URL.Path == shellv1connect.ShellServiceGetManifestProcedure {
+		r.URL.Path == shellv1connect.ShellServiceGetManifestProcedure ||
+		r.URL.Path == shellv1connect.ShellServiceGetPublicConfigProcedure {
 		return true
 	}
 	return c.CSRFSafePaths[r.URL.Path]

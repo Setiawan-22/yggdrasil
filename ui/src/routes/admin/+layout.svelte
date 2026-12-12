@@ -4,6 +4,7 @@
   import { Badge, Icon } from "$lib/components/ui";
   import { translate } from "$lib/locale/i18n";
   import { authStore } from "$lib/stores/auth.svelte";
+  import { shellStore } from "$lib/stores/shell.svelte";
 
   interface Props {
     children: Snippet;
@@ -11,7 +12,7 @@
 
   let { children }: Props = $props();
 
-  const tabs = [
+  const allTabs = [
     { href: "/admin/users", icon: "users", key: "admin.nav.users" },
     { href: "/admin/roles", icon: "shield", key: "admin.nav.roles" },
     { href: "/admin/workflows", icon: "git-branch", key: "admin.nav.workflows" },
@@ -25,6 +26,10 @@
     { href: "/admin/backups", icon: "database", key: "admin.nav.backups" },
     { href: "/admin/privacy", icon: "lock", key: "admin.nav.privacy" },
   ] as const;
+
+  const tabs = $derived(
+    shellStore.singleTenant ? allTabs.filter((t) => t.href !== "/admin/tenants") : allTabs,
+  );
 
   const activeLocale = $derived(authStore.locale);
 </script>
