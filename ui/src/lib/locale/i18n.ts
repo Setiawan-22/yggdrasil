@@ -142,6 +142,14 @@ const DEFAULT_MESSAGES: Record<string, Record<string, string>> = {
     "ui.view.builtin_fallback":
       'Built-in component "{key}" is not registered in this client bundle. Showing schema fallback.',
     "ui.view.no_route": "No matching view found for this route.",
+    "ui.autocomplete.placeholder": "Search by code or name...",
+    "ui.autocomplete.clear": "Clear selection",
+    "ui.autocomplete.searching": "Searching...",
+    "ui.autocomplete.empty": "No matching items found.",
+    "ui.autocomplete.create_action": 'Add new item "{query}"',
+    "ui.autocomplete.create_title": "Item Does Not Exist",
+    "ui.autocomplete.create_message": '"{query}" does not exist yet. Do you want to add it as a new item?',
+    "ui.autocomplete.create_confirm": "Yes, Add New Item",
 
     "shell.access_protection": "Protected Workspace",
     "shell.admin_section": "Administration",
@@ -498,6 +506,14 @@ const DEFAULT_MESSAGES: Record<string, Record<string, string>> = {
 
     "shell.access_protection": "Workspace Terproteksi",
     "shell.admin_section": "Administrasi",
+    "ui.autocomplete.placeholder": "Cari kode atau nama...",
+    "ui.autocomplete.clear": "Bersihkan pilihan",
+    "ui.autocomplete.searching": "Mencari...",
+    "ui.autocomplete.empty": "Item tidak ditemukan.",
+    "ui.autocomplete.create_action": 'Tambah item baru "{query}"',
+    "ui.autocomplete.create_title": "Item Tidak Ditemukan",
+    "ui.autocomplete.create_message": 'Item "{query}" belum ada. Apakah Anda ingin menambahkannya sebagai item baru?',
+    "ui.autocomplete.create_confirm": "Ya, Tambah Item Baru",
 
     "err.iam.impersonate_self_forbidden": "Anda tidak dapat melakukan impersonasi ke akun Anda sendiri.",
     "err.iam.impersonation_chained_forbidden": "Impersonasi berantai tidak diizinkan.",

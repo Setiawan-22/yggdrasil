@@ -1,3 +1,5 @@
+export { default as Autocomplete } from "./Autocomplete.svelte";
+export type { AutocompleteOption, HighlightSegment } from "./autocomplete-utils";
 export { default as Badge } from "./Badge.svelte";
 export { default as BrandLogo } from "./BrandLogo.svelte";
 export { default as Button } from "./Button.svelte";

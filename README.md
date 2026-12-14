@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    <a href="https://github.com/Setiawan-22/yggdrasil/releases/tag/v1.0.0-alpha.1"><img src="https://img.shields.io/badge/release-v1.0.0--alpha.1-16a34a?style=flat-square" alt="Release v1.0.0-alpha.1" /></a>
+    <a href="https://github.com/Setiawan-22/yggdrasil/releases/tag/v1.0.0-alpha.2"><img src="https://img.shields.io/badge/release-v1.0.0--alpha.2-16a34a?style=flat-square" alt="Release v1.0.0-alpha.2" /></a>
     <a href="https://github.com/Setiawan-22/yggdrasil/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Setiawan-22/yggdrasil/ci.yml?branch=main&style=flat-square&label=CI" alt="CI Status" /></a>
     <img src="https://img.shields.io/badge/Go-1.27%2B-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.27+" />
     <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17" />
