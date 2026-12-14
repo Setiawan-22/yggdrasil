@@ -3,6 +3,12 @@
   import type { JsonObject } from "@bufbuild/protobuf";
   import { Button, Checkbox, Select, Switch } from "bits-ui";
   import type { FieldSchema, FormSchema } from "$gen/ygg/ui/v1/schema_pb";
+  import {
+    deleteFormDraft,
+    getFormDraft,
+    putFormDraft,
+    type FormDraftRecord,
+  } from "$lib/cache/offline-store";
   import YggBarcode from "$lib/components/barcode/YggBarcode.svelte";
   import type { FieldErrorInfo, FormWidgetProps } from "$lib/contracts";
   import { translate } from "$lib/locale/i18n";
@@ -29,6 +35,8 @@
     submitting?: boolean;
     widgetRegistry?: Record<string, Component<FormWidgetProps>>;
     submitLabel?: string;
+    draftKey?: string;
+    autoSaveDraft?: boolean;
     onsubmit: (payload: JsonObject) => Promise<void> | void;
     oncancel?: () => void;
   }
@@ -40,6 +48,8 @@
     submitting = false,
     widgetRegistry = {},
     submitLabel,
+    draftKey,
+    autoSaveDraft = true,
     onsubmit,
     oncancel,
   }: Props = $props();
@@ -64,6 +74,13 @@
   let clientErrors = $state<Record<string, FieldErrorInfo[]>>({});
   let liveAnnouncement = $state("");
   let formEl = $state<HTMLFormElement | null>(null);
+  let pendingDraft = $state<FormDraftRecord | null>(null);
+  let initialSnapshot = $state("");
+  let draftTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const resolvedDraftKey = $derived(
+    autoSaveDraft ? (draftKey ?? (schema.name ? `draft:${schema.name}` : "")) : "",
+  );
 
   const sections = $derived(groupFormFields(schema));
   const resolvedSubmitLabel = $derived(
@@ -73,14 +90,59 @@
   $effect(() => {
     const currentSchema = schema;
     const currentInitial = initialValues;
+    const key = resolvedDraftKey;
     untrack(() => {
       const initialized = initFormState(currentSchema, currentInitial);
       values = initialized.values;
       activeOneofs = initialized.activeOneofs;
+      initialSnapshot = JSON.stringify({ values: initialized.values, activeOneofs: initialized.activeOneofs });
       clientErrors = {};
       liveAnnouncement = "";
+      pendingDraft = null;
+      if (key) {
+        void getFormDraft(key).then((found) => {
+          if (found) pendingDraft = found;
+        });
+      }
     });
   });
+
+  $effect(() => {
+    const key = resolvedDraftKey;
+    if (!key || !initialSnapshot) return;
+    const snap = JSON.stringify({ values, activeOneofs });
+    if (snap === initialSnapshot) return;
+    if (draftTimer) clearTimeout(draftTimer);
+    const schemaName = schema.name;
+    const vClone = $state.snapshot(values);
+    const oClone = $state.snapshot(activeOneofs);
+    draftTimer = setTimeout(() => {
+      void putFormDraft({
+        key,
+        schemaName,
+        values: vClone,
+        activeOneofs: oClone,
+        updatedAt: new Date().toISOString(),
+      });
+    }, 800);
+    return () => {
+      if (draftTimer) clearTimeout(draftTimer);
+    };
+  });
+
+  function restorePendingDraft() {
+    if (!pendingDraft) return;
+    values = { ...values, ...pendingDraft.values };
+    activeOneofs = { ...activeOneofs, ...pendingDraft.activeOneofs };
+    pendingDraft = null;
+  }
+
+  function discardPendingDraft() {
+    pendingDraft = null;
+    if (resolvedDraftKey) {
+      void deleteFormDraft(resolvedDraftKey);
+    }
+  }
 
   $effect(() => {
     const currentServerErrors = fieldErrors;
@@ -236,6 +298,10 @@
     liveAnnouncement = "";
     const payload = buildFormPayload(schema, values, activeOneofs);
     await onsubmit(payload);
+    if (resolvedDraftKey) {
+      await deleteFormDraft(resolvedDraftKey);
+    }
+    pendingDraft = null;
   }
 
   function selectedEnumText(field: FieldSchema, current: unknown): string {
@@ -604,6 +670,38 @@
   <div class="visually-hidden" aria-live="polite" aria-atomic="true">
     {liveAnnouncement}
   </div>
+
+  {#if pendingDraft}
+    <div
+      role="status"
+      data-testid="form-draft-banner"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-ygg-primary/40 bg-ygg-primary-subtle px-4 py-2.5 text-xs text-ygg-text"
+    >
+      <span>
+        {translate(
+          "ui.form.draft_found",
+          { time: new Date(pendingDraft.updatedAt).toLocaleTimeString() },
+          undefined,
+        )}
+      </span>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick={discardPendingDraft}
+          class="cursor-pointer rounded border border-ygg-border bg-ygg-surface px-2.5 py-1 font-medium text-ygg-text-muted hover:bg-ygg-surface-muted hover:text-ygg-text"
+        >
+          {translate("ui.form.draft_discard", undefined, "Discard")}
+        </button>
+        <button
+          type="button"
+          onclick={restorePendingDraft}
+          class="cursor-pointer rounded bg-ygg-primary px-2.5 py-1 font-medium text-white hover:opacity-90"
+        >
+          {translate("ui.form.draft_restore", undefined, "Restore Draft")}
+        </button>
+      </div>
+    </div>
+  {/if}
 
   {#each sections as section (section.group)}
     {@const renderItems = buildSectionRenderItems(section.fields)}

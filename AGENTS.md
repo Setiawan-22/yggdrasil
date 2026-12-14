@@ -20,7 +20,7 @@ File ini dibaca otomatis oleh AI coding agent (Antigravity, Claude Code, Codex, 
 | `sql/queries/core/` → `kernel/db/` | Query `sqlc` → kode Go hasil generate (**jangan edit `kernel/db/` manual**). |
 | `proto/ygg/` → `gen/go`, `gen/ts` | Kontrak API Protobuf → hasil `buf generate` (**jangan edit `gen/` manual**). |
 | `ui/` | Yggdrasil UI Kit + App Shell (Svelte 5 Runes, Tailwind v4, Bits UI, `DynamicForm`/`DynamicGrid`/`WorkflowDiagram`, Admin Console v1–v3 di `ui/src/routes/admin/`). |
-| `cmd/ygg/` | CLI `ygg` (`new`, `gen`, `migrate`, `dev`, `build`). |
+| `cmd/ygg/` | CLI `ygg` (`new`, `gen`, `migrate`, `dev`, `build`, `db`, `doctor`). |
 | `examples/helpdesk/` | App referensi (migrasi, proto, query, service, workflow, seeder, test HA & E2E). |
 | `design/` | `erd/`, `mockup/` (Ui.figcraft + `tokens.md`), `brand/` (logo VectorCraft + SVG). |
 | `docs/` | `blueprint/` (ARCHITECTURE, ERD v0.1/v0.2, ERROR_CONTRACT), `prd/`, `rules/`, `adr/`, `ops/`, `prompts/`. |

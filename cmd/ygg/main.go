@@ -51,6 +51,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return exitCodeFor(runBuild(args[1:], stdout, stderr), stderr)
 	case "db":
 		return exitCodeFor(runDB(args[1:], stdout, stderr), stderr)
+	case "doctor":
+		return exitCodeFor(runDoctor(args[1:], stdout, stderr), stderr)
 	default:
 		_, _ = fmt.Fprintf(stderr, "ygg: unknown command %q\n\n", args[0])
 		printUsage(stderr)
@@ -98,6 +100,7 @@ Commands:
   dev                 Start Postgres/Mailpit, migrate, and run Go + Vite HMR
   build               Build SvelteKit SPA and compile single Go binary
   db <backup|restore> Backup or restore PostgreSQL archives with SHA-256 verification
+  doctor              Run self-diagnostics (toolchain, env, PostgreSQL, RLS & audit triggers)
   version             Print CLI version
 `)
 }

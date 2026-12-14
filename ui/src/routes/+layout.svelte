@@ -7,6 +7,8 @@
   import type { BranchSummary } from "$gen/helpdesk/v1/ticket_pb";
   import type { NavItem } from "$gen/ygg/shell/v1/shell_pb";
   import NotificationBell from "$lib/components/notify/NotificationBell.svelte";
+  import CommandPalette from "$lib/components/shell/CommandPalette.svelte";
+  import type { CommandPaletteItem } from "$lib/components/shell/command-palette-utils";
   import ImpersonationBanner from "$lib/components/shell/ImpersonationBanner.svelte";
   import { Badge, BrandLogo, Button, Dialog, Icon, ToastViewport } from "$lib/components/ui";
   import { ticketClient } from "$lib/helpdesk/client";
@@ -26,6 +28,7 @@
 
   let mobileNavOpen = $state(false);
   let switcherOpen = $state(false);
+  let paletteOpen = $state(false);
   let lastLoadedManifestKey = $state("");
   let branches = $state<BranchSummary[]>([]);
   let branchLoadSeq = 0;
@@ -428,6 +431,22 @@
 
       <!-- Topbar Right Controls -->
       <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick={() => {
+            paletteOpen = true;
+            if (branches.length === 0) void loadActiveBranches();
+          }}
+          aria-label={translate("shell.palette.title", {}, undefined, activeLocale)}
+          class="hidden h-8 cursor-pointer items-center gap-2 rounded-md border border-ygg-border bg-ygg-surface-muted/60 px-2.5 text-xs text-ygg-text-muted transition hover:bg-ygg-surface-muted hover:text-ygg-text md:inline-flex"
+        >
+          <Icon name="search" size={13} />
+          <span>{translate("shell.palette.button", {}, undefined, activeLocale)}</span>
+          <kbd class="rounded border border-ygg-border bg-ygg-surface px-1 py-0.5 font-mono text-[10px]">
+            Ctrl+K
+          </kbd>
+        </button>
+
         <Badge variant={syncBadgeVariant} size="sm" class="hidden sm:inline-flex">
           <span
             class="h-1.5 w-1.5 rounded-full bg-current"
@@ -686,3 +705,64 @@
 {/if}
 
 <ToastViewport />
+
+<CommandPalette
+  bind:open={paletteOpen}
+  items={[
+    ...(shellStore.manifest?.navigation ?? []).map((item) => ({
+      id: `nav-${item.id}`,
+      label: item.i18nKey ? translate(item.i18nKey, {}, item.label, activeLocale) : item.label,
+      group: translate("shell.nav_section", {}, undefined, activeLocale),
+      subtitle: resolveNavHref(item),
+      icon: item.icon || "file-text",
+      keywords: [item.module, item.schemaName, item.route].filter(Boolean),
+      run: () => void goto(resolveNavHref(item)),
+    })),
+    ...visibleAdminLinks.map((link) => ({
+      id: `admin-${link.href}`,
+      label: translate(link.key, {}, undefined, activeLocale),
+      group: translate("shell.admin_section", {}, undefined, activeLocale),
+      subtitle: link.href,
+      icon: link.icon,
+      keywords: ["admin", link.href],
+      run: () => void goto(link.href),
+    })),
+    ...branches.map((b) => ({
+      id: `branch-${b.id}`,
+      label: `${b.name} (${b.code})`,
+      group: "Branches",
+      subtitle: b.code,
+      icon: "git-branch",
+      keywords: ["branch", "cabang", b.name, b.code],
+      run: () => quickSwitchTenant(authStore.principal?.activeTenantId ?? "", b.id),
+    })),
+    {
+      id: "action-toggle-theme",
+      label: translate("shell.theme.toggle", {}, undefined, activeLocale),
+      group: "Actions",
+      icon: themeStore.resolved === "dark" ? "sun" : "moon",
+      keywords: ["theme", "tema", "dark", "light"],
+      run: () => themeStore.toggle(),
+    },
+    ...(shellStore.singleTenant
+      ? []
+      : [
+          {
+            id: "action-switch-workspace",
+            label: translate("shell.user.switch_workspace", {}, undefined, activeLocale),
+            group: "Actions",
+            icon: "building",
+            keywords: ["tenant", "workspace", "pindah"],
+            run: () => void goto("/select-tenant"),
+          },
+        ]),
+    {
+      id: "action-sign-out",
+      label: translate("shell.user.sign_out", {}, undefined, activeLocale),
+      group: "Actions",
+      icon: "log-out",
+      keywords: ["logout", "keluar", "sign out"],
+      run: () => void handleSignOut(),
+    },
+  ] satisfies CommandPaletteItem[]}
+/>

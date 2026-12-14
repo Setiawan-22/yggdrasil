@@ -1,11 +1,12 @@
 import type { JsonObject } from "@bufbuild/protobuf";
 
 export const OFFLINE_DB_NAME = "ygg_offline_v1";
-export const OFFLINE_DB_VERSION = 1;
+export const OFFLINE_DB_VERSION = 2;
 
 export const STORE_MANIFESTS = "manifests";
 export const STORE_SCHEMAS = "schemas";
 export const STORE_COMMAND_QUEUE = "command_queue";
+export const STORE_DRAFTS = "drafts";
 
 export interface CachedManifestRecord {
   key: string;
@@ -31,9 +32,18 @@ export interface QueuedCommandRecord {
   lastError?: string;
 }
 
+export interface FormDraftRecord {
+  key: string;
+  schemaName: string;
+  values: Record<string, unknown>;
+  activeOneofs: Record<string, string>;
+  updatedAt: string;
+}
+
 const memManifests = new Map<string, CachedManifestRecord>();
 const memSchemas = new Map<string, CachedSchemaRecord>();
 const memCommands = new Map<string, QueuedCommandRecord>();
+const memDrafts = new Map<string, FormDraftRecord>();
 
 let openedDbPromise: Promise<IDBDatabase> | null = null;
 let openedForIdb: IDBFactory | undefined;
@@ -76,6 +86,9 @@ function openOfflineDB(): Promise<IDBDatabase | null> {
         }
         if (!db.objectStoreNames.contains(STORE_COMMAND_QUEUE)) {
           db.createObjectStore(STORE_COMMAND_QUEUE, { keyPath: "id" });
+        }
+        if (!db.objectStoreNames.contains(STORE_DRAFTS)) {
+          db.createObjectStore(STORE_DRAFTS, { keyPath: "key" });
         }
       };
       req.onsuccess = () => {
@@ -226,10 +239,47 @@ export async function removeQueuedCommand(id: string): Promise<void> {
   }
 }
 
+export async function getFormDraft(key: string): Promise<FormDraftRecord | null> {
+  try {
+    const db = await openOfflineDB();
+    if (!db) {
+      return memDrafts.get(key) ?? null;
+    }
+    const row = await runTx<FormDraftRecord | undefined>(STORE_DRAFTS, "readonly", (s) => s.get(key));
+    return row ?? memDrafts.get(key) ?? null;
+  } catch {
+    return memDrafts.get(key) ?? null;
+  }
+}
+
+export async function putFormDraft(record: FormDraftRecord): Promise<void> {
+  const cloned = structuredClone(record);
+  memDrafts.set(cloned.key, cloned);
+  try {
+    const db = await openOfflineDB();
+    if (!db) return;
+    await runTx(STORE_DRAFTS, "readwrite", (s) => s.put(cloned));
+  } catch {
+    // Already captured in memory fallback
+  }
+}
+
+export async function deleteFormDraft(key: string): Promise<void> {
+  memDrafts.delete(key);
+  try {
+    const db = await openOfflineDB();
+    if (!db) return;
+    await runTx(STORE_DRAFTS, "readwrite", (s) => s.delete(key));
+  } catch {
+    // Memory already cleaned
+  }
+}
+
 export async function clearOfflineCache(): Promise<void> {
   memManifests.clear();
   memSchemas.clear();
   memCommands.clear();
+  memDrafts.clear();
   try {
     const db = await openOfflineDB();
     if (!db) return;
@@ -237,6 +287,7 @@ export async function clearOfflineCache(): Promise<void> {
       runTx(STORE_MANIFESTS, "readwrite", (s) => s.clear()),
       runTx(STORE_SCHEMAS, "readwrite", (s) => s.clear()),
       runTx(STORE_COMMAND_QUEUE, "readwrite", (s) => s.clear()),
+      runTx(STORE_DRAFTS, "readwrite", (s) => s.clear()),
     ]);
   } catch {
     // Memory already cleared

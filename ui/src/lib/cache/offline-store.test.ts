@@ -2,15 +2,19 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearOfflineCache,
+  deleteFormDraft,
   enqueueCommand,
   getCachedManifest,
   getCachedSchema,
+  getFormDraft,
   listQueuedCommands,
   OFFLINE_DB_NAME,
   putCachedManifest,
   putCachedSchema,
+  putFormDraft,
   removeQueuedCommand,
   STORE_COMMAND_QUEUE,
+  STORE_DRAFTS,
   STORE_MANIFESTS,
   STORE_SCHEMAS,
 } from "./offline-store";
@@ -58,6 +62,19 @@ describe("offline-store (T6 IndexedDB & memory fallback)", () => {
     });
     expect(await listQueuedCommands()).toHaveLength(1);
     await removeQueuedCommand("cmd-1");
+
+    await putFormDraft({
+      key: "form:helpdesk.v1.Ticket",
+      schemaName: "helpdesk.v1.Ticket",
+      values: { title: "Draft Printer" },
+      activeOneofs: {},
+      updatedAt: "2026-12-14T15:00:00.000Z",
+    });
+    const draft = await getFormDraft("form:helpdesk.v1.Ticket");
+    expect(draft?.values.title).toBe("Draft Printer");
+    await deleteFormDraft("form:helpdesk.v1.Ticket");
+    expect(await getFormDraft("form:helpdesk.v1.Ticket")).toBeNull();
+    expect(STORE_DRAFTS).toBe("drafts");
     expect(await listQueuedCommands()).toHaveLength(0);
 
     // Verify the underlying IndexedDB schema names directly
