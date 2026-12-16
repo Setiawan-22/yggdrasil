@@ -53,6 +53,7 @@ Aturan ini **WAJIB** dipatuhi oleh seluruh agent koding, reviewer agent, dan dev
 3. **Styling:** gunakan Tailwind CSS v4 + design tokens CSS variables (`--ygg-*`). Dilarang hardcode warna hex/rgb di komponen UI Kit agar white-label per tenant tetap berfungsi.
 4. **Komponen aksesibel:** bangun di atas primitive **Bits UI**.
 5. **Fallback aman:** jika manifest menyebut komponen `builtin` yang tidak ada di registry client, tampilkan fallback `schema` atau placeholder informatif — jangan pernah crash.
+6. **Konsistensi Desain & Mockup (WAJIB):** Seluruh halaman aplikasi/modul bisnis harus seragam mengikuti tata letak referensi `examples/helpdesk/`, mockup `design/mockup/Ui.figcraft`, dan token `design/mockup/tokens.md`. Gunakan komponen UI Kit yang sudah tersedia (`DynamicForm`, `DynamicGrid`, `DynamicDetail`, `Autocomplete`, `Card`, `Dialog`, `Toast`, `WorkflowDiagram`, `CollaborationPanel`, `YggBarcode`) — cukup ubah schema, data, dan teks domain tanpa merombak estetika visual engine.
 
 ---
 

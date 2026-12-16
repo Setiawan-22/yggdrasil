@@ -49,6 +49,7 @@ File ini dibaca otomatis oleh AI coding agent (Antigravity, Claude Code, Codex, 
 - Svelte 5 Runes saja (`$state`, `$derived`, `$effect`, `$props`); dilarang `export let`, `$:`, `createEventDispatcher`, `<svelte:component>`.
 - Ke backend hanya lewat client ConnectRPC hasil generate; dilarang `fetch()` manual ke endpoint bisnis (pengecualian: stream SSE `/api/v1/realtime/events`).
 - Warna hanya token `--ygg-*` (lihat `ui/src/app.css`, `design/mockup/tokens.md`); dilarang hardcode hex/rgb.
+- **Konsistensi Desain & Estetika (WAJIB):** Halaman modul bisnis harus seragam dengan `examples/helpdesk/` dan mockup `design/mockup/Ui.figcraft` — wajib memakai komponen UI Kit bawaan (`DynamicGrid`, `DynamicForm` + Draft Auto-Save, `DynamicDetail`, `Autocomplete`, `Dialog`, `Card`, `Badge`, `WorkflowDiagram`, `CollaborationPanel`, `YggBarcode`) dan hanya mengganti data, schema, dan label domain. **Dilarang** membuat gaya visual, palet warna, atau layout baru yang menyimpang dari estetika engine.
 - Teks UI **tidak boleh** memuat kata "Cedar" — gunakan "Peran & Hak Akses", "Aturan Akses", "Uji Hak Akses" (dijaga `ui/src/lib/admin-terminology.test.ts`).
 
 **Kode**
